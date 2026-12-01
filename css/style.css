@@ -1774,6 +1774,7 @@ section.trabalhos { overflow-x: visible; }
 }
 
 .horas { max-width: none; }
+.horas-nota { margin-top: -.75rem; color: var(--cinza); font-size: .88rem; }
 
 @media (max-width: 520px) {
   .porta { grid-template-columns: 1fr; justify-items: center; text-align: center; }

@@ -42,8 +42,12 @@ HORÁRIO DE FUNCIONAMENTO
 Segunda a sábado 9h–20h e domingo 9h–12h, horário de Brasília.
 Se mudar, atualize os três lugares: a tabela "horas" no index.html
 (Onde fica), o rodapé e o bloco ld+json do <head>, e SEMANA em js/horario.js.
-Folgas e feriados: acrescente a data em DIAS_FECHADOS, em js/horario.js
-(ex.: '2026-12-25'), para a placa não mostrar "Aberto" nesse dia.
+Feriados: a casa fecha nos feriados nacionais, na Sexta-feira Santa e no
+20 de Setembro, e abre nos pontos facultativos (Carnaval, Corpus Christi).
+A lista fica em FERIADOS_FIXOS, em js/horario.js, e vale para todos os anos.
+Exceções, no formato 'AAAA-MM-DD':
+  DIAS_FECHADOS     folga ou fechamento fora da lista
+  FERIADOS_ABERTOS  abrir num feriado específico
 
 AVALIAÇÕES
 Transcritas de prints reais do Google, escritas direto no index.html

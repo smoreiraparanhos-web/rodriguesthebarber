@@ -31,12 +31,12 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/tiago-retrato-900.webp" imagesrcset="img/tiago-retrato-480.webp 480w, img/tiago-retrato-900.webp 900w" imagesizes="(min-width: 900px) 34vw, 70vw">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=17">
-  <link rel="modulepreload" href="js/whatsapp.js?v=17">
-  <link rel="modulepreload" href="js/horario.js?v=17">
-  <link rel="modulepreload" href="js/galeria.js?v=17">
-  <link rel="modulepreload" href="js/mapa.js?v=17">
-  <link rel="modulepreload" href="js/efeitos.js?v=17">
+  <link rel="stylesheet" href="css/style.css?v=18">
+  <link rel="modulepreload" href="js/whatsapp.js?v=18">
+  <link rel="modulepreload" href="js/horario.js?v=18">
+  <link rel="modulepreload" href="js/galeria.js?v=18">
+  <link rel="modulepreload" href="js/mapa.js?v=18">
+  <link rel="modulepreload" href="js/efeitos.js?v=18">
   <script>document.documentElement.classList.add('js')</script>
   <script type="application/ld+json">
   {
@@ -499,8 +499,10 @@
           <tbody>
             <tr data-semana="1,2,3,4,5,6"><th scope="row">Segunda a sábado</th><td>9h às 20h</td></tr>
             <tr data-semana="0"><th scope="row">Domingo</th><td>9h às 12h</td></tr>
+            <tr data-feriado><th scope="row">Feriados</th><td>Fechado</td></tr>
           </tbody>
         </table>
+        <p class="horas-nota">Nos pontos facultativos, como Carnaval e Corpus Christi, a casa abre normalmente.</p>
         <div class="endereco-acoes">
           <a class="botao botao-ouro" href="https://www.google.com/maps/dir/?api=1&amp;destination=Barbearia+Rodrigues+The+Barber,+Av.+Nestor+Jardim+Filho,+402,+Eldorado+do+Sul+-+RS" target="_blank" rel="noopener noreferrer">Abrir rota no Google Maps</a>
           <a class="botao botao-linha" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer">Falar no WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
@@ -536,7 +538,7 @@
       </div>
       <div class="rodape-col">
         <h2>Horário</h2>
-        <p id="rodape-horario">Segunda a sábado, 9h às 20h<br>Domingo, 9h às 12h</p>
+        <p id="rodape-horario">Segunda a sábado, 9h às 20h<br>Domingo, 9h às 12h<br>Feriados, fechado</p>
       </div>
     </div>
     <div class="rodape-base">
@@ -562,6 +564,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=17" type="module"></script>
+  <script src="js/main.js?v=18" type="module"></script>
 </body>
 </html>
