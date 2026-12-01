@@ -14,6 +14,7 @@ js/whatsapp.js           número do WhatsApp e mensagem de agendamento
 js/horario.js            horário de funcionamento, feriados e placa Aberto/Fechado
 js/galeria.js            galeria e foto ampliada
 js/mapa.js               mapa do Google carregado só quando a pessoa pede
+js/ficha.js              ficha de agendamento (monta a mensagem do WhatsApp)
 js/efeitos.js            animações e detalhes visuais
 _headers                 cabeçalhos de segurança (só valem no Netlify/Cloudflare Pages)
 docs/SEGURANCA.md        o que protege o site e o que depende de infraestrutura
@@ -25,6 +26,10 @@ Só pelo WhatsApp. O cliente toca num serviço da "Tabela da casa" (ou em
   "Olá! Acessei o site Rodrigues TheBarber e gostaria de agendar um horário.
    Tenho interesse no serviço de Platinado. Poderia me informar os horários
    disponíveis?"
+Na seção "Como agendar" há uma ficha (js/ficha.js): o cliente escolhe o
+serviço e, se quiser, o dia e o período de preferência, e o botão abre o
+WhatsApp com tudo escrito. A lista de serviços da ficha é lida da tabela
+de preços, então não precisa ser mantida em dois lugares.
 O horário é combinado e confirmado na conversa. O site não guarda nada.
 
 Para mudar o número ou o texto da mensagem: js/whatsapp.js.
@@ -42,8 +47,12 @@ HORÁRIO DE FUNCIONAMENTO
 Segunda a sábado 9h–20h e domingo 9h–12h, horário de Brasília.
 Se mudar, atualize os três lugares: a tabela "horas" no index.html
 (Onde fica), o rodapé e o bloco ld+json do <head>, e SEMANA em js/horario.js.
-Folgas e feriados: acrescente a data em DIAS_FECHADOS, em js/horario.js
-(ex.: '2026-12-25'), para a placa não mostrar "Aberto" nesse dia.
+Feriados: a casa fecha nos feriados nacionais, na Sexta-feira Santa e no
+20 de Setembro, e abre nos pontos facultativos (Carnaval, Corpus Christi).
+A lista fica em FERIADOS_FIXOS, em js/horario.js, e vale para todos os anos.
+Exceções, no formato 'AAAA-MM-DD':
+  DIAS_FECHADOS     folga ou fechamento fora da lista
+  FERIADOS_ABERTOS  abrir num feriado específico
 
 AVALIAÇÕES
 Transcritas de prints reais do Google, escritas direto no index.html
@@ -53,7 +62,7 @@ atualize quando mudarem no Google.
 ATUALIZAÇÕES E CACHE DO NAVEGADOR
 Sempre que mudar CSS ou JS, aumente o número ?v= em todos os lugares onde
 ele aparece (index.html, privacidade.html e os imports de js/main.js),
-por exemplo ?v=17 vira ?v=18.
+por exemplo ?v=19 vira ?v=20.
 
 FOTOS DO CAFÉ
 Provisórias, do banco gratuito Pexels (uso comercial liberado, sem crédito):
