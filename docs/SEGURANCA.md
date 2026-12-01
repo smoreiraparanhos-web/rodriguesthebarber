@@ -2,65 +2,66 @@
 
 ## Como o site funciona
 
-O site é feito só de páginas, imagens e scripts. Ele não tem banco de dados, login nem plugins.
-O único ponto que recebe dados é o formulário de agendamento. Ele envia o pedido para a agenda
-do Tiago (`rodrigues-painel-tiago.adeptcharm4.chatgpt.site`), que é um sistema separado.
+O site é estático: HTML, CSS, JavaScript, fontes e fotos, todos servidos pelo GitHub Pages.
+Não há formulário, login, banco de dados, cookies ou ferramentas de rastreamento.
+O agendamento é feito no WhatsApp: os botões só abrem a conversa com uma mensagem pronta.
 
-Um site assim não pega vírus sozinho. Os riscos reais são:
+Superfície de ataque que sobra:
 
-1. alguém entrar numa conta sua (GitHub, e-mail, painel da agenda) e trocar o site;
-2. um código de fora ser colocado no site;
-3. robôs mandando pedidos falsos pelo formulário.
+1. alguém entrar numa conta (GitHub, e-mail) e trocar o site — o risco principal;
+2. alguém colocar código de fora no site — mitigado pela CSP;
+3. o site ser aberto dentro de outro (clickjacking) — risco baixo, porque não há ações
+   sensíveis na página, mas só se resolve com cabeçalho HTTP (veja abaixo).
 
-## O que já protege o site
+Os serviços da agenda antiga ainda precisam ser desligados: veja `DESATIVACAO-AGENDA.md`.
 
-- **Proteção no `index.html` (Content-Security-Policy).** O navegador só roda os scripts do
-  próprio site, só busca fontes no Google Fonts, só conversa com a agenda do Tiago e só abre
-  o mapa do Google. Qualquer outro código colocado na página é bloqueado.
-- **Links externos** (WhatsApp, Instagram, Google) abrem em outra aba com `noopener noreferrer`:
-  a página aberta não consegue mexer no site.
-- **Formulário:**
-  - tudo que vem da agenda ou do cliente é tratado como texto, nunca vira código na página;
-  - campo-isca escondido para pegar robôs;
-  - limite de tamanho no nome, no WhatsApp e na observação;
-  - cada pedido tem um número único, então reenviar não duplica o pedido.
-- **A agenda antiga só aceita pedidos de `https://smoreiraparanhos-web.github.io`.**
-- **Painel novo (Supabase):**
-  - o banco só deixa os e-mails da tabela `admins` ler e mudar os dados, mesmo que alguém descubra o endereço do painel;
-  - o site só usa três funções que conferem tudo no servidor: dia, horário livre, telefone válido, no máximo 3 pedidos aguardando por telefone e limite de pedidos por minuto;
-  - dois clientes nunca ficam com o mesmo horário, nem pedindo no mesmo segundo;
-  - o histórico guarda quem fez cada mudança e ninguém consegue apagar ou falsificar o autor;
-  - a lista de quem entra só muda dentro do Supabase. Passo a passo em `docs/PAINEL.md`.
-- **Arquivo `_headers`:** obriga HTTPS, impede que o site seja aberto dentro de outro site e
-  bloqueia câmera, microfone e localização. Só funciona no Netlify ou no Cloudflare Pages.
-  No GitHub Pages ele é ignorado, mas a proteção do `index.html` continua valendo.
+## O que o código já faz
+
+| Proteção | Onde | Observação |
+|---|---|---|
+| Content-Security-Policy | `<meta>` no `index.html` e no `privacidade.html` | `default-src 'none'`: só scripts, estilos, fontes e imagens do próprio site; único site externo permitido é o mapa do Google, em iframe. Sem `'unsafe-inline'` em scripts nem estilos. |
+| Nenhuma requisição externa ao abrir | fontes em `fonts/`, mapa sob demanda | Testado: ao abrir a página, o navegador só fala com o próprio site. |
+| Links externos | todos os `target="_blank"` | `rel="noopener noreferrer"`. |
+| Montagem segura de links do WhatsApp | `js/whatsapp.js` | Número validado (12–13 dígitos), mensagem com `encodeURIComponent`, nome do serviço limpo e com limite de tamanho. |
+| DOM sem `innerHTML` | `js/` | Todo texto entra por `textContent`/`createElement`. Avaliações e fotos já vêm escritas no HTML. |
+| URL do mapa conferida | `js/mapa.js` | Só carrega `https://www.google.com`. |
+| Referrer-Policy | `<meta name="referrer">` | `strict-origin-when-cross-origin`. |
+
+## O que uma `<meta>` NÃO substitui
+
+A CSP em `<meta>` vale para scripts, estilos, imagens e iframes, mas o navegador **ignora**
+nela `frame-ancestors`, `report-uri` e `sandbox`. E não existe `<meta>` para:
+
+- `Strict-Transport-Security` (o GitHub Pages já envia, com "Enforce HTTPS" ligado);
+- `X-Frame-Options` / `frame-ancestors` (impedir o site dentro de outro);
+- `Permissions-Policy` (bloquear câmera, microfone, localização);
+- `X-Content-Type-Options: nosniff`.
+
+O GitHub Pages **não permite configurar cabeçalhos**. O arquivo `_headers` já está pronto com
+todos eles e passa a valer sem mudança se o site for para o **Cloudflare Pages** ou o **Netlify**
+(planos gratuitos, publicando direto deste repositório). Recomendação: migrar quando houver um
+domínio próprio (ex.: `rodriguesthebarber.com.br`), que também melhora a confiança e o SEO.
+Alternativa sem migrar: colocar o domínio próprio atrás do Cloudflare (proxy) e criar os
+cabeçalhos em *Rules > Transform Rules > Response headers*.
 
 ## Ao mudar o código
 
-- Se mudar o script pequeno no `<head>` do `index.html`
-  (`document.documentElement.classList.add('js')`), o navegador passa a bloquear esse script.
-  Gere o novo código e troque o `sha256-...` na linha `Content-Security-Policy`:
+- **Script pequeno do `<head>`** (`document.documentElement.classList.add('js')`): se mudar,
+  gere o novo hash e troque o `sha256-...` na CSP do `index.html` **e** do `_headers`:
 
   ```bash
   printf '%s' "document.documentElement.classList.add('js')" | openssl dgst -sha256 -binary | base64
   ```
 
-- Se a agenda antiga mudar de endereço, troque o endereço em `js/main.js` (`API`) **e** no
-  `connect-src` da linha `Content-Security-Policy`. Senão a agenda não carrega.
-  O banco novo (`*.supabase.co`) já está liberado.
-- Em `js/config.js` vai só a chave **pública** do Supabase. Nunca a `secret` nem a `service_role`.
-- Se colocar um serviço novo (outro mapa, um vídeo, um chat), acrescente o endereço dele na
-  linha `Content-Security-Policy`.
+- **Serviço novo** (vídeo, outro mapa, chat): acrescente o domínio na diretiva certa da CSP
+  (`frame-src`, `img-src`...). Não use `*` nem `'unsafe-inline'`.
+- **Estilo inline** (`style="..."` no HTML) é bloqueado pela CSP. Use classes no CSS.
+  Mudar variáveis CSS pelo JavaScript (`el.style.setProperty`) continua permitido.
 
-## Lista de tarefas para você
+## Lista de tarefas
 
-O mais importante depende das contas, não do código:
-
-- [ ] Ative a verificação em duas etapas no GitHub, no Supabase e nas contas Google do Tiago e do suporte.
-- [ ] Use senhas longas e diferentes em cada conta, guardadas num gerenciador de senhas.
-- [ ] No GitHub, em Settings > Pages, deixe marcado **Enforce HTTPS**.
-- [ ] Dê permissão para mexer no repositório a poucas pessoas.
-- [ ] Confira de vez em quando os pedidos no painel. Se aparecerem muitos pedidos falsos,
-      peça para quem cuida da agenda limitar quantos pedidos um mesmo endereço pode mandar.
-- [ ] Se um dia tiver domínio próprio (ex.: `rodriguesthebarber.com.br`), ative o bloqueio de
-      transferência do domínio e a verificação em duas etapas no registro.
+- [ ] Fazer os passos de `DESATIVACAO-AGENDA.md` (Supabase e agenda antiga).
+- [ ] Verificação em duas etapas no GitHub e no e-mail ligado a ele.
+- [ ] Em Settings > Pages, deixar marcado **Enforce HTTPS**.
+- [ ] Dar permissão de escrita no repositório a poucas pessoas.
+- [ ] Ao ter domínio próprio: bloqueio de transferência e verificação em duas etapas no registro.
