@@ -570,35 +570,6 @@ section.hora-marcada { overflow-x: visible; }
   letter-spacing: -.02em;
   text-wrap: balance;
 }
-.hm-sub { color: var(--cinza); font-size: 1.15rem; margin-bottom: .4rem; }
-.hm-passos {
-  counter-reset: passo;
-  list-style: none;
-  margin: -.4rem 0 0;
-  padding: 0;
-  display: grid;
-  gap: .9rem;
-  max-width: 44ch;
-  color: #cfc8ba;
-}
-.hm-passos li {
-  counter-increment: passo;
-  display: grid;
-  grid-template-columns: 2rem 1fr;
-  gap: .75rem;
-  align-items: baseline;
-}
-.hm-passos li::before {
-  content: counter(passo);
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 700;
-  font-size: 1.5rem;
-  line-height: 1;
-  color: var(--ouro);
-  text-align: center;
-}
-.hm-passos strong { color: var(--branco); font-weight: 600; }
 .hm-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
 .hm-acoes[hidden] { display: none; }
 
@@ -835,7 +806,6 @@ section.hora-marcada { overflow-x: visible; }
 .ficha-resumo strong { color: var(--ouro-claro); font-weight: 700; }
 .botao-enviar { gap: .6rem; width: 100%; min-height: 54px; margin-top: 1.2rem; font-size: 1.05rem; }
 .botao-enviar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-.ficha-nota { margin-top: .8rem; color: var(--cinza); font-size: .82rem; text-align: center; }
 
 @media (max-width: 860px) {
   .hora-marcada { grid-template-columns: 1fr; }
@@ -1115,22 +1085,33 @@ section.hora-marcada { overflow-x: visible; }
 .servico:hover .servico-wpp, .servico:focus-visible .servico-wpp { opacity: 1; transform: scale(1.12); }
 .servico:active { background: rgba(201, 162, 74, .14); }
 
-.precos-dica {
+/* detalhes da casa: plaquetas gravadas em ouro, no lugar de parágrafos de explicação */
+.detalhes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
-  align-items: flex-start;
-  gap: .6rem;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.detalhes li {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .45rem .75rem;
+  border: 1px solid rgba(201, 162, 74, .5);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(201, 162, 74, .1), rgba(201, 162, 74, .02));
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .55), inset 0 0 0 4px rgba(201, 162, 74, .18);
   color: var(--ouro-claro);
+  font-size: .72rem;
+  font-weight: 700;
+  font-variation-settings: "wdth" 115;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
-.precos-dica svg {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin-top: .2em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-}
+.detalhes svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 .ritual {
   grid-column: 1 / -1;
@@ -2151,17 +2132,7 @@ p, li, dd, blockquote { text-wrap: pretty; }
   }
   .depos::-webkit-scrollbar { display: none; }
   .depos li { scroll-snap-align: start; }
-  .depos-dica {
-    align-items: center;
-    gap: .5rem;
-    margin-top: -.25rem;
-    color: var(--cinza);
-    font-size: .85rem;
-  }
-  .depos-dica::after { content: "→"; color: var(--ouro); }
 }
-.depos-dica { display: none; }
-@media (max-width: 640px) { .depos-dica { display: flex; } }
 
 /* =====================================================================
    Abertura e "O jeito da casa" no estilo das maquetes:

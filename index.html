@@ -204,7 +204,7 @@
       <div class="pelicula pelicula-base" aria-hidden="true"><span class="pelicula-txt"></span></div>
       <div class="secao-cabeca">
         <h2 id="trab-titulo" class="titulo">Saiu da nossa cadeira</h2>
-        <p>Degradê, freestyle, platinado, barba e corte infantil. Cada foto é um cliente de verdade, do jeito que levantou da cadeira. Toque em uma foto para ampliar.</p>
+        <p>Degradê, freestyle, platinado, barba e corte infantil. Cada foto é um cliente de verdade, do jeito que levantou da cadeira.</p>
       </div>
       <!-- fotos escritas aqui para o Google e outras ferramentas enxergarem; a lista em js/main.js precisa ter a mesma ordem -->
       <!-- moldura clássica: grega dourada em volta da grade, cada foto com passe-partout de pedra -->
@@ -340,7 +340,6 @@
           <footer class="depo-autor"><cite>Harold Ignacio Leyva Benitez</cite><span class="depo-fonte">Google</span></footer>
         </li>
       </ul>
-      <p class="depos-dica" aria-hidden="true">Arraste para o lado para ler mais</p>
     </section>
 
     <div class="fita fita-quadro" aria-hidden="true" data-itens="CORTE|BARBA|PIGMENTAÇÃO|LUZES|PLATINADO"><div class="fita-trilho"></div></div>
@@ -349,8 +348,11 @@
     <section class="precos faixa-carvao" id="precos" aria-labelledby="precos-titulo">
       <div class="secao-cabeca">
         <h2 id="precos-titulo" class="titulo">Tabela da casa</h2>
-        <p>Valores por serviço, com o visagismo incluso em todos os cortes. Para fazer mais de um no mesmo dia, o Ritual Rodrigues reúne tudo num atendimento só. Pagamento no local, em dinheiro, Pix ou cartão.</p>
-        <p class="precos-dica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Toque no serviço para abrir o WhatsApp com a mensagem pronta. O horário é combinado e confirmado na conversa.</p>
+        <ul class="detalhes">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/></svg>Visagismo incluso</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="1.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>Dinheiro · Pix · Cartão</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Toque no serviço e agende</li>
+        </ul>
       </div>
 
       <div class="quadro">
@@ -408,12 +410,11 @@
     <section class="hora-marcada" id="agendar" aria-labelledby="hm-titulo">
       <div class="hm-texto">
         <h2 id="hm-titulo" class="hm-titulo">A cadeira espera por você.</h2>
-        <p class="hm-sub">Um cliente por vez, sempre com hora marcada.</p>
-        <ol class="hm-passos">
-          <li><span><strong>Escolha o serviço</strong> e, se quiser, o dia e o período.</span></li>
-          <li><span><strong>Envie a mensagem pronta</strong> que abre no WhatsApp.</span></li>
-          <li><span><strong>Combine o horário</strong> na conversa. Ele só fica reservado depois que a barbearia confirmar.</span></li>
-        </ol>
+        <ul class="detalhes">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v7H7zM5 11h14v3H5zM8 14v6M16 14v6M6 20h12"/></svg>Um cliente por vez</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Hora marcada</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Confirmação no WhatsApp</li>
+        </ul>
         <div class="hm-acoes" id="hm-acoes">
           <a class="botao botao-ouro" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer">Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
           <a class="link-ouro" href="#precos">Escolher o serviço na tabela</a>
@@ -450,7 +451,6 @@
 
         <p class="ficha-resumo" id="ficha-resumo" aria-live="polite"></p>
         <a class="botao botao-ouro botao-enviar" id="ficha-enviar" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
-        <p class="ficha-nota">A mensagem abre pronta no WhatsApp e só é enviada quando você tocar em enviar. Nada fica salvo no site.</p>
       </div>
     </section>
 
@@ -525,7 +525,7 @@
           <svg class="mapa-pino" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
           <p class="mapa-titulo">Av. Nestor Jardim Filho, 402</p>
           <button type="button" class="botao botao-linha mapa-botao" id="mapa-carregar" hidden>Mostrar o mapa aqui</button>
-          <p class="mapa-nota" id="mapa-nota" hidden>O mapa é do Google e só carrega se você pedir. <a class="link-ouro" href="privacidade.html#mapa">Saiba mais</a></p>
+          <p class="mapa-nota" id="mapa-nota" hidden><a class="link-ouro" href="privacidade.html#mapa">Mapa do Google</a>, carregado só se você pedir</p>
         </div>
       </div>
     </section>
