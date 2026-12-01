@@ -747,7 +747,7 @@ section.hora-marcada { overflow-x: visible; }
 .chip:active:not(:disabled) { transform: scale(.94); }
 .chip[aria-pressed="true"] { background: var(--ouro); border-color: var(--ouro); color: var(--preto); box-shadow: 0 0 0 3px rgba(201, 162, 74, .22); }
 .chip:disabled { opacity: .3; cursor: not-allowed; text-decoration: line-through; }
-.chip-sem { font-size: .7rem; color: var(--ouro); font-variation-settings: "wdth" 92; }
+.chip-sem { font-size: .75rem; color: var(--ouro); font-variation-settings: "wdth" 92; }
 .chip-dia { font-family: var(--serif); font-weight: 700; font-size: 1.2rem; font-variant-numeric: lining-nums tabular-nums; }
 .chip[aria-pressed="true"] .chip-sem { color: var(--preto); }
 
@@ -775,7 +775,7 @@ section.hora-marcada { overflow-x: visible; }
   cursor: pointer;
   transition: color .2s;
 }
-.periodo span { font-family: var(--sans); font-style: normal; font-size: .7rem; color: var(--ouro); }
+.periodo span { font-family: var(--sans); font-style: normal; font-size: .75rem; color: var(--ouro); }
 .periodo::after {
   content: "";
   position: absolute;
@@ -814,7 +814,6 @@ section.hora-marcada { overflow-x: visible; }
 @media (max-width: 420px) {
   .linha { grid-template-columns: 4.8rem 1fr; }
   .chip-dia { font-size: 1.05rem; }
-  .chip-sem { font-size: .64rem; }
 }
 
 /* ---------- café preto com canela ---------- */
@@ -1104,7 +1103,7 @@ section.hora-marcada { overflow-x: visible; }
   background: linear-gradient(180deg, rgba(201, 162, 74, .1), rgba(201, 162, 74, .02));
   box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .55), inset 0 0 0 4px rgba(201, 162, 74, .18);
   color: var(--ouro-claro);
-  font-size: .72rem;
+  font-size: .75rem;
   font-weight: 700;
   font-variation-settings: "wdth" 115;
   letter-spacing: .14em;
@@ -1344,25 +1343,6 @@ section.trabalhos { overflow-x: visible; }
 .tiago-texto { display: grid; gap: 1.25rem; max-width: 560px; }
 .tiago-texto > p { color: #cfc8ba; max-width: 58ch; }
 
-.numeros {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem 2.5rem;
-  margin: 1rem 0 0;
-  padding-top: 1.5rem;
-  border-top: 1px solid rgba(201, 162, 74, .35);
-}
-.numeros div { display: flex; flex-direction: column-reverse; gap: .2rem; }
-.numeros dd {
-  margin: 0;
-  font-family: var(--serif);
-  font-weight: 800;
-  font-size: 2.4rem;
-  line-height: 1;
-  color: var(--ouro-claro);
-  font-variant-numeric: lining-nums;
-}
-.numeros dt { color: var(--cinza); font-size: .9rem; }
 .tiago blockquote {
   margin: .5rem 0 0;
   padding-left: 1.25rem;
@@ -1647,7 +1627,7 @@ section.trabalhos { overflow-x: visible; }
   color: var(--cinza);
   transition: color .6s, text-shadow .6s;
 }
-.placa-sub { font-size: .72rem; color: var(--cinza); font-variation-settings: "wdth" 95; }
+.placa-sub { font-size: .75rem; color: var(--cinza); font-variation-settings: "wdth" 95; }
 .placa.aberta .placa-corpo { box-shadow: 0 0 22px rgba(214, 172, 82, .3), inset 0 0 16px rgba(214, 172, 82, .12); }
 .placa.aberta .placa-txt {
   color: #fff2c8;
@@ -2065,6 +2045,7 @@ h2.titulo::after {
 .galeria button:hover::before, .galeria button:focus-visible::before { opacity: 1; transform: none; }
 
 /* avaliações */
+.depos:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 4px; }
 .depos li { transition: border-color .3s, transform .3s var(--sair); }
 @media (hover: hover) {
   .depos li:hover { border-color: var(--ouro); transform: translateY(-3px); }
@@ -2079,7 +2060,7 @@ h2.titulo::after {
   padding: .05rem .5rem;
   border: 1px solid var(--ouro);
   border-radius: 99px;
-  font-size: .72rem;
+  font-size: .75rem;
   vertical-align: .15em;
 }
 
@@ -2109,10 +2090,6 @@ p, li, dd, blockquote { text-wrap: pretty; }
   .abertura-acoes .botao, .endereco-acoes .botao { padding-inline: .75rem; font-size: .95rem; }
   .endereco-acoes { grid-template-columns: 1fr; }
 
-  /* números do Tiago lado a lado, os três na mesma linha */
-  .numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-  .numeros dd { font-size: 2rem; }
-  .numeros dt { font-size: .82rem; }
 
   /* avaliações: depoimento em destaque menor e cartões que deslizam para o lado */
   .depo-destaque blockquote { margin: 0; }
@@ -2426,16 +2403,9 @@ section.abertura { overflow-x: visible; }
 .tiago blockquote p { font-size: clamp(1.3rem, 2.4vw, 1.6rem); line-height: 1.5; color: var(--creme); }
 .tiago blockquote footer { font-size: 1rem; margin-top: 1rem; }
 
-/* números separados por linhas */
-.numeros { justify-content: center; gap: 0; padding-top: 2rem; width: 100%; max-width: 640px; }
-.numeros div { flex: 1; align-items: center; padding-inline: 1rem; }
-.numeros div + div { border-left: 1px solid rgba(201, 162, 74, .4); }
-.numeros dd { font-size: clamp(2.6rem, 6vw, 3.8rem); background: var(--folha); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.numeros dt { font-size: 1.05rem; color: #e6ddcb; }
 
 @media (max-width: 760px) {
   .tesoura-antiga { opacity: .16; right: -10%; }
-  .numeros div { padding-inline: .4rem; }
 }
 
 

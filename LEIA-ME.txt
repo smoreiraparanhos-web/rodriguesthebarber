@@ -22,16 +22,21 @@ docs/DESATIVACAO-AGENDA.md  como desligar a agenda antiga e o banco (IMPORTANTE)
 
 AGENDAMENTO
 Só pelo WhatsApp. O cliente toca num serviço da "Tabela da casa" (ou em
-"Agendar pelo WhatsApp") e o WhatsApp abre com a mensagem pronta, por exemplo:
-  "Olá! Acessei o site Rodrigues TheBarber e gostaria de agendar um horário.
-   Tenho interesse no serviço de Platinado. Poderia me informar os horários
-   disponíveis?"
+"Agendar pelo WhatsApp") e o WhatsApp abre com a mensagem pronta.
 Na seção "Como agendar" há uma ficha (js/ficha.js): o cliente escolhe o
 serviço e, se quiser, o dia e o período de preferência, e o botão abre o
 WhatsApp com tudo escrito. A lista de serviços da ficha é lida da tabela
 de preços, então não precisa ser mantida em dois lugares.
 O horário é combinado e confirmado na conversa. O site não guarda nada.
 
+A mensagem tem uma informação por linha, com o preço da tabela:
+  Olá! Vim pelo site e gostaria de agendar um horário.
+
+  *Serviço:* Platinado
+  *Valor:* R$ 180
+  *Preferência:* sábado, 5/12, de manhã
+
+  Quais horários estão disponíveis?
 Para mudar o número ou o texto da mensagem: js/whatsapp.js.
 Todo link de agendamento no index.html tem o atributo data-agendar; os de
 um serviço têm também data-servico="Nome do serviço". Para criar um botão
@@ -56,13 +61,15 @@ Exceções, no formato 'AAAA-MM-DD':
 
 AVALIAÇÕES
 Transcritas de prints reais do Google, escritas direto no index.html
-(seção "avaliacoes"). A nota e o total ("73 avaliações") também estão lá:
-atualize quando mudarem no Google.
+(seção "avaliacoes"). Onde o cliente escreveu o nome do barbeiro, aparece
+[o barbeiro] entre colchetes, sinal de que só essa palavra foi trocada.
+A nota e o total ("73 avaliações") também estão lá: atualize quando
+mudarem no Google.
 
 ATUALIZAÇÕES E CACHE DO NAVEGADOR
 Sempre que mudar CSS ou JS, aumente o número ?v= em todos os lugares onde
 ele aparece (index.html, privacidade.html e os imports de js/main.js),
-por exemplo ?v=19 vira ?v=20.
+por exemplo ?v=20 vira ?v=21.
 
 FOTOS DO CAFÉ
 Provisórias, do banco gratuito Pexels (uso comercial liberado, sem crédito):
@@ -70,5 +77,10 @@ Provisórias, do banco gratuito Pexels (uso comercial liberado, sem crédito):
 Para trocar, mantenha os mesmos nomes de arquivo (foto quadrada).
 
 ORDEM DAS SEÇÕES
-Abertura > O jeito da casa > Café > Galeria > Avaliações > Preços >
-Como agendar > Onde fica.
+Abertura > O jeito da casa > Galeria > Preços > Avaliações > Café >
+Como agendar > Onde fica. Os preços vêm cedo porque são a informação
+que mais pesa na decisão de agendar.
+
+O QUE NÃO VAI PARA O SITE
+_config.yml tira do site público a pasta docs, este LEIA-ME.txt e o
+README.md. Eles continuam no repositório, só não ficam abertos a visitantes.

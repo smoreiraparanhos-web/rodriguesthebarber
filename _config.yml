@@ -1,0 +1,5 @@
+# Publicação no GitHub Pages: estes arquivos ficam no repositório, mas não vão para o site público.
+exclude:
+  - docs
+  - LEIA-ME.txt
+  - README.md

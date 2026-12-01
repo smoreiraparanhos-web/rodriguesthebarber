@@ -31,13 +31,13 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/tiago-retrato-900.webp" imagesrcset="img/tiago-retrato-480.webp 480w, img/tiago-retrato-900.webp 900w" imagesizes="(min-width: 900px) 34vw, 70vw">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=19">
-  <link rel="modulepreload" href="js/whatsapp.js?v=19">
-  <link rel="modulepreload" href="js/horario.js?v=19">
-  <link rel="modulepreload" href="js/galeria.js?v=19">
-  <link rel="modulepreload" href="js/mapa.js?v=19">
-  <link rel="modulepreload" href="js/ficha.js?v=19">
-  <link rel="modulepreload" href="js/efeitos.js?v=19">
+  <link rel="stylesheet" href="css/style.css?v=20">
+  <link rel="modulepreload" href="js/whatsapp.js?v=20">
+  <link rel="modulepreload" href="js/horario.js?v=20">
+  <link rel="modulepreload" href="js/galeria.js?v=20">
+  <link rel="modulepreload" href="js/mapa.js?v=20">
+  <link rel="modulepreload" href="js/ficha.js?v=20">
+  <link rel="modulepreload" href="js/efeitos.js?v=20">
   <script>document.documentElement.classList.add('js')</script>
   <script type="application/ld+json">
   {
@@ -78,8 +78,8 @@
     </a>
     <nav class="menu" aria-label="Seções">
       <a href="#trabalhos">Trabalhos</a>
-      <a href="#avaliacoes">Avaliações</a>
       <a href="#precos">Preços</a>
+      <a href="#avaliacoes">Avaliações</a>
       <a href="#endereco">Endereço</a>
     </nav>
     <a class="botao botao-ouro botao-topo" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer">Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
@@ -126,7 +126,7 @@
         <span class="faixa-status" id="faixa-status"></span>
         <a href="#endereco">Av. Nestor Jardim Filho, 402</a>
       </div>
-      <a class="rolar" href="#precos" aria-label="Ver mais">
+      <a class="rolar" href="#precos" aria-label="Ver serviços e preços">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <g class="lamina lamina-a"><circle cx="6" cy="18" r="3"/><path d="M8.1 15.9 19 5"/></g>
           <g class="lamina lamina-b"><circle cx="18" cy="18" r="3"/><path d="M15.9 15.9 5 5"/></g>
@@ -162,7 +162,7 @@
       </svg>
       <div class="tiago-texto">
         <h2 id="tiago-titulo" class="titulo">O jeito da casa</h2>
-        <p>São mais de vinte anos de profissão, do degradê clássico ao freestyle, da barba na toalha quente ao platinado. Aqui cada atendimento segue o mesmo cuidado, do primeiro cliente do dia ao último.</p>
+        <p>Do degradê clássico ao freestyle, da barba na toalha quente ao platinado, cada atendimento segue o mesmo cuidado, do primeiro cliente do dia ao último.</p>
         <ul class="passos">
           <li><span class="passo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18.5 5.4 15A7.5 7.5 0 1 1 9 18.3z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></span><div><h3>A conversa vem antes da máquina</h3><p>A gente olha o formato do seu rosto, entende como você usa o cabelo no dia a dia e indica o corte que combina. O visagismo está incluso.</p></div></li>
           <li><span class="passo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/></svg></span><div><h3>Você sabe o que vai ser feito</h3><p>Cada etapa é explicada antes de começar, para não ter surpresa na hora de olhar no espelho.</p></div></li>
@@ -172,28 +172,6 @@
           <p>Pelos longos anos que conheço esse profissional, sempre se dedicou não só nessa profissão, mas sim em tudo que presenciei, sempre em busca de chegar à perfeição.</p>
           <footer>Anderson Dutra, cliente, no Google</footer>
         </blockquote>
-        <dl class="numeros">
-          <div><dt>anos de profissão</dt><dd>20+</dd></div>
-          <div><dt>nota no Google</dt><dd>5,0</dd></div>
-          <div><dt>cliente por vez</dt><dd>1</dd></div>
-        </dl>
-      </div>
-    </section>
-
-    <div class="fita fita-cafe" aria-hidden="true" data-itens="UM CAFÉ|ANTES DO CORTE"><div class="fita-trilho"></div></div>
-
-    <!-- Café da casa: faixa escura em ouro e canela, com a foto num círculo de aro dourado -->
-    <section class="cafe" aria-labelledby="cafe-titulo">
-      <div class="cafe-banner">
-        <div class="cafe-texto">
-          <p class="cafe-selo">Da casa</p>
-          <h2 id="cafe-titulo" class="cafe-titulo"><span>Um café</span> <em>antes do corte</em></h2>
-          <p>Preto, quente e com uma pitada de canela. É assim que a gente recebe quem chega: sem pressa, com uma xícara na mão e conversa boa até a sua vez.</p>
-        </div>
-        <div class="cafe-fotos">
-          <img class="cafe-foto" src="img/cafe-canela-900.webp" srcset="img/cafe-canela-480.webp 480w, img/cafe-canela-900.webp 900w" sizes="(min-width: 900px) 420px, 70vw" width="900" height="900" alt="Xícara de café preto vista de cima, rodeada de grãos de café" loading="lazy" decoding="async">
-          <img class="cafe-detalhe" src="img/cafe-graos-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async">
-        </div>
       </div>
     </section>
 
@@ -276,72 +254,6 @@
       <p class="galeria-mais"><a class="link-ouro" href="https://instagram.com/rodriguesthebarber4239" target="_blank" rel="noopener noreferrer">Veja mais cortes no Instagram @rodriguesthebarber4239</a></p>
     </section>
 
-    <div class="fita fita-estrelas" aria-hidden="true" data-itens="★★★★★|5,0 NO GOOGLE"><div class="fita-trilho"></div></div>
-
-    <!-- Avaliações reais do Google -->
-    <section class="avaliacoes" id="avaliacoes" aria-labelledby="av-titulo">
-      <div class="nota">
-        <p class="nota-num">5,0</p>
-        <p class="nota-estrelas" role="img" aria-label="5 de 5 estrelas">★★★★★</p>
-        <h2 id="av-titulo" class="nota-txt">Nota máxima em 73 avaliações no Google</h2>
-        <a class="link-ouro" href="https://www.google.com/maps/place/Barbearia+Rodrigues+The+Barber/@-29.9935595,-51.3147706,17z/data=!4m8!3m7!1s0x95197dc7478def27:0xad8aed1cdf2169ea!8m2!3d-29.9935595!4d-51.3147706!9m1!1b1" target="_blank" rel="noopener noreferrer">Ler todas no Google</a>
-      </div>
-      <figure class="depo-destaque">
-        <blockquote>
-          <p>Agendei horário domingo, estava me aguardando. Inclusive no momento que cheguei chegou outro cliente, e o Tiago informou cordialmente que somente após meu horário teria horário disponível. Hoje em dia está difícil achar um profissional com pontualidade e atendimento de qualidade.</p>
-        </blockquote>
-        <figcaption>Emerson</figcaption>
-      </figure>
-      <!-- avaliações transcritas de prints reais do Google -->
-      <ul class="depos" aria-label="Mais avaliações do Google">
-        <li>
-          <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
-          <p>O atendimento do Tiago foi excepcional. Ele me recebeu com um sorriso e foi extremamente atencioso durante todo o processo. Fez perguntas sobre o que eu queria e me deu sugestões úteis. O corte ficou exatamente como eu imaginava!</p>
-          <footer class="depo-autor"><cite>João Vitor</cite><span class="depo-fonte">Google</span></footer>
-        </li>
-        <li>
-          <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
-          <p>Excelente!! Nunca mais cortei o cabelo em outro lugar.</p>
-          <footer class="depo-autor"><cite>Nino Matheus</cite><span class="depo-fonte">Google</span></footer>
-        </li>
-        <li>
-          <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
-          <p>Profissional extremamente caprichoso, detalhista, serviço impecável. E o atendimento é top, com certeza virei mais um cliente.</p>
-          <footer class="depo-autor"><cite>Lukas Leopoldo</cite><span class="depo-fonte">Google</span></footer>
-        </li>
-        <li>
-          <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
-          <p>Eu vivo em Portugal, e enquanto estive fora não encontrei tamanha técnica e profissionalismo. Obrigado mais uma vez pelo excelente trabalho!!!</p>
-          <footer class="depo-autor"><cite>Vitor Frazão</cite><span class="depo-fonte">Google</span></footer>
-        </li>
-        <li>
-          <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
-          <p>O Tiago é top no que faz, trabalho de qualidade superior!! Com ele até os feios ficam bonitos.</p>
-          <footer class="depo-autor"><cite>Hoberdã Camargo Oliveira</cite><span class="depo-fonte">Google</span></footer>
-        </li>
-        <li>
-          <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
-          <p>Super recomendo, atendimento impecável, ótimo profissional, super atencioso. Muito top.</p>
-          <footer class="depo-autor"><cite>Jefferson Costa</cite><span class="depo-fonte">Google</span></footer>
-        </li>
-        <li>
-          <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
-          <p>Excelente profissional, sou cliente há mais de 3 anos.</p>
-          <footer class="depo-autor"><cite>Rafael Santos</cite><span class="depo-fonte">Google</span></footer>
-        </li>
-        <li>
-          <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
-          <p>Muito bom atendimento, um bom profissional, sabe muito.</p>
-          <footer class="depo-autor"><cite>Marcelo Ullrich</cite><span class="depo-fonte">Google</span></footer>
-        </li>
-        <li>
-          <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
-          <p>Ótimo serviço de 10 estrelas!!</p>
-          <footer class="depo-autor"><cite>Harold Ignacio Leyva Benitez</cite><span class="depo-fonte">Google</span></footer>
-        </li>
-      </ul>
-    </section>
-
     <div class="fita fita-quadro" aria-hidden="true" data-itens="CORTE|BARBA|PIGMENTAÇÃO|LUZES|PLATINADO"><div class="fita-trilho"></div></div>
 
     <!-- Tabela de preços no estilo do quadro da barbearia -->
@@ -404,7 +316,88 @@
       </div>
     </section>
 
-    <div class="fita fita-relogio" aria-hidden="true" data-itens="HORA MARCADA|UM CLIENTE POR VEZ|PELO WHATSAPP"><div class="fita-trilho"></div></div>
+    <div class="fita fita-estrelas" aria-hidden="true" data-itens="★★★★★|AVALIAÇÕES NO GOOGLE"><div class="fita-trilho"></div></div>
+
+    <!-- Avaliações reais do Google -->
+    <section class="avaliacoes" id="avaliacoes" aria-labelledby="av-titulo">
+      <div class="nota">
+        <p class="nota-num">5,0</p>
+        <p class="nota-estrelas" role="img" aria-label="5 de 5 estrelas">★★★★★</p>
+        <h2 id="av-titulo" class="nota-txt">Nota máxima em 73 avaliações no Google</h2>
+        <a class="link-ouro" href="https://www.google.com/maps/place/Barbearia+Rodrigues+The+Barber/@-29.9935595,-51.3147706,17z/data=!4m8!3m7!1s0x95197dc7478def27:0xad8aed1cdf2169ea!8m2!3d-29.9935595!4d-51.3147706!9m1!1b1" target="_blank" rel="noopener noreferrer">Ler todas no Google</a>
+      </div>
+      <figure class="depo-destaque">
+        <blockquote>
+          <p>Agendei horário domingo, estava me aguardando. Inclusive no momento que cheguei chegou outro cliente, e [o barbeiro] informou cordialmente que somente após meu horário teria horário disponível. Hoje em dia está difícil achar um profissional com pontualidade e atendimento de qualidade.</p>
+        </blockquote>
+        <figcaption>Emerson</figcaption>
+      </figure>
+      <!-- avaliações transcritas de prints reais do Google -->
+      <ul class="depos" aria-label="Mais avaliações do Google" tabindex="0">
+        <li>
+          <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
+          <p>O atendimento [do barbeiro] foi excepcional. Ele me recebeu com um sorriso e foi extremamente atencioso durante todo o processo. Fez perguntas sobre o que eu queria e me deu sugestões úteis. O corte ficou exatamente como eu imaginava!</p>
+          <footer class="depo-autor"><cite>João Vitor</cite><span class="depo-fonte">Google</span></footer>
+        </li>
+        <li>
+          <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
+          <p>Excelente!! Nunca mais cortei o cabelo em outro lugar.</p>
+          <footer class="depo-autor"><cite>Nino Matheus</cite><span class="depo-fonte">Google</span></footer>
+        </li>
+        <li>
+          <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
+          <p>Profissional extremamente caprichoso, detalhista, serviço impecável. E o atendimento é top, com certeza virei mais um cliente.</p>
+          <footer class="depo-autor"><cite>Lukas Leopoldo</cite><span class="depo-fonte">Google</span></footer>
+        </li>
+        <li>
+          <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
+          <p>Eu vivo em Portugal, e enquanto estive fora não encontrei tamanha técnica e profissionalismo. Obrigado mais uma vez pelo excelente trabalho!!!</p>
+          <footer class="depo-autor"><cite>Vitor Frazão</cite><span class="depo-fonte">Google</span></footer>
+        </li>
+        <li>
+          <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
+          <p>[O barbeiro] é top no que faz, trabalho de qualidade superior!! Com ele até os feios ficam bonitos.</p>
+          <footer class="depo-autor"><cite>Hoberdã Camargo Oliveira</cite><span class="depo-fonte">Google</span></footer>
+        </li>
+        <li>
+          <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
+          <p>Super recomendo, atendimento impecável, ótimo profissional, super atencioso. Muito top.</p>
+          <footer class="depo-autor"><cite>Jefferson Costa</cite><span class="depo-fonte">Google</span></footer>
+        </li>
+        <li>
+          <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
+          <p>Excelente profissional, sou cliente há mais de 3 anos.</p>
+          <footer class="depo-autor"><cite>Rafael Santos</cite><span class="depo-fonte">Google</span></footer>
+        </li>
+        <li>
+          <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
+          <p>Muito bom atendimento, um bom profissional, sabe muito.</p>
+          <footer class="depo-autor"><cite>Marcelo Ullrich</cite><span class="depo-fonte">Google</span></footer>
+        </li>
+        <li>
+          <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
+          <p>Ótimo serviço de 10 estrelas!!</p>
+          <footer class="depo-autor"><cite>Harold Ignacio Leyva Benitez</cite><span class="depo-fonte">Google</span></footer>
+        </li>
+      </ul>
+    </section>
+
+    <div class="fita fita-cafe" aria-hidden="true" data-itens="UM CAFÉ|ANTES DO CORTE"><div class="fita-trilho"></div></div>
+
+    <!-- Café da casa: faixa escura em ouro e canela, com a foto num círculo de aro dourado -->
+    <section class="cafe" aria-labelledby="cafe-titulo">
+      <div class="cafe-banner">
+        <div class="cafe-texto">
+          <p class="cafe-selo">Da casa</p>
+          <h2 id="cafe-titulo" class="cafe-titulo"><span>Um café</span> <em>antes do corte</em></h2>
+          <p>Preto, quente e com uma pitada de canela. É assim que a gente recebe quem chega: sem pressa, com uma xícara na mão e conversa boa até a sua vez.</p>
+        </div>
+        <div class="cafe-fotos">
+          <img class="cafe-foto" src="img/cafe-canela-900.webp" srcset="img/cafe-canela-480.webp 480w, img/cafe-canela-900.webp 900w" sizes="(min-width: 900px) 420px, 70vw" width="900" height="900" alt="Xícara de café preto vista de cima, rodeada de grãos de café" loading="lazy" decoding="async">
+          <img class="cafe-detalhe" src="img/cafe-graos-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async">
+        </div>
+      </div>
+    </section>
 
     <!-- Como agendar: o horário é combinado e confirmado pessoalmente, na conversa do WhatsApp -->
     <section class="hora-marcada" id="agendar" aria-labelledby="hm-titulo">
@@ -575,6 +568,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=19" type="module"></script>
+  <script src="js/main.js?v=20" type="module"></script>
 </body>
 </html>
