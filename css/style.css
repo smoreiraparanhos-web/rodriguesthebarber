@@ -911,9 +911,8 @@ section.hora-marcada { overflow-x: visible; }
 }
 
 /* ---------- fitas entre as seções ----------
-   a mesma ideia das películas da galeria, com os detalhes de cada seção:
-   o poste da barbearia, grãos de café, estrelas do Google, o quadro de preços,
-   os horários da agenda e a faixa da estrada até a casa. Deslizam ao rolar. */
+   duas, com a mesma ideia das películas da galeria: o poste de barbearia depois da
+   abertura e o quadro de serviços antes dos preços. Deslizam ao rolar. */
 
 .fita {
   position: relative;
@@ -954,20 +953,6 @@ section.hora-marcada { overflow-x: visible; }
   box-shadow: inset 0 3px 4px rgba(0, 0, 0, .55), inset 0 -3px 4px rgba(0, 0, 0, .55);
 }
 
-/* grãos de café sobre fundo de café expresso, letras cor de canela */
-.fita-cafe { background-color: #1a0e07; border-color: rgba(196, 122, 58, .45); }
-.fita-cafe .fita-trilho span { color: #d9a06a; }
-.fita-cafe .fita-trilho span::after {
-  width: 12px;
-  height: 16px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cellipse cx='6' cy='8' rx='5' ry='7' fill='%236b3a1c' stroke='%23c47a3a' stroke-width='.8'/%3E%3Cpath d='M6 1.5c-2.5 3.5 2.5 9.5 0 13' fill='none' stroke='%23c47a3a' stroke-width='.9'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-/* estrelas do Google em ouro sobre preto */
-.fita-estrelas { background-color: #000; }
-.fita-estrelas .fita-trilho span { color: var(--ouro); letter-spacing: .22em; }
-.fita-estrelas .fita-trilho span::after { content: "✦"; color: rgba(201, 162, 74, .45); font-size: .7rem; }
-
 /* borda do quadro de preços: moldura dupla e letras de giz */
 .fita-quadro { background-color: #0f100e; border-block: 3px double rgba(201, 162, 74, .55); }
 .fita-quadro .fita-trilho span { color: rgba(245, 243, 238, .82); font-family: var(--serif); font-style: italic; font-weight: 600; letter-spacing: .14em; font-size: .9rem; }
@@ -975,34 +960,6 @@ section.hora-marcada { overflow-x: visible; }
   width: 16px;
   height: 16px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a24a' stroke-width='1.6'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M8.1 8.1 20 20M8.1 15.9 20 4'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-/* régua de horários da agenda, com tiques de relógio embaixo */
-.fita-relogio {
-  background:
-    repeating-linear-gradient(90deg, rgba(201, 162, 74, .4) 0 1px, transparent 1px 14px) left bottom / 100% 7px no-repeat,
-    #070605;
-}
-.fita-relogio .fita-trilho span { color: var(--ouro-claro); font-variant-numeric: tabular-nums; letter-spacing: .12em; font-size: .82rem; }
-.fita-relogio .fita-trilho span::after { content: "·"; color: rgba(201, 162, 74, .5); }
-
-/* asfalto com a faixa amarela do meio da estrada, a caminho da casa */
-.fita-estrada {
-  height: 30px;
-  background: linear-gradient(#1d1d1c, #121211);
-  border-color: rgba(255, 255, 255, .08);
-}
-.fita-estrada::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 3px;
-  margin-top: -1.5px;
-  background: repeating-linear-gradient(90deg, #d9ac44 0 30px, transparent 30px 54px);
-  background-position-x: var(--x, 0px);
-  opacity: .85;
 }
 
 /* ---------- preços ---------- */
