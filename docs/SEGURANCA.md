@@ -13,7 +13,7 @@ Superfície de ataque que sobra:
 3. o site ser aberto dentro de outro (clickjacking) — risco baixo, porque não há ações
    sensíveis na página, mas só se resolve com cabeçalho HTTP (veja abaixo).
 
-Os serviços da agenda antiga ainda precisam ser desligados: veja `DESATIVACAO-AGENDA.md`.
+O que resta da agenda antiga e como desligar está em `DESATIVACAO-AGENDA.md`.
 
 ## O que o código já faz
 
@@ -60,7 +60,9 @@ cabeçalhos em *Rules > Transform Rules > Response headers*.
 
 ## Lista de tarefas
 
-- [ ] Fazer os passos de `DESATIVACAO-AGENDA.md` (Supabase e agenda antiga).
+- [x] Pausar o Supabase, bloquear as funções públicas e desligar o login com Google.
+- [ ] Decidir sobre os pedidos guardados, excluir o projeto Supabase e o cliente OAuth do Google,
+      e desligar a agenda em chatgpt.site (passo a passo em `DESATIVACAO-AGENDA.md`).
 - [ ] Verificação em duas etapas no GitHub e no e-mail ligado a ele.
 - [ ] Em Settings > Pages, deixar marcado **Enforce HTTPS**.
 - [ ] Dar permissão de escrita no repositório a poucas pessoas.
