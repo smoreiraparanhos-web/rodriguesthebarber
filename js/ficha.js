@@ -2,8 +2,8 @@
 // A ficha só monta a mensagem do botão do WhatsApp. Não pede dados pessoais, não envia nada ao site
 // e não reserva horário: quem confirma é a barbearia, na conversa.
 
-import { linkAgendamento } from './whatsapp.js?v=19';
-import { proximosDias } from './horario.js?v=19';
+import { linkAgendamento, precoDoLink } from './whatsapp.js?v=20';
+import { proximosDias } from './horario.js?v=20';
 
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const DIAS_NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -18,22 +18,20 @@ const PERIODOS = {
 const criar = (tag, classe, texto) => Object.assign(document.createElement(tag), { className: classe, textContent: texto });
 
 // as opções vêm da tabela de preços: um único lugar para manter nomes e valores
+function opcao(link) {
+  const preco = precoDoLink(link);
+  const op = new Option(`${link.dataset.servico} · ${preco}`, link.dataset.servico);
+  op.dataset.preco = preco;
+  return op;
+}
 function preencherServicos(select) {
-  for (const grupo of document.querySelectorAll('#precos .quadro-grupo')) {
+  const grupos = [...document.querySelectorAll('#precos .quadro-grupo')].map((g) => [g.querySelector('h3').textContent.trim(), g.querySelectorAll('a[data-servico]')]);
+  const ritual = document.querySelectorAll('#precos .ritual[data-servico]');
+  if (ritual.length) grupos.push(['Completo', ritual]);
+  for (const [rotulo, links] of grupos) {
     const optgroup = document.createElement('optgroup');
-    optgroup.label = grupo.querySelector('h3').textContent.trim();
-    for (const link of grupo.querySelectorAll('a[data-servico]')) {
-      const preco = link.querySelector('.servico-preco')?.textContent.trim();
-      optgroup.append(new Option(`${link.dataset.servico} · ${preco}`, link.dataset.servico));
-    }
-    select.append(optgroup);
-  }
-  const ritual = document.querySelector('#precos .ritual[data-servico]');
-  if (ritual) {
-    const optgroup = document.createElement('optgroup');
-    optgroup.label = 'Completo';
-    const preco = ritual.querySelector('.ritual-preco')?.textContent.replace('R$', 'R$ ').trim();
-    optgroup.append(new Option(`${ritual.dataset.servico} · ${preco}`, ritual.dataset.servico));
+    optgroup.label = rotulo;
+    for (const link of links) optgroup.append(opcao(link));
     select.append(optgroup);
   }
 }
@@ -92,7 +90,7 @@ export function iniciarFicha() {
     for (const b of botoesDia) b.setAttribute('aria-pressed', String(estado.dia?.data === b.dataset.data));
 
     const quando = preferencia();
-    enviar.href = linkAgendamento(select.value, quando);
+    enviar.href = linkAgendamento({ servico: select.value, preco: select.selectedOptions[0]?.dataset.preco, preferencia: quando });
     resumo.replaceChildren();
     if (select.value) {
       resumo.append(criar('strong', '', select.value));
