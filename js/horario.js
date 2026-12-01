@@ -122,6 +122,19 @@ function atualizar(el) {
   }
 }
 
+// Próximos dias para a ficha de agendamento, a partir de hoje (horário de Brasília).
+// Cada dia vem com o horário em que a casa abre, ou null se fecha (feriado, folga ou já passou da hora).
+export function proximosDias(quantidade = 7) {
+  const agora = agoraEmBrasilia();
+  return Array.from({ length: quantidade }, (_, n) => {
+    const data = somarDias(agora.data, n);
+    const semana = (agora.semana + n) % 7;
+    let horas = horasDoDia(data, semana);
+    if (n === 0 && horas && agora.minuto >= horas.fecha) horas = null;
+    return { data, semana, horas, hoje: n === 0, amanha: n === 1 };
+  });
+}
+
 export function iniciarHorario() {
   const $ = (id) => document.getElementById(id);
   const el = {

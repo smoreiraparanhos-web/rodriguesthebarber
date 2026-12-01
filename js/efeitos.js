@@ -1,5 +1,5 @@
 // Comportamentos visuais: entrada da abertura, topo ao rolar, revelação das seções,
-// menu da seção atual, fitas entre seções, cartão de horário, rosa dos ventos e barra fixa do celular.
+// menu da seção atual, fitas entre seções, rosa dos ventos e barra fixa do celular.
 // Toda animação contínua respeita "reduzir movimento" do sistema.
 
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
@@ -85,32 +85,6 @@ function fitas() {
   addEventListener('scroll', () => { if (vistas.size && !pedido) { pedido = true; requestAnimationFrame(mover); } }, { passive: true });
 }
 
-// o exemplo do cartão aponta para o próximo sábado e inclina na direção do ponteiro
-function cartaoDeHorario() {
-  const cartao = $('#cartao');
-  if (!cartao) return;
-  const hoje = new Date();
-  const falta = ((6 - hoje.getDay() + 7) % 7) || 7;
-  const sabado = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + falta);
-  $('#cartao-dia').textContent = `sábado, ${sabado.getDate()}/${String(sabado.getMonth() + 1).padStart(2, '0')}`;
-
-  if (!ponteiroFino()) return;
-  cartao.addEventListener('pointermove', (e) => {
-    const r = cartao.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;
-    const y = (e.clientY - r.top) / r.height;
-    cartao.classList.add('seguindo');
-    cartao.style.setProperty('--ry', `${(x - .5) * 10}deg`);
-    cartao.style.setProperty('--rx', `${(.5 - y) * 8}deg`);
-    cartao.style.setProperty('--gx', `${x * 100}%`);
-    cartao.style.setProperty('--gy', `${y * 100}%`);
-  });
-  cartao.addEventListener('pointerleave', () => {
-    cartao.classList.remove('seguindo');
-    for (const p of ['--rx', '--ry']) cartao.style.setProperty(p, '0deg');
-  });
-}
-
 // rosa dos ventos: a agulha aponta para o mapa; com o ponteiro na seção, segue o ponteiro
 function rosaDosVentos() {
   const rosa = $('#rosa');
@@ -149,10 +123,10 @@ function rosaDosVentos() {
   addEventListener('resize', apontarParaMapa, { passive: true });
 }
 
-// barra fixa do celular: some na abertura, na tabela de preços (que já é o lugar de agendar) e no rodapé
+// barra fixa do celular: some onde já há como agendar (abertura, preços, ficha) e no rodapé
 function barraFixa() {
   const barra = $('#barra-agendar');
-  const alvos = ['inicio', 'precos', 'rodape'].map((id) => document.getElementById(id)).filter(Boolean);
+  const alvos = ['inicio', 'precos', 'ficha', 'rodape'].map((id) => document.getElementById(id)).filter(Boolean);
   if (!barra || !alvos.length) return;
   const visiveis = new Set();
   barra.inert = true;
@@ -170,7 +144,6 @@ export function iniciarEfeitos() {
   topoAoRolar();
   secoes();
   fitas();
-  cartaoDeHorario();
   rosaDosVentos();
   barraFixa();
 }

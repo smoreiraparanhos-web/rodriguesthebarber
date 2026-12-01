@@ -31,12 +31,13 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/tiago-retrato-900.webp" imagesrcset="img/tiago-retrato-480.webp 480w, img/tiago-retrato-900.webp 900w" imagesizes="(min-width: 900px) 34vw, 70vw">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=18">
-  <link rel="modulepreload" href="js/whatsapp.js?v=18">
-  <link rel="modulepreload" href="js/horario.js?v=18">
-  <link rel="modulepreload" href="js/galeria.js?v=18">
-  <link rel="modulepreload" href="js/mapa.js?v=18">
-  <link rel="modulepreload" href="js/efeitos.js?v=18">
+  <link rel="stylesheet" href="css/style.css?v=19">
+  <link rel="modulepreload" href="js/whatsapp.js?v=19">
+  <link rel="modulepreload" href="js/horario.js?v=19">
+  <link rel="modulepreload" href="js/galeria.js?v=19">
+  <link rel="modulepreload" href="js/mapa.js?v=19">
+  <link rel="modulepreload" href="js/ficha.js?v=19">
+  <link rel="modulepreload" href="js/efeitos.js?v=19">
   <script>document.documentElement.classList.add('js')</script>
   <script type="application/ld+json">
   {
@@ -409,38 +410,48 @@
         <h2 id="hm-titulo" class="hm-titulo">A cadeira espera por você.</h2>
         <p class="hm-sub">Um cliente por vez, sempre com hora marcada.</p>
         <ol class="hm-passos">
-          <li><span><strong>Escolha o serviço</strong> na tabela da casa.</span></li>
+          <li><span><strong>Escolha o serviço</strong> e, se quiser, o dia e o período.</span></li>
           <li><span><strong>Envie a mensagem pronta</strong> que abre no WhatsApp.</span></li>
           <li><span><strong>Combine o horário</strong> na conversa. Ele só fica reservado depois que a barbearia confirmar.</span></li>
         </ol>
-        <div class="hm-acoes">
+        <div class="hm-acoes" id="hm-acoes">
           <a class="botao botao-ouro" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer">Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
           <a class="link-ouro" href="#precos">Escolher o serviço na tabela</a>
         </div>
         <p class="hm-encaixe">Sem horário? Se a cadeira estiver livre, a gente encaixa.</p>
       </div>
 
-      <!-- cartão de horário de barbearia: ilustra o atendimento já combinado -->
-      <figure class="cartao" id="cartao" aria-label="Ilustração de um cartão de horário: o serviço é escolhido no site e o horário é confirmado pela barbearia no WhatsApp.">
-        <div class="cartao-corpo" aria-hidden="true">
-          <div class="cartao-topo">
-            <span class="marca-r">R</span>
-            <span class="cartao-casa">Rodrigues <em>TheBarber</em></span>
+      <!-- ficha de agendamento: só monta a mensagem do WhatsApp. Não tem nome nem telefone,
+           não envia nada ao site e não reserva horário. Sem JavaScript fica escondida
+           e vale o botão "Agendar pelo WhatsApp" ao lado. -->
+      <div class="ficha" id="ficha" hidden>
+        <div class="ficha-topo" aria-hidden="true">
+          <span class="marca-r">R</span>
+          <span class="cartao-casa">Rodrigues <em>TheBarber</em></span>
+        </div>
+
+        <div class="linha">
+          <label for="ficha-servico">Serviço</label>
+          <select id="ficha-servico">
+            <option value="">Escolha o serviço</option>
+          </select>
+        </div>
+
+        <fieldset class="quando">
+          <legend class="quando-titulo">Preferência <small>opcional</small></legend>
+          <p class="mes" id="ficha-mes"></p>
+          <div class="dias" id="ficha-dias" role="group" aria-label="Dia de preferência"></div>
+          <div class="periodos" id="ficha-periodos" role="group" aria-label="Período de preferência">
+            <button type="button" class="periodo" data-periodo="manha" aria-pressed="false">Manhã<span>9h–12h</span></button>
+            <button type="button" class="periodo" data-periodo="tarde" aria-pressed="false">Tarde<span>12h–18h</span></button>
+            <button type="button" class="periodo" data-periodo="noite" aria-pressed="false">Noite<span>18h–20h</span></button>
           </div>
-          <dl class="cartao-campos">
-            <div><dt>Cliente</dt><dd>você</dd></div>
-            <div><dt>Serviço</dt><dd>Mid fade</dd></div>
-            <div><dt>Dia</dt><dd id="cartao-dia">sábado</dd></div>
-            <div><dt>Hora</dt><dd>14h30</dd></div>
-          </dl>
-          <span class="carimbo">Confirmado<small>pelo WhatsApp</small></span>
-        </div>
-        <div class="cartao-canhoto" aria-hidden="true">
-          <span class="canhoto-item"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/></svg>escolhe</span>
-          <span class="canhoto-item"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="m9 12 2 2 4-4"/></svg>combina</span>
-          <span class="canhoto-item"><svg viewBox="0 0 24 24"><path d="M7 4h10v7H7zM5 11h14v3H5zM8 14v6M16 14v6M6 20h12"/></svg>senta</span>
-        </div>
-      </figure>
+        </fieldset>
+
+        <p class="ficha-resumo" id="ficha-resumo" aria-live="polite"></p>
+        <a class="botao botao-ouro botao-enviar" id="ficha-enviar" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
+        <p class="ficha-nota">A mensagem abre pronta no WhatsApp e só é enviada quando você tocar em enviar. Nada fica salvo no site.</p>
+      </div>
     </section>
 
     <div class="fita fita-estrada" aria-hidden="true"><div class="fita-trilho"></div></div>
@@ -564,6 +575,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=18" type="module"></script>
+  <script src="js/main.js?v=19" type="module"></script>
 </body>
 </html>
