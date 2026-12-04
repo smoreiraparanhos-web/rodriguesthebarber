@@ -134,7 +134,7 @@
       </a>
     </section>
 
-    <div class="fita fita-poste" aria-hidden="true"><div class="fita-trilho"></div></div>
+    <div class="poste" aria-hidden="true"></div>
 
     <!-- Sobre a casa (a marca fala no "nós"; o profissional não aparece pelo nome) -->
     <section class="tiago" aria-labelledby="tiago-titulo">
@@ -177,9 +177,6 @@
 
     <!-- Trabalhos: fotos reais da cadeira da casa -->
     <section class="trabalhos" id="trabalhos" aria-labelledby="trab-titulo">
-      <!-- películas de filme 35 mm que deslizam ao rolar a página -->
-      <div class="pelicula pelicula-topo" aria-hidden="true"><span class="pelicula-txt"></span></div>
-      <div class="pelicula pelicula-base" aria-hidden="true"><span class="pelicula-txt"></span></div>
       <div class="secao-cabeca">
         <h2 id="trab-titulo" class="titulo">Saiu da nossa cadeira</h2>
         <p>Degradê, freestyle, platinado, barba e corte infantil. Cada foto é um cliente de verdade, do jeito que levantou da cadeira.</p>
@@ -254,7 +251,6 @@
       <p class="galeria-mais"><a class="link-ouro" href="https://instagram.com/rodriguesthebarber4239" target="_blank" rel="noopener noreferrer">Veja mais cortes no Instagram @rodriguesthebarber4239</a></p>
     </section>
 
-    <div class="fita fita-quadro" aria-hidden="true" data-itens="CORTE|BARBA|PIGMENTAÇÃO|LUZES|PLATINADO"><div class="fita-trilho"></div></div>
 
     <!-- Tabela de preços no estilo do quadro da barbearia -->
     <section class="precos faixa-carvao" id="precos" aria-labelledby="precos-titulo">
@@ -380,18 +376,16 @@
       </ul>
     </section>
 
-    <!-- Café da casa: faixa escura em ouro e canela, com a foto num círculo de aro dourado -->
+    <!-- Café da casa: mesma linguagem do resto da página (título em Bodoni, moldura dupla dourada).
+         A foto é provisória, do banco Pexels: trocar por uma foto do café servido na casa. -->
     <section class="cafe" aria-labelledby="cafe-titulo">
-      <div class="cafe-banner">
-        <div class="cafe-texto">
-          <p class="cafe-selo">Da casa</p>
-          <h2 id="cafe-titulo" class="cafe-titulo"><span>Um café</span> <em>antes do corte</em></h2>
-          <p>Preto, quente e com uma pitada de canela. É assim que a gente recebe quem chega: sem pressa, com uma xícara na mão e conversa boa até a sua vez.</p>
-        </div>
-        <div class="cafe-fotos">
-          <img class="cafe-foto" src="img/cafe-canela-900.webp" srcset="img/cafe-canela-480.webp 480w, img/cafe-canela-900.webp 900w" sizes="(min-width: 900px) 420px, 70vw" width="900" height="900" alt="Xícara de café preto vista de cima, rodeada de grãos de café" loading="lazy" decoding="async">
-          <img class="cafe-detalhe" src="img/cafe-graos-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async">
-        </div>
+      <figure class="cafe-foto">
+        <img src="img/cafe-canela-900.webp" srcset="img/cafe-canela-480.webp 480w, img/cafe-canela-900.webp 900w" sizes="(min-width: 760px) 40vw, 90vw" width="900" height="900" alt="Xícara de café preto vista de cima, rodeada de grãos de café" loading="lazy" decoding="async">
+      </figure>
+      <div class="cafe-texto">
+        <p class="sobretitulo">Da casa</p>
+        <h2 id="cafe-titulo" class="titulo">Um café antes do corte</h2>
+        <p>Preto, quente e com uma pitada de canela. É assim que a gente recebe quem chega: sem pressa, com uma xícara na mão e conversa boa até a sua vez.</p>
       </div>
     </section>
 
@@ -445,28 +439,6 @@
 
     <!-- Endereço, horários e mapa -->
     <section class="endereco" id="endereco" aria-labelledby="end-titulo">
-      <!-- rosa dos ventos: a agulha aponta para o mapa da barbearia -->
-      <svg class="rosa" id="rosa" viewBox="-100 -100 200 200" aria-hidden="true">
-        <circle class="rosa-aro" r="96"/>
-        <circle class="rosa-aro fino" r="88"/>
-        <circle class="rosa-aro fino" r="58"/>
-        <g class="rosa-marcas" id="rosa-marcas"></g>
-        <g class="rosa-estrela">
-          <path d="M0 -84 L9 -9 L0 0 Z M0 84 L-9 9 L0 0 Z M84 0 L9 9 L0 0 Z M-84 0 L-9 -9 L0 0 Z"/>
-          <path class="claro" d="M0 -84 L-9 -9 L0 0 Z M0 84 L9 9 L0 0 Z M84 0 L9 -9 L0 0 Z M-84 0 L-9 9 L0 0 Z"/>
-          <path class="diag" d="M44 -44 L6 -2 L2 -6 Z M-44 44 L-6 2 L-2 6 Z M44 44 L2 6 L6 2 Z M-44 -44 L-2 -6 L-6 -2 Z"/>
-        </g>
-        <g class="rosa-letras">
-          <text y="-72">N</text><text x="73" y="1">L</text><text y="74">S</text><text x="-73" y="1">O</text>
-        </g>
-        <g class="rosa-agulha" id="rosa-agulha">
-          <g class="agulha-balanco">
-            <path class="agulha-norte" d="M0 -66 L6.5 0 L-6.5 0 Z"/>
-            <path class="agulha-sul" d="M0 52 L5.5 0 L-5.5 0 Z"/>
-          </g>
-        </g>
-        <circle class="rosa-centro" r="4"/>
-      </svg>
       <div class="endereco-info">
         <h2 id="end-titulo" class="titulo">Onde fica</h2>
         <address>
