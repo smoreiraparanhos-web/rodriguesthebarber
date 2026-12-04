@@ -33,10 +33,10 @@ A mensagem tem um ícone e uma informação por linha, com o preço da tabela.
 Cada linha só aparece se o cliente escolheu aquilo:
   Olá! 👋 Vim pelo site e quero agendar um horário.
 
-  💈 *Serviço:* Platinado
-  💰 *Valor:* R$ 180
-  📅 *Dia:* sábado, 5/12
-  🕐 *Período:* manhã, das 9h às 12h
+  💈 Serviço: Platinado
+  💰 Valor: R$ 180
+  📅 Dia: sábado, 5/12
+  🕐 Período: manhã, das 9h às 12h
 
   Quais horários estão livres?
 Para hoje, a ficha só oferece os períodos que ainda não passaram.

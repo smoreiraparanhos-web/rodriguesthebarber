@@ -20,13 +20,14 @@ export function precoDoLink(link) {
   return texto.replace(/^R\$\s*/, 'R$ ');
 }
 
-// Mensagem com um ícone e uma informação por linha; *texto* aparece em negrito no WhatsApp.
+// Mensagem com um ícone e uma informação por linha. Sem *negrito*: na caixa de texto, antes de
+// enviar, o WhatsApp mostra os asteriscos crus, e é ali que o cliente lê a mensagem.
 //   Olá! 👋 Vim pelo site e quero agendar um horário.
 //
-//   💈 *Serviço:* Platinado
-//   💰 *Valor:* R$ 180
-//   📅 *Dia:* sábado, 5/12
-//   🕐 *Período:* manhã, das 9h às 12h
+//   💈 Serviço: Platinado
+//   💰 Valor: R$ 180
+//   📅 Dia: sábado, 5/12
+//   🕐 Período: manhã, das 9h às 12h
 //
 //   Quais horários estão livres?
 // Cada linha só entra se tiver valor; sem nenhuma, a mensagem fica em uma linha só.
@@ -34,21 +35,22 @@ export function mensagemAgendamento({ servico = '', preco = '', dia = '', period
   const nome = limpar(servico);
   const valor = limpar(preco);
   const detalhes = [
-    nome && `💈 *Serviço:* ${nome}`,
-    nome && valor && `💰 *Valor:* ${valor}`,
-    limpar(dia) && `📅 *Dia:* ${limpar(dia)}`,
-    limpar(periodo) && `🕐 *Período:* ${limpar(periodo)}`,
+    nome && `💈 Serviço: ${nome}`,
+    nome && valor && `💰 Valor: ${valor}`,
+    limpar(dia) && `📅 Dia: ${limpar(dia)}`,
+    limpar(periodo) && `🕐 Período: ${limpar(periodo)}`,
   ].filter(Boolean);
   return detalhes.length
     ? `${ABERTURA}\n\n${detalhes.join('\n')}\n\n${PERGUNTA}`
     : `${ABERTURA} ${PERGUNTA}`;
 }
 
-// Link wa.me com a mensagem codificada para URL (encodeURIComponent cuida de acentos,
+// Link direto para api.whatsapp.com (o wa.me redireciona para lá e, em alguns aparelhos,
+// estraga os ícones no caminho), com a mensagem codificada para URL (encodeURIComponent cuida de acentos,
 // quebras de linha, espaços, "&", "?" e "#", que de outro modo cortariam o parâmetro text).
 export function linkAgendamento(dados) {
   if (!/^\d{12,13}$/.test(NUMERO_WHATSAPP)) throw new Error('Número do WhatsApp inválido.');
-  return `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(mensagemAgendamento(dados))}`;
+  return `https://api.whatsapp.com/send?phone=${NUMERO_WHATSAPP}&text=${encodeURIComponent(mensagemAgendamento(dados))}`;
 }
 
 export function prepararLinksAgendamento(raiz = document) {
