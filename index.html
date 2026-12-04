@@ -6,7 +6,7 @@
        Só scripts, estilos, fontes e imagens do próprio site; o único site de fora é o mapa do Google,
        carregado quando a pessoa pede. A meta não aceita frame-ancestors (veja docs/SEGURANCA.md).
        Ao mudar o script pequeno logo abaixo, gere o novo sha256 (comando em docs/SEGURANCA.md). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5bQyKfRGejrFDYdUE4cIVnwUvpP7eEXoW67so6WFe2g='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Rodrigues TheBarber | Barbearia em Eldorado do Sul</title>
@@ -32,14 +32,16 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/tiago-retrato-900.webp" imagesrcset="img/tiago-retrato-480.webp 480w, img/tiago-retrato-900.webp 900w" imagesizes="(min-width: 900px) 34vw, 70vw">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=21">
-  <link rel="modulepreload" href="js/whatsapp.js?v=21">
-  <link rel="modulepreload" href="js/horario.js?v=21">
-  <link rel="modulepreload" href="js/galeria.js?v=21">
-  <link rel="modulepreload" href="js/mapa.js?v=21">
-  <link rel="modulepreload" href="js/ficha.js?v=21">
-  <link rel="modulepreload" href="js/efeitos.js?v=21">
-  <script>document.documentElement.classList.add('js')</script>
+  <link rel="stylesheet" href="css/style.css?v=22">
+  <link rel="modulepreload" href="js/whatsapp.js?v=22">
+  <link rel="modulepreload" href="js/horario.js?v=22">
+  <link rel="modulepreload" href="js/galeria.js?v=22">
+  <link rel="modulepreload" href="js/mapa.js?v=22">
+  <link rel="modulepreload" href="js/ficha.js?v=22">
+  <link rel="modulepreload" href="js/efeitos.js?v=22">
+  <!-- marca que o JavaScript roda; se os módulos não confirmarem em 3 s (erro de rede, navegador antigo),
+       tira a marca e todo o conteúdo aparece sem animação. Ao mudar, gere o novo sha256 (docs/SEGURANCA.md). -->
+  <script>var h=document.documentElement;h.classList.add('js');setTimeout(function(){if(!h.hasAttribute('data-modulos'))h.classList.remove('js')},3000)</script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -116,7 +118,7 @@
           <figure class="arco">
             <img src="img/tiago-retrato-900.webp" srcset="img/tiago-retrato-480.webp 480w, img/tiago-retrato-900.webp 900w" sizes="(min-width: 900px) 34vw, 70vw" width="900" height="1125" alt="" fetchpriority="high">
           </figure>
-          <p class="placa">20+ anos de ofício</p>
+          <p class="nicho-placa">20+ anos de ofício</p>
         </div>
         <div class="coluna"><span class="coluna-capitel"></span><span class="coluna-fuste"></span><span class="coluna-base"><svg class="louro" viewBox="0 0 60 120"><path d="M30 118C26 90 26 60 34 4"/><g class="folhas"><path d="M31 100c-10-2-16-10-16-16 8 1 14 7 16 16z"/><path d="M31 100c8-4 12-12 11-18-7 3-11 10-11 18z"/><path d="M30 80c-10-2-15-10-15-16 8 1 13 7 15 16z"/><path d="M30 80c8-4 12-12 11-18-7 3-11 10-11 18z"/><path d="M31 60c-9-2-14-9-14-15 7 1 12 7 14 15z"/><path d="M31 60c7-4 11-11 10-17-6 3-10 9-10 17z"/><path d="M32 40c-8-2-12-8-12-13 6 1 11 6 12 13z"/><path d="M32 40c6-3 10-9 9-15-6 3-9 8-9 15z"/><path d="M33 22c-6-2-9-6-9-10 5 1 8 5 9 10z"/><path d="M33 22c5-3 7-7 7-11-5 2-7 6-7 11z"/></g></svg></span></div>
       </div>
@@ -563,6 +565,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=21" type="module"></script>
+  <script src="js/main.js?v=22" type="module"></script>
 </body>
 </html>
