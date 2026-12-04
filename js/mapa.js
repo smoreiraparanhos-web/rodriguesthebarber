@@ -15,7 +15,7 @@ export function iniciarMapa() {
     const url = new URL(ENDERECO_MAPA);
     if (url.protocol !== 'https:' || url.hostname !== 'www.google.com') return;
     const quadro = document.createElement('iframe');
-    quadro.title = 'Mapa da Rodrigues TheBarber no Google Maps';
+    quadro.title = 'Mapa da Rodrigues The Barber no Google Maps';
     quadro.src = url.href;
     quadro.referrerPolicy = 'strict-origin-when-cross-origin';
     quadro.allowFullscreen = true;

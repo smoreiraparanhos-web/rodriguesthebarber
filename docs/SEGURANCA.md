@@ -1,4 +1,4 @@
-# Segurança do site Rodrigues TheBarber
+# Segurança do site Rodrigues The Barber
 
 ## Como o site funciona
 
