@@ -1,9 +1,11 @@
 // Comportamentos visuais: entrada da abertura, topo ao rolar, revelação das seções,
-// menu da seção atual, poste entre seções e barra fixa do celular.
+// menu da seção atual, fitas entre seções, rosa dos ventos e barra fixa do celular.
 // Toda animação contínua respeita "reduzir movimento" do sistema.
 
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
 const movimento = () => matchMedia('(prefers-reduced-motion: no-preference)').matches;
+const ponteiroFino = () => matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches;
+const SVG = 'http://www.w3.org/2000/svg';
 
 // A sequência de entrada só começa com a fonte e a foto prontas,
 // para o letreiro não trocar de fonte no meio da animação. Teto de 900 ms.
@@ -54,18 +56,71 @@ function secoes() {
   document.querySelectorAll('main section[id]').forEach((s) => espiao.observe(s));
 }
 
-// poste de barbearia: as listras correm conforme a página rola, só enquanto ele está na tela
-function poste() {
-  const el = $('.poste');
-  if (!el || !movimento()) return;
-  let visivel = false;
+// fitas entre as seções: repete os itens até cobrir a tela e desliza ao rolar, cada uma num sentido
+function fitas() {
+  const lista = [...document.querySelectorAll('.fita')];
+  for (const f of lista) {
+    const itens = (f.dataset.itens || '').split('|').filter(Boolean);
+    if (!itens.length) continue;
+    const trilho = $('.fita-trilho', f);
+    const bloco = document.createDocumentFragment();
+    for (const t of itens) bloco.append(Object.assign(document.createElement('span'), { textContent: t }));
+    do trilho.append(bloco.cloneNode(true)); while (trilho.scrollWidth < innerWidth * 3.2 && trilho.children.length < 400);
+  }
+  if (!lista.length || !movimento()) return;
+  const vistas = new Set();
   let pedido = false;
   const mover = () => {
     pedido = false;
-    el.style.setProperty('--x', `${(-(innerHeight - el.getBoundingClientRect().top) * .22).toFixed(1)}px`);
+    for (const f of vistas) {
+      const sentido = lista.indexOf(f) % 2 ? 1 : -1;
+      f.style.setProperty('--x', `${((innerHeight - f.getBoundingClientRect().top) * .22 * sentido).toFixed(1)}px`);
+    }
   };
-  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) mover(); }).observe(el);
-  addEventListener('scroll', () => { if (visivel && !pedido) { pedido = true; requestAnimationFrame(mover); } }, { passive: true });
+  const olho = new IntersectionObserver((es) => {
+    for (const e of es) e.isIntersecting ? vistas.add(e.target) : vistas.delete(e.target);
+    mover();
+  });
+  lista.forEach((f) => olho.observe(f));
+  addEventListener('scroll', () => { if (vistas.size && !pedido) { pedido = true; requestAnimationFrame(mover); } }, { passive: true });
+}
+
+// rosa dos ventos: a agulha aponta para o mapa; com o ponteiro na seção, segue o ponteiro
+function rosaDosVentos() {
+  const rosa = $('#rosa');
+  const agulha = $('#rosa-agulha');
+  const marcas = $('#rosa-marcas');
+  const endereco = $('#endereco');
+  const mapa = $('#mapa');
+  if (!rosa || !agulha || !marcas || !endereco || !mapa) return;
+
+  for (let i = 0; i < 64; i++) {
+    const maior = i % 8 === 0;
+    const linha = document.createElementNS(SVG, 'line');
+    if (maior) linha.setAttribute('class', 'maior');
+    linha.setAttribute('y1', '-96');
+    linha.setAttribute('y2', maior ? '-88' : '-92');
+    linha.setAttribute('transform', `rotate(${i * 5.625})`);
+    marcas.append(linha);
+  }
+
+  let rumo = 90;
+  const centro = () => { const a = rosa.getBoundingClientRect(); return [a.left + a.width / 2, a.top + a.height / 2]; };
+  const apontar = (graus) => {
+    rumo += ((((graus - rumo) % 360) + 540) % 360) - 180;
+    agulha.style.setProperty('--r', `${rumo}deg`);
+  };
+  const angulo = (x, y) => { const [cx, cy] = centro(); return Math.atan2(x - cx, -(y - cy)) * 180 / Math.PI; };
+  const apontarParaMapa = () => {
+    const m = mapa.getBoundingClientRect();
+    apontar(angulo(m.left + m.width / 2, m.top + m.height / 2));
+  };
+  if (ponteiroFino()) {
+    endereco.addEventListener('pointermove', (e) => apontar(angulo(e.clientX, e.clientY)));
+    endereco.addEventListener('pointerleave', apontarParaMapa);
+  }
+  apontarParaMapa();
+  addEventListener('resize', apontarParaMapa, { passive: true });
 }
 
 // barra fixa do celular: some onde já há como agendar (abertura, preços, ficha) e no rodapé
@@ -88,6 +143,7 @@ export function iniciarEfeitos() {
   entradaDaAbertura();
   topoAoRolar();
   secoes();
-  poste();
+  fitas();
+  rosaDosVentos();
   barraFixa();
 }

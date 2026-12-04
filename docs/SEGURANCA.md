@@ -1,4 +1,4 @@
-# Segurança do site Rodrigues The Barber
+# Segurança do site Rodrigues TheBarber
 
 ## Como o site funciona
 
@@ -46,12 +46,11 @@ cabeçalhos em *Rules > Transform Rules > Response headers*.
 
 ## Ao mudar o código
 
-- **Script pequeno do `<head>`** (marca a classe `js` e a retira se os módulos não confirmarem
-  em 3 s, para o conteúdo nunca ficar escondido): se mudar,
+- **Script pequeno do `<head>`** (`document.documentElement.classList.add('js')`): se mudar,
   gere o novo hash e troque o `sha256-...` na CSP do `index.html` **e** do `_headers`:
 
   ```bash
-  printf '%s' "$(sed -n 's|.*<script>\(var h=[^<]*\)</script>.*|\1|p' index.html)" | openssl dgst -sha256 -binary | base64
+  printf '%s' "document.documentElement.classList.add('js')" | openssl dgst -sha256 -binary | base64
   ```
 
 - **Serviço novo** (vídeo, outro mapa, chat): acrescente o domínio na diretiva certa da CSP

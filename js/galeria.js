@@ -72,4 +72,30 @@ export function iniciarGaleria() {
     toqueX = null;
     if (Math.abs(dx) > 50) mostrar(atual + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
   });
+
+  iniciarPeliculas();
+}
+
+// borda impressa do filme e películas que correm em sentidos opostos ao rolar
+function iniciarPeliculas() {
+  const trabalhos = document.getElementById('trabalhos');
+  const peliculas = [...document.querySelectorAll('.pelicula')];
+  if (!trabalhos || peliculas.length < 2) return;
+  for (const [i, p] of peliculas.entries()) {
+    p.querySelector('.pelicula-txt').textContent = Array.from({ length: 40 }, (_, n) =>
+      `RODRIGUES THEBARBER 400 ▸ ${String(n * 2 + 1 + i).padStart(2, '0')}${n % 2 ? 'A' : ''}`).join('     ');
+  }
+  if (!movimento()) return;
+  let visivel = false;
+  let pedido = false;
+  const mover = () => {
+    pedido = false;
+    const d = (innerHeight - trabalhos.getBoundingClientRect().top) * .18;
+    peliculas[0].style.setProperty('--x', `${-d}px`);
+    peliculas[1].style.setProperty('--x', `${d - 200}px`);
+  };
+  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) mover(); }).observe(trabalhos);
+  addEventListener('scroll', () => {
+    if (visivel && !pedido) { pedido = true; requestAnimationFrame(mover); }
+  }, { passive: true });
 }
