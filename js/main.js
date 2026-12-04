@@ -8,6 +8,10 @@ import { iniciarMapa } from './mapa.js?v=21';
 import { iniciarFicha } from './ficha.js?v=21';
 import { iniciarEfeitos } from './efeitos.js?v=21';
 
+// confirma ao script do <head> que os módulos carregaram: sem isso, em 3 s ele mostra
+// todo o conteúdo sem animação, para nada ficar escondido se o JavaScript falhar
+document.documentElement.dataset.modulos = 'ok';
+
 // os links de agendamento vêm primeiro: são a função principal da página
 prepararLinksAgendamento();
 

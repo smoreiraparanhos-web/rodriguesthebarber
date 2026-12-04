@@ -6,7 +6,7 @@
        Só scripts, estilos, fontes e imagens do próprio site; o único site de fora é o mapa do Google,
        carregado quando a pessoa pede. A meta não aceita frame-ancestors (veja docs/SEGURANCA.md).
        Ao mudar o script pequeno logo abaixo, gere o novo sha256 (comando em docs/SEGURANCA.md). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5bQyKfRGejrFDYdUE4cIVnwUvpP7eEXoW67so6WFe2g='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Rodrigues TheBarber | Barbearia em Eldorado do Sul</title>
@@ -39,7 +39,9 @@
   <link rel="modulepreload" href="js/mapa.js?v=21">
   <link rel="modulepreload" href="js/ficha.js?v=21">
   <link rel="modulepreload" href="js/efeitos.js?v=21">
-  <script>document.documentElement.classList.add('js')</script>
+  <!-- marca que o JavaScript roda; se os módulos não confirmarem em 3 s (erro de rede, navegador antigo),
+       tira a marca e todo o conteúdo aparece sem animação. Ao mudar, gere o novo sha256 (docs/SEGURANCA.md). -->
+  <script>var h=document.documentElement;h.classList.add('js');setTimeout(function(){if(!h.hasAttribute('data-modulos'))h.classList.remove('js')},3000)</script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
