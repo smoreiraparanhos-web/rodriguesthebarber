@@ -130,7 +130,8 @@ export function proximosDias(quantidade = 7) {
     const data = somarDias(agora.data, n);
     const semana = (agora.semana + n) % 7;
     let horas = horasDoDia(data, semana);
-    if (n === 0 && horas && agora.minuto >= horas.fecha) horas = null;
+    // hoje: conta só o que falta do dia, para a ficha não oferecer um período que já passou
+    if (n === 0 && horas) horas = agora.minuto >= horas.fecha ? null : { ...horas, abre: Math.max(horas.abre, agora.minuto) };
     return { data, semana, horas, hoje: n === 0, amanha: n === 1 };
   });
 }

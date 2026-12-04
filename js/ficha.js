@@ -2,17 +2,17 @@
 // A ficha só monta a mensagem do botão do WhatsApp. Não pede dados pessoais, não envia nada ao site
 // e não reserva horário: quem confirma é a barbearia, na conversa.
 
-import { linkAgendamento, precoDoLink } from './whatsapp.js?v=22';
-import { proximosDias } from './horario.js?v=22';
+import { linkAgendamento, precoDoLink } from './whatsapp.js?v=23';
+import { proximosDias } from './horario.js?v=23';
 
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const DIAS_NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-// período: início e fim em minutos, e como ele entra na frase da mensagem
+// período: início e fim em minutos, e como ele aparece na mensagem
 const PERIODOS = {
-  manha: { inicio: 9 * 60, fim: 12 * 60, frase: 'de manhã' },
-  tarde: { inicio: 12 * 60, fim: 18 * 60, frase: 'à tarde' },
-  noite: { inicio: 18 * 60, fim: 20 * 60, frase: 'à noite' },
+  manha: { inicio: 9 * 60, fim: 12 * 60, frase: 'manhã, das 9h às 12h' },
+  tarde: { inicio: 12 * 60, fim: 18 * 60, frase: 'tarde, das 12h às 18h' },
+  noite: { inicio: 18 * 60, fim: 20 * 60, frase: 'noite, das 18h às 20h' },
 };
 
 const criar = (tag, classe, texto) => Object.assign(document.createElement(tag), { className: classe, textContent: texto });
@@ -67,15 +67,13 @@ export function iniciarFicha() {
   const meses = [...new Set(dias.map((d) => MESES[Number(d.data.slice(5, 7)) - 1]))];
   mes.textContent = meses.join(' e ');
 
-  // dia "sábado, 5/12" (ou hoje/amanhã) e período "à tarde", juntos numa frase só
-  function preferencia() {
-    const partes = [];
-    if (estado.dia) {
-      const [, m, dd] = estado.dia.data.split('-').map(Number);
-      partes.push(estado.dia.hoje ? 'hoje' : estado.dia.amanha ? `amanhã (${DIAS_NOME[estado.dia.semana]}, ${dd}/${m})` : `${DIAS_NOME[estado.dia.semana]}, ${dd}/${m}`);
-    }
-    if (estado.periodo) partes.push(PERIODOS[estado.periodo].frase);
-    return partes.join(', ');
+  // dia como aparece na mensagem: "hoje, sexta, 4/12", "amanhã, sábado, 5/12" ou "segunda, 7/12"
+  function diaEscolhido() {
+    const d = estado.dia;
+    if (!d) return '';
+    const [, m, dd] = d.data.split('-').map(Number);
+    const data = `${DIAS_NOME[d.semana]}, ${dd}/${m}`;
+    return d.hoje ? `hoje, ${data}` : d.amanha ? `amanhã, ${data}` : data;
   }
 
   function atualizar() {
@@ -89,8 +87,10 @@ export function iniciarFicha() {
     }
     for (const b of botoesDia) b.setAttribute('aria-pressed', String(estado.dia?.data === b.dataset.data));
 
-    const quando = preferencia();
-    enviar.href = linkAgendamento({ servico: select.value, preco: select.selectedOptions[0]?.dataset.preco, preferencia: quando });
+    const dia = diaEscolhido();
+    const periodo = estado.periodo ? PERIODOS[estado.periodo].frase : '';
+    enviar.href = linkAgendamento({ servico: select.value, preco: select.selectedOptions[0]?.dataset.preco, dia, periodo });
+    const quando = [dia, periodo].filter(Boolean).join(' · ');
     resumo.replaceChildren();
     if (select.value) {
       resumo.append(criar('strong', '', select.value));
