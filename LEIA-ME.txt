@@ -29,14 +29,17 @@ WhatsApp com tudo escrito. A lista de serviços da ficha é lida da tabela
 de preços, então não precisa ser mantida em dois lugares.
 O horário é combinado e confirmado na conversa. O site não guarda nada.
 
-A mensagem tem uma informação por linha, com o preço da tabela:
-  Olá! Vim pelo site e gostaria de agendar um horário.
+A mensagem tem um ícone e uma informação por linha, com o preço da tabela.
+Cada linha só aparece se o cliente escolheu aquilo:
+  Olá! 👋 Vim pelo site e quero agendar um horário.
 
-  *Serviço:* Platinado
-  *Valor:* R$ 180
-  *Preferência:* sábado, 5/12, de manhã
+  💈 *Serviço:* Platinado
+  💰 *Valor:* R$ 180
+  📅 *Dia:* sábado, 5/12
+  🕐 *Período:* manhã, das 9h às 12h
 
-  Quais horários estão disponíveis?
+  Quais horários estão livres?
+Para hoje, a ficha só oferece os períodos que ainda não passaram.
 Para mudar o número ou o texto da mensagem: js/whatsapp.js.
 Todo link de agendamento no index.html tem o atributo data-agendar; os de
 um serviço têm também data-servico="Nome do serviço". Para criar um botão

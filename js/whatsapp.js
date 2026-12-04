@@ -8,8 +8,8 @@
 // Número comercial da barbearia, só dígitos: 55 (Brasil) + 51 (DDD) + número.
 export const NUMERO_WHATSAPP = '5551994659011';
 
-const ABERTURA = 'Olá! Vim pelo site e gostaria de agendar um horário.';
-const PERGUNTA = 'Quais horários estão disponíveis?';
+const ABERTURA = 'Olá! 👋 Vim pelo site e quero agendar um horário.';
+const PERGUNTA = 'Quais horários estão livres?';
 const LIMITE = 80;
 
 const limpar = (texto) => String(texto ?? '').replace(/\s+/g, ' ').trim().slice(0, LIMITE);
@@ -20,23 +20,24 @@ export function precoDoLink(link) {
   return texto.replace(/^R\$\s*/, 'R$ ');
 }
 
-// Mensagem com uma informação por linha; *texto* aparece em negrito no WhatsApp.
-//   Olá! Vim pelo site e gostaria de agendar um horário.
+// Mensagem com um ícone e uma informação por linha; *texto* aparece em negrito no WhatsApp.
+//   Olá! 👋 Vim pelo site e quero agendar um horário.
 //
-//   *Serviço:* Platinado
-//   *Valor:* R$ 180
-//   *Preferência:* sábado, 5/12, de manhã
+//   💈 *Serviço:* Platinado
+//   💰 *Valor:* R$ 180
+//   📅 *Dia:* sábado, 5/12
+//   🕐 *Período:* manhã, das 9h às 12h
 //
-//   Quais horários estão disponíveis?
-// Sem serviço nem preferência, fica numa linha só.
-export function mensagemAgendamento({ servico = '', preco = '', preferencia = '' } = {}) {
+//   Quais horários estão livres?
+// Cada linha só entra se tiver valor; sem nenhuma, a mensagem fica em uma linha só.
+export function mensagemAgendamento({ servico = '', preco = '', dia = '', periodo = '' } = {}) {
   const nome = limpar(servico);
   const valor = limpar(preco);
-  const quando = limpar(preferencia);
   const detalhes = [
-    nome && `*Serviço:* ${nome}`,
-    nome && valor && `*Valor:* ${valor}`,
-    quando && `*Preferência:* ${quando}`,
+    nome && `💈 *Serviço:* ${nome}`,
+    nome && valor && `💰 *Valor:* ${valor}`,
+    limpar(dia) && `📅 *Dia:* ${limpar(dia)}`,
+    limpar(periodo) && `🕐 *Período:* ${limpar(periodo)}`,
   ].filter(Boolean);
   return detalhes.length
     ? `${ABERTURA}\n\n${detalhes.join('\n')}\n\n${PERGUNTA}`
