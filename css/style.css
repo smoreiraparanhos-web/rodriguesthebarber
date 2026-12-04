@@ -2087,16 +2087,17 @@ h1, h2, h3, .hm-titulo, .nota-txt, .abertura-frase { text-wrap: balance; }
 .junto { display: inline-block; }
 p, li, dd, blockquote { text-wrap: pretty; }
 
-/* galeria: no celular mostra 6 fotos e um botão para ver o resto */
+/* galeria: no celular mostra 6 fotos e um botão para ver o resto.
+   Só com JavaScript, que é quem faz o botão funcionar; sem ele, aparecem as 12 */
 .galeria-toda { display: none; }
 @media (max-width: 760px) {
-  .galeria.recolhida li:nth-child(n + 7) { display: none; }
-  .galeria-toda {
+  .js .galeria.recolhida li:nth-child(n + 7) { display: none; }
+  .js .galeria-toda {
     display: flex;
     width: 100%;
     margin-top: 1rem;
   }
-  .galeria-toda[hidden] { display: none; }
+  .js .galeria-toda[hidden] { display: none; }
 }
 
 @media (max-width: 640px) {
