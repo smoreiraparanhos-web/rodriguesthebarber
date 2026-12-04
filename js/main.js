@@ -1,12 +1,16 @@
 // Rodrigues TheBarber: ponto de entrada. Cada módulo cuida de uma parte da página.
 // O agendamento é feito só pelo WhatsApp: o site não coleta nem guarda dados de quem visita.
 
-import { prepararLinksAgendamento } from './whatsapp.js?v=21';
-import { iniciarHorario } from './horario.js?v=21';
-import { iniciarGaleria } from './galeria.js?v=21';
-import { iniciarMapa } from './mapa.js?v=21';
-import { iniciarFicha } from './ficha.js?v=21';
-import { iniciarEfeitos } from './efeitos.js?v=21';
+import { prepararLinksAgendamento } from './whatsapp.js?v=22';
+import { iniciarHorario } from './horario.js?v=22';
+import { iniciarGaleria } from './galeria.js?v=22';
+import { iniciarMapa } from './mapa.js?v=22';
+import { iniciarFicha } from './ficha.js?v=22';
+import { iniciarEfeitos } from './efeitos.js?v=22';
+
+// confirma ao script do <head> que os módulos carregaram: sem isso, em 3 s ele mostra
+// todo o conteúdo sem animação, para nada ficar escondido se o JavaScript falhar
+document.documentElement.dataset.modulos = 'ok';
 
 // os links de agendamento vêm primeiro: são a função principal da página
 prepararLinksAgendamento();
