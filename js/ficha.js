@@ -2,8 +2,8 @@
 // A ficha só monta a mensagem do botão do WhatsApp. Não pede dados pessoais, não envia nada ao site
 // e não reserva horário: quem confirma é a barbearia, na conversa.
 
-import { linkAgendamento, precoDoLink } from './whatsapp.js?v=26';
-import { proximosDias } from './horario.js?v=26';
+import { linkAgendamento, precoDoLink } from './whatsapp.js?v=24';
+import { proximosDias } from './horario.js?v=24';
 
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const DIAS_NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];

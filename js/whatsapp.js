@@ -30,14 +30,11 @@ export function precoDoLink(link) {
 //   🕐 Período: manhã, das 9h às 12h
 //
 //   Quais horários estão livres?
-// Os botões dos anúncios ("Situações") levam data-caso, que entra como primeira linha:
-//   📌 Situação: só as pontas
 // Cada linha só entra se tiver valor; sem nenhuma, a mensagem fica em uma linha só.
-export function mensagemAgendamento({ servico = '', preco = '', dia = '', periodo = '', caso = '' } = {}) {
+export function mensagemAgendamento({ servico = '', preco = '', dia = '', periodo = '' } = {}) {
   const nome = limpar(servico);
   const valor = limpar(preco);
   const detalhes = [
-    limpar(caso) && `📌 Situação: ${limpar(caso)}`,
     nome && `💈 Serviço: ${nome}`,
     nome && valor && `💰 Valor: ${valor}`,
     limpar(dia) && `📅 Dia: ${limpar(dia)}`,
@@ -59,8 +56,7 @@ export function linkAgendamento(dados) {
 export function prepararLinksAgendamento(raiz = document) {
   for (const link of raiz.querySelectorAll('a[data-agendar]')) {
     const servico = link.dataset.servico;
-    const caso = link.dataset.caso;
-    link.href = linkAgendamento({ ...(servico ? { servico, preco: precoDoLink(link) } : {}), ...(caso ? { caso } : {}) });
+    link.href = linkAgendamento(servico ? { servico, preco: precoDoLink(link) } : {});
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
   }

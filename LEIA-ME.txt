@@ -46,7 +46,7 @@ um serviço têm também data-servico="Nome do serviço". Para criar um botão
 novo de agendamento, basta copiar um desses links.
 
 PREÇOS E SERVIÇOS
-Ficam no index.html, na seção "Tabela da casa" (Preço na parede). Ao mudar o nome de um
+Ficam no index.html, na seção "Tabela da casa". Ao mudar o nome de um
 serviço, mude também o data-servico do mesmo link (é o texto que vai
 na mensagem). Se mudar o maior ou o menor preço, ajuste "priceRange"
 no bloco ld+json do <head>.
@@ -80,22 +80,10 @@ Provisórias, do banco gratuito Pexels (uso comercial liberado, sem crédito):
 Para trocar, mantenha os mesmos nomes de arquivo (foto quadrada).
 
 ORDEM DAS SEÇÕES
-Abertura > Situações (anúncios) > O jeito da casa > Galeria > Preços >
-Avaliações > Café > Como agendar > Onde fica. Os preços vêm cedo porque são a informação
+Abertura > O jeito da casa > Galeria > Preços > Avaliações > Café >
+Como agendar > Onde fica. Os preços vêm cedo porque são a informação
 que mais pesa na decisão de agendar.
 
 O QUE NÃO VAI PARA O SITE
 _config.yml tira do site público a pasta docs, este LEIA-ME.txt e o
 README.md. Eles continuam no repositório, só não ficam abertos a visitantes.
-IDENTIDADE "LETRA MIÚDA"
-Cabelo é assunto sério.* *Quase sempre. Toda manchete pode ganhar um
-asterisco, e a letra miúda (Bodoni itálico) responde com ironia. Cores:
-papel creme, tinta preta e o vermelho da caneta de revisão. O guia completo
-(regras, cores, tipos, linguagem e ideias de novos anúncios) está em
-docs/MARCA.md.
-
-ANÚNCIOS ("SITUAÇÕES")
-Cinco anúncios logo depois da abertura: o tutorial, a foto de referência,
-o boné, o adiamento e "só as pontas". O botão de cada um abre o WhatsApp
-com a situação na mensagem (atributo data-caso), por exemplo:
-  📌 Situação: só as pontas
