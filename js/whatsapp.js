@@ -30,11 +30,14 @@ export function precoDoLink(link) {
 //   🕐 Período: manhã, das 9h às 12h
 //
 //   Quais horários estão livres?
+// Os links da campanha "O espelho abriu um chamado" levam data-caso, que entra como primeira linha:
+//   🪞 Ocorrência: Caso 001, o lobisomem
 // Cada linha só entra se tiver valor; sem nenhuma, a mensagem fica em uma linha só.
-export function mensagemAgendamento({ servico = '', preco = '', dia = '', periodo = '' } = {}) {
+export function mensagemAgendamento({ servico = '', preco = '', dia = '', periodo = '', caso = '' } = {}) {
   const nome = limpar(servico);
   const valor = limpar(preco);
   const detalhes = [
+    limpar(caso) && `🪞 Ocorrência: ${limpar(caso)}`,
     nome && `💈 Serviço: ${nome}`,
     nome && valor && `💰 Valor: ${valor}`,
     limpar(dia) && `📅 Dia: ${limpar(dia)}`,
@@ -56,7 +59,8 @@ export function linkAgendamento(dados) {
 export function prepararLinksAgendamento(raiz = document) {
   for (const link of raiz.querySelectorAll('a[data-agendar]')) {
     const servico = link.dataset.servico;
-    link.href = linkAgendamento(servico ? { servico, preco: precoDoLink(link) } : {});
+    const caso = link.dataset.caso;
+    link.href = linkAgendamento({ ...(servico ? { servico, preco: precoDoLink(link) } : {}), ...(caso ? { caso } : {}) });
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
   }
