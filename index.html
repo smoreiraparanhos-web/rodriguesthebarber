@@ -32,13 +32,14 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/tiago-retrato-900.webp" imagesrcset="img/tiago-retrato-480.webp 480w, img/tiago-retrato-900.webp 900w" imagesizes="(min-width: 900px) 34vw, 70vw">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=24">
-  <link rel="modulepreload" href="js/whatsapp.js?v=24">
-  <link rel="modulepreload" href="js/horario.js?v=24">
-  <link rel="modulepreload" href="js/galeria.js?v=24">
-  <link rel="modulepreload" href="js/mapa.js?v=24">
-  <link rel="modulepreload" href="js/ficha.js?v=24">
-  <link rel="modulepreload" href="js/efeitos.js?v=24">
+  <link rel="stylesheet" href="css/style.css?v=25">
+  <link rel="stylesheet" href="css/campanha.css?v=25">
+  <link rel="modulepreload" href="js/whatsapp.js?v=25">
+  <link rel="modulepreload" href="js/horario.js?v=25">
+  <link rel="modulepreload" href="js/galeria.js?v=25">
+  <link rel="modulepreload" href="js/mapa.js?v=25">
+  <link rel="modulepreload" href="js/ficha.js?v=25">
+  <link rel="modulepreload" href="js/efeitos.js?v=25">
   <!-- marca que o JavaScript roda; se os módulos não confirmarem em 3 s (erro de rede, navegador antigo),
        tira a marca e todo o conteúdo aparece sem animação. Ao mudar, gere o novo sha256 (docs/SEGURANCA.md). -->
   <script>var h=document.documentElement;h.classList.add('js');setTimeout(function(){if(!h.hasAttribute('data-modulos'))h.classList.remove('js')},3000)</script>
@@ -137,10 +138,207 @@
       </a>
     </section>
 
+    <!-- =================================================================
+         CAMPANHA "O ESPELHO ABRIU UM CHAMADO"
+         Um capítulo que soma ao site: o universo de ocorrências e arquivos
+         que leva ao que a casa já mostra (o jeito da casa, os cortes, os preços).
+         Os botões da campanha vão direto para o WhatsApp, com o caso na mensagem.
+         ================================================================= -->
+
+    <!-- ATO I · O INCIDENTE: cartaz de terror clássico em silhuetas.
+         Composição provisória ilustrada; o prompt da foto final está em docs/CAMPANHA.md -->
+    <section class="campanha chamado" id="chamado" aria-labelledby="chamado-titulo">
+      <p class="chamado-protocolo"><span>Ocorrência nº 0427</span><span>Departamento Rodrigues</span><span>Eldorado do Sul · RS</span></p>
+
+      <div class="chamado-cena" aria-hidden="true">
+        <svg viewBox="0 0 800 640" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <pattern id="azulejo" width="64" height="64" patternUnits="userSpaceOnUse">
+              <rect width="64" height="64" fill="#15161a"/>
+              <path d="M0 .5H64M.5 0V64" stroke="#24262c" stroke-width="1"/>
+            </pattern>
+            <radialGradient id="luz-espelho" cx="50%" cy="38%" r="70%">
+              <stop offset="0" stop-color="#d9ddd6"/>
+              <stop offset=".55" stop-color="#7d847f"/>
+              <stop offset="1" stop-color="#2a2e2d"/>
+            </radialGradient>
+            <radialGradient id="brilho-olho"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".5" stop-color="#c41e1e"/><stop offset="1" stop-color="#c41e1e" stop-opacity="0"/></radialGradient>
+            <clipPath id="vidro"><rect x="300" y="70" width="400" height="440" rx="4"/></clipPath>
+          </defs>
+          <rect width="800" height="640" fill="url(#azulejo)"/>
+          <!-- luz da lâmpada sobre o espelho -->
+          <rect class="cena-lampada" x="420" y="38" width="160" height="12" rx="6" fill="#efe9da"/>
+          <!-- espelho -->
+          <rect x="292" y="62" width="416" height="456" rx="6" fill="#0c0d0f" stroke="#8d9093" stroke-width="3"/>
+          <g clip-path="url(#vidro)">
+            <rect class="cena-vidro" x="300" y="70" width="400" height="440" fill="url(#luz-espelho)"/>
+            <!-- o reflexo: a mesma pose do homem (mãos na cabeça), mas de lobisomem -->
+            <g class="cena-reflexo">
+              <!-- juba de pelo em volta da cabeça -->
+              <path fill="#141414" d="M424 330 C404 300 410 262 432 246 C428 226 446 212 462 218 C468 200 492 194 506 206 C522 194 546 202 548 222 C568 218 582 236 574 254 C596 268 598 304 576 330 C596 352 584 384 560 386 C556 410 532 420 514 410 C504 428 482 428 474 410 C454 418 432 404 434 384 C410 380 404 350 424 330 Z"/>
+              <!-- orelhas pontudas -->
+              <path fill="#141414" d="M446 250 L428 168 L486 226 Z M554 250 L572 168 L514 226 Z"/>
+              <path fill="#3a2020" d="M448 236 L438 190 L472 224 Z M552 236 L562 190 L528 224 Z"/>
+              <!-- focinho e nariz -->
+              <path fill="#262626" d="M474 316 Q500 298 526 316 L534 352 Q500 374 466 352 Z"/>
+              <ellipse cx="500" cy="322" rx="13" ry="8" fill="#050505"/>
+              <!-- presas -->
+              <path fill="#ece6d6" d="M482 350 L488 366 L493 352 Z M507 352 L512 366 L518 350 Z"/>
+              <!-- barba descontrolada, em tufos -->
+              <path fill="#141414" d="M462 366 C470 384 458 398 470 412 C476 400 486 410 488 426 C494 414 506 414 512 426 C514 410 524 400 530 412 C542 398 530 384 538 366 Q500 392 462 366 Z"/>
+              <!-- braços levantados, mãos com garras na cabeça -->
+              <path fill="#141414" d="M346 520 Q352 430 400 392 L428 336 Q438 318 452 326 Q462 336 452 352 L430 404 Q410 448 414 520 Z"/>
+              <path fill="#141414" d="M654 520 Q648 430 600 392 L572 336 Q562 318 548 326 Q538 336 548 352 L570 404 Q590 448 586 520 Z"/>
+              <path fill="#ece6d6" d="M440 318 l-4 -14 l8 12 Z M450 318 l0 -15 l5 14 Z M560 318 l4 -14 l-8 12 Z M550 318 l0 -15 l-5 14 Z"/>
+              <!-- a mesma camisa do homem -->
+              <path fill="#141414" d="M404 520 Q410 446 470 432 L500 452 L530 432 Q590 446 596 520 Z"/>
+              <path fill="#2c2c2c" d="M470 432 L500 474 L530 432 L518 428 L500 452 L482 428 Z"/>
+            </g>
+            <!-- olhos vermelhos e sobrancelhas de quem também não gostou -->
+            <g class="cena-olhos">
+              <circle cx="478" cy="290" r="12" fill="url(#brilho-olho)"/>
+              <circle cx="522" cy="290" r="12" fill="url(#brilho-olho)"/>
+              <circle cx="478" cy="290" r="3.2" fill="#ffd9c7"/>
+              <circle cx="522" cy="290" r="3.2" fill="#ffd9c7"/>
+            </g>
+            <path d="M462 274 L494 282 M538 274 L506 282" stroke="#050505" stroke-width="6" stroke-linecap="round"/>
+            <!-- vapor do banho no vidro -->
+            <rect x="300" y="420" width="400" height="90" fill="#cfd4cf" opacity=".18"/>
+          </g>
+          <!-- bilhete preso no canto do espelho -->
+          <g class="cena-bilhete" transform="rotate(6 642 120)">
+            <rect x="598" y="86" width="96" height="66" fill="#e9e2cf"/>
+            <rect x="598" y="86" width="96" height="10" fill="#b0261e" opacity=".9"/>
+            <path d="M610 112H680M610 124H672M610 136H660" stroke="#8a8478" stroke-width="2"/>
+          </g>
+          <!-- pia -->
+          <rect x="230" y="560" width="560" height="26" rx="4" fill="#d9d7d0"/>
+          <rect x="230" y="586" width="560" height="60" fill="#a9a7a0"/>
+          <!-- o homem, de costas, com as mãos na cabeça -->
+          <g class="cena-homem" fill="#050505">
+            <path d="M64 640 Q72 528 146 488 L184 426 Q192 410 206 416 Q216 426 210 442 L190 500 Q178 560 196 640 Z"/>
+            <path d="M436 640 Q428 528 354 488 L316 426 Q308 410 294 416 Q284 426 290 442 L310 500 Q322 560 304 640 Z"/>
+            <path d="M176 640 Q182 528 250 506 Q318 528 324 640 Z"/>
+            <ellipse cx="250" cy="440" rx="54" ry="64"/>
+            <!-- mãos sobre a cabeça, dedos arredondados -->
+            <ellipse cx="206" cy="408" rx="20" ry="30" transform="rotate(-28 206 408)"/>
+            <ellipse cx="294" cy="408" rx="20" ry="30" transform="rotate(28 294 408)"/>
+            <path d="M206 386 Q220 368 236 376 Q232 390 214 396 Z M294 386 Q280 368 264 376 Q268 390 286 396 Z"/>
+            <path d="M206 510 Q250 486 294 510 L294 526 Q250 506 206 526 Z" fill="#141414"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="chamado-texto">
+        <p class="carimbo carimbo-urgencia">Urgência capilar</p>
+        <h2 id="chamado-titulo" class="chamado-titulo"><span>Você não está</span> <span>ficando maluco.</span></h2>
+        <p class="chamado-complemento">Seu reflexo realmente está assim.</p>
+        <p class="chamado-apoio">Algumas situações não podem ser resolvidas em casa. Principalmente quando o espelho começa a mostrar a verdade.</p>
+        <div class="chamado-acoes">
+          <a class="cta-ocorrencia" href="https://wa.me/5551994659011" data-agendar data-caso="O espelho abriu um chamado" target="_blank" rel="noopener noreferrer">Abrir uma ocorrência<span class="sr"> pelo WhatsApp</span></a>
+          <a class="cta-secundario" href="#casa">Conhecer o responsável</a>
+        </div>
+        <p class="chamado-assinatura">Existem situações que exigem intervenção profissional.</p>
+      </div>
+    </section>
+
+    <!-- ATO II · O DIAGNÓSTICO: quatro casos, quatro formatos de documento -->
+    <section class="campanha diagnostico" id="diagnostico" aria-labelledby="diag-titulo">
+      <header class="diag-cabeca">
+        <p class="diag-rotulo">Relatório de triagem · uso interno</p>
+        <h2 id="diag-titulo" class="diag-titulo">Identificamos algumas anormalidades.</h2>
+      </header>
+
+      <div class="casos">
+        <!-- CASO 001: ficha de ocorrência datilografada -->
+        <article class="caso caso-ficha" aria-labelledby="caso-1">
+          <p class="caso-num">Caso 001</p>
+          <h3 id="caso-1" class="caso-nome">O lobisomem</h3>
+          <svg class="caso-arte" viewBox="0 0 200 200" aria-hidden="true">
+            <path d="M52 168 Q60 110 100 96 Q140 110 148 168 Z" fill="#1b1b1b"/>
+            <path d="M60 90 L44 30 L84 70 Z M140 90 L156 30 L116 70 Z" fill="#1b1b1b"/>
+            <path d="M62 92 Q100 52 138 92 L144 132 L160 142 L140 148 L150 164 L126 160 L120 178 L100 166 L80 178 L74 160 L50 164 L60 148 L40 142 L56 132 Z" fill="#1b1b1b"/>
+            <circle cx="84" cy="112" r="5" fill="#b3261e"/><circle cx="116" cy="112" r="5" fill="#b3261e"/>
+            <circle cx="164" cy="34" r="16" fill="none" stroke="#1b1b1b" stroke-width="2"/>
+          </svg>
+          <dl class="ficha-campos">
+            <div><dt>Último corte registrado</dt><dd>Durante a última lua cheia.</dd></div>
+            <div><dt>Sintomas</dt><dd>Pelos em lugares que nem o próprio sabia que tinha.</dd></div>
+            <div><dt>Encaminhamento</dt><dd>Degradê com urgência.</dd></div>
+          </dl>
+          <a class="caso-cta" href="https://wa.me/5551994659011" data-agendar data-caso="Caso 001, o lobisomem" target="_blank" rel="noopener noreferrer">Encaminhar este caso<span class="sr"> pelo WhatsApp</span></a>
+        </article>
+
+        <!-- CASO 002: cartaz antigo de teatro -->
+        <article class="caso caso-cartaz" aria-labelledby="caso-2">
+          <p class="caso-num">Caso 002</p>
+          <h3 id="caso-2" class="caso-nome">O vampiro</h3>
+          <svg class="caso-arte" viewBox="0 0 200 220" aria-hidden="true">
+            <path d="M30 220 L60 120 L100 150 L140 120 L170 220 Z" fill="#0e0e0e"/>
+            <path d="M60 120 L40 96 L100 130 L160 96 L140 120 L100 150 Z" fill="#7f1414"/>
+            <ellipse cx="100" cy="82" rx="34" ry="40" fill="#e9e2cf"/>
+            <path d="M66 70 Q100 20 134 70 L124 58 L100 44 L76 58 Z" fill="#0e0e0e"/>
+            <path d="M70 92 Q100 112 130 92 L134 140 L120 180 L108 160 L100 200 L92 160 L80 180 L66 140 Z" fill="#0e0e0e"/>
+            <path d="M90 104 L94 114 L98 104 M102 104 L106 114 L110 104" fill="#e9e2cf"/>
+            <path d="M84 80 L96 84 M104 84 L116 80" stroke="#7f1414" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <p class="cartaz-frase">Barba em atividade há aproximadamente 300 anos.</p>
+          <p class="cartaz-rodape">Não aparece em fotos. A barba, infelizmente, aparece.</p>
+          <a class="caso-cta" href="https://wa.me/5551994659011" data-agendar data-caso="Caso 002, o vampiro" target="_blank" rel="noopener noreferrer">Encaminhar este caso<span class="sr"> pelo WhatsApp</span></a>
+        </article>
+
+        <!-- CASO 003: documento de classificação -->
+        <article class="caso caso-classificacao" aria-labelledby="caso-3">
+          <p class="caso-num">Caso 003</p>
+          <h3 id="caso-3" class="caso-nome">A criatura</h3>
+          <svg class="caso-arte" viewBox="0 0 200 180" aria-hidden="true">
+            <path d="M30 170 Q20 110 50 80 L40 50 L66 66 L70 30 L92 58 L104 20 L116 58 L138 30 L142 70 L166 54 L152 88 Q184 120 170 170 Z" fill="#1b1b1b"/>
+            <circle cx="80" cy="112" r="16" fill="#e9e2cf"/><circle cx="124" cy="104" r="11" fill="#e9e2cf"/>
+            <circle cx="84" cy="114" r="6" fill="#1b1b1b"/><circle cx="121" cy="106" r="4" fill="#1b1b1b"/>
+            <path d="M84 146 Q102 136 120 148" stroke="#e9e2cf" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </svg>
+          <p class="classif-rotulo">Classificação do caso</p>
+          <ul class="classif-opcoes">
+            <li><span class="caixa" aria-hidden="true"></span>Lobisomem</li>
+            <li><span class="caixa" aria-hidden="true"></span>Vampiro</li>
+            <li class="marcada"><span class="caixa" aria-hidden="true"></span>Não sabemos exatamente o que aconteceu</li>
+          </ul>
+          <p class="classif-parecer">Recomendamos intervenção.</p>
+          <a class="caso-cta" href="https://wa.me/5551994659011" data-agendar data-caso="Caso 003, a criatura" target="_blank" rel="noopener noreferrer">Encaminhar este caso<span class="sr"> pelo WhatsApp</span></a>
+        </article>
+
+        <!-- CASO 004: recorte de jornal -->
+        <article class="caso caso-jornal" aria-labelledby="caso-4">
+          <p class="jornal-nome">Gazeta do Espelho</p>
+          <p class="caso-num">Caso 004 · O experimento</p>
+          <h3 id="caso-4" class="jornal-manchete">Degradê desaparece após tentativa caseira</h3>
+          <svg class="caso-arte" viewBox="0 0 200 160" aria-hidden="true">
+            <rect width="200" height="160" fill="#cfc7b2"/>
+            <path d="M50 160 Q56 110 100 100 Q144 110 150 160 Z" fill="#2a2a2a"/>
+            <ellipse cx="100" cy="72" rx="34" ry="40" fill="#e3dccb" stroke="#2a2a2a" stroke-width="3"/>
+            <path d="M66 62 L70 34 L80 52 L84 28 L94 48 L100 26 L104 40 L116 30 L118 46 L130 36 L134 60 Q126 50 112 56 L106 44 L96 58 L86 46 L78 60 Z" fill="#2a2a2a"/>
+            <path d="M86 78 h8 M108 78 h8 M92 96 q8 -6 16 0" stroke="#2a2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M150 30 l24 -10 l4 10 l-24 10 z" fill="#8d9093"/><path d="M150 30 l-10 22 l10 -8" fill="#8d9093"/>
+          </svg>
+          <p class="jornal-texto">Resultado de uma tentativa de cortar o próprio cabelo. O morador garante que só ia acertar a franja.</p>
+          <a class="caso-cta" href="https://wa.me/5551994659011" data-agendar data-caso="Caso 004, o experimento" target="_blank" rel="noopener noreferrer">Encaminhar este caso<span class="sr"> pelo WhatsApp</span></a>
+        </article>
+      </div>
+
+      <p class="aviso-lobisomem">Não alimente o lobisomem. Ele já está de mau humor.</p>
+    </section>
+
+    <!-- ATO III · O ESPECIALISTA: o caso é encaminhado para a casa -->
+    <section class="campanha ponte" aria-labelledby="ponte-titulo">
+      <p class="ponte-etiqueta">Encaminhado para: Rodrigues TheBarber</p>
+      <h2 id="ponte-titulo" class="ponte-titulo">Chamamos quem entende do assunto.</h2>
+      <p class="ponte-texto">Quando o espelho denuncia, o caso vem para cá. A seguir, o jeito da casa, os casos resolvidos e os procedimentos, sem nenhuma criatura envolvida.</p>
+    </section>
+
     <div class="fita fita-poste" aria-hidden="true"><div class="fita-trilho"></div></div>
 
     <!-- Sobre a casa (a marca fala no "nós"; o profissional não aparece pelo nome) -->
-    <section class="tiago" aria-labelledby="tiago-titulo">
+    <section class="tiago" id="casa" aria-labelledby="tiago-titulo">
       <svg class="tesoura-antiga" viewBox="0 0 200 520" aria-hidden="true">
         <defs>
           <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3e3020"/><stop offset=".35" stop-color="#a98450"/><stop offset=".55" stop-color="#ead09a"/><stop offset=".75" stop-color="#9c7744"/><stop offset="1" stop-color="#3a2c1c"/></linearGradient>
@@ -184,6 +382,7 @@
       <div class="pelicula pelicula-topo" aria-hidden="true"><span class="pelicula-txt"></span></div>
       <div class="pelicula pelicula-base" aria-hidden="true"><span class="pelicula-txt"></span></div>
       <div class="secao-cabeca">
+        <p class="etiqueta-caso">Casos resolvidos · humanidade restaurada</p>
         <h2 id="trab-titulo" class="titulo">Saiu da nossa cadeira</h2>
         <p>Degradê, freestyle, platinado, barba e corte infantil. Cada foto é um cliente de verdade, do jeito que levantou da cadeira.</p>
       </div>
@@ -262,6 +461,7 @@
     <!-- Tabela de preços no estilo do quadro da barbearia -->
     <section class="precos faixa-carvao" id="precos" aria-labelledby="precos-titulo">
       <div class="secao-cabeca">
+        <p class="etiqueta-caso">Procedimentos</p>
         <h2 id="precos-titulo" class="titulo">Tabela da casa</h2>
         <ul class="detalhes">
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/></svg>Visagismo incluso</li>
@@ -381,6 +581,15 @@
           <footer class="depo-autor"><cite>Harold Ignacio Leyva Benitez</cite><span class="depo-fonte">Google</span></footer>
         </li>
       </ul>
+    </section>
+
+    <!-- ATO VI · A INTERVENÇÃO: o fechamento da campanha, direto para o WhatsApp -->
+    <section class="campanha intervencao" aria-labelledby="int-titulo">
+      <p class="carimbo carimbo-selo">Humanidade em recuperação</p>
+      <h2 id="int-titulo" class="int-titulo">Antes que o espelho peça reforços.</h2>
+      <p class="int-texto">Seu próximo corte começa com uma conversa.</p>
+      <a class="cta-ocorrencia" href="https://wa.me/5551994659011" data-agendar data-caso="Pedido de intervenção" target="_blank" rel="noopener noreferrer">Solicitar atendimento<span class="sr"> pelo WhatsApp</span></a>
+      <p class="int-etiqueta">Inspeção realizada pelo Departamento Rodrigues.</p>
     </section>
 
     <!-- Café da casa: faixa escura em ouro e canela, com a foto num círculo de aro dourado -->
@@ -565,6 +774,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=24" type="module"></script>
+  <script src="js/main.js?v=25" type="module"></script>
 </body>
 </html>

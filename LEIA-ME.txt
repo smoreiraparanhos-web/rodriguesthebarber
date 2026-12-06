@@ -87,3 +87,10 @@ que mais pesa na decisão de agendar.
 O QUE NÃO VAI PARA O SITE
 _config.yml tira do site público a pasta docs, este LEIA-ME.txt e o
 README.md. Eles continuam no repositório, só não ficam abertos a visitantes.
+CAMPANHA "O ESPELHO ABRIU UM CHAMADO"
+Capítulo de campanha logo depois da abertura (incidente, diagnóstico com
+quatro casos, encaminhamento e, depois das avaliações, a intervenção).
+Visual em css/campanha.css. Os botões da campanha abrem o WhatsApp com o
+caso na mensagem (atributo data-caso). A cena do espelho é provisória:
+o prompt da fotografia final e o resto da campanha estão em docs/CAMPANHA.md.
+
