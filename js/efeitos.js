@@ -1,16 +1,14 @@
 // Comportamentos visuais: entrada da abertura, topo ao rolar, revelação das seções,
-// menu da seção atual, fitas entre seções, rosa dos ventos e barra fixa do celular.
+// menu da seção atual, fita de letra miúda e barra fixa do celular.
 // Toda animação contínua respeita "reduzir movimento" do sistema.
 
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
 const movimento = () => matchMedia('(prefers-reduced-motion: no-preference)').matches;
-const ponteiroFino = () => matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches;
-const SVG = 'http://www.w3.org/2000/svg';
 
 // A sequência de entrada só começa com a fonte e a foto prontas,
 // para o letreiro não trocar de fonte no meio da animação. Teto de 900 ms.
 function entradaDaAbertura() {
-  const retrato = $('.arco img');
+  const retrato = $('.capa-retrato img');
   Promise.race([
     Promise.all([document.fonts?.ready, retrato?.decode?.().catch(() => {})]),
     new Promise((r) => setTimeout(r, 900)),
@@ -56,7 +54,7 @@ function secoes() {
   document.querySelectorAll('main section[id]').forEach((s) => espiao.observe(s));
 }
 
-// fitas entre as seções: repete os itens até cobrir a tela e desliza ao rolar, cada uma num sentido
+// fita de letra miúda: repete os itens até cobrir a tela e desliza ao rolar
 function fitas() {
   const lista = [...document.querySelectorAll('.fita')];
   for (const f of lista) {
@@ -85,44 +83,6 @@ function fitas() {
   addEventListener('scroll', () => { if (vistas.size && !pedido) { pedido = true; requestAnimationFrame(mover); } }, { passive: true });
 }
 
-// rosa dos ventos: a agulha aponta para o mapa; com o ponteiro na seção, segue o ponteiro
-function rosaDosVentos() {
-  const rosa = $('#rosa');
-  const agulha = $('#rosa-agulha');
-  const marcas = $('#rosa-marcas');
-  const endereco = $('#endereco');
-  const mapa = $('#mapa');
-  if (!rosa || !agulha || !marcas || !endereco || !mapa) return;
-
-  for (let i = 0; i < 64; i++) {
-    const maior = i % 8 === 0;
-    const linha = document.createElementNS(SVG, 'line');
-    if (maior) linha.setAttribute('class', 'maior');
-    linha.setAttribute('y1', '-96');
-    linha.setAttribute('y2', maior ? '-88' : '-92');
-    linha.setAttribute('transform', `rotate(${i * 5.625})`);
-    marcas.append(linha);
-  }
-
-  let rumo = 90;
-  const centro = () => { const a = rosa.getBoundingClientRect(); return [a.left + a.width / 2, a.top + a.height / 2]; };
-  const apontar = (graus) => {
-    rumo += ((((graus - rumo) % 360) + 540) % 360) - 180;
-    agulha.style.setProperty('--r', `${rumo}deg`);
-  };
-  const angulo = (x, y) => { const [cx, cy] = centro(); return Math.atan2(x - cx, -(y - cy)) * 180 / Math.PI; };
-  const apontarParaMapa = () => {
-    const m = mapa.getBoundingClientRect();
-    apontar(angulo(m.left + m.width / 2, m.top + m.height / 2));
-  };
-  if (ponteiroFino()) {
-    endereco.addEventListener('pointermove', (e) => apontar(angulo(e.clientX, e.clientY)));
-    endereco.addEventListener('pointerleave', apontarParaMapa);
-  }
-  apontarParaMapa();
-  addEventListener('resize', apontarParaMapa, { passive: true });
-}
-
 // barra fixa do celular: some onde já há como agendar (abertura, preços, ficha) e no rodapé
 function barraFixa() {
   const barra = $('#barra-agendar');
@@ -144,6 +104,5 @@ export function iniciarEfeitos() {
   topoAoRolar();
   secoes();
   fitas();
-  rosaDosVentos();
   barraFixa();
 }
