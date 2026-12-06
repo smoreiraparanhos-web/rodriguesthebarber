@@ -11,17 +11,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Rodrigues TheBarber | Barbearia em Eldorado do Sul</title>
   <meta name="description" content="Barbearia em Eldorado do Sul, RS, com mais de 20 anos de ofício. Degradê, barba na navalha, pigmentação, luzes e platinado. Veja preços e fotos e agende pelo WhatsApp.">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#f1ebdf">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Rodrigues TheBarber">
   <meta property="og:title" content="Rodrigues TheBarber · Barbearia em Eldorado do Sul">
-  <meta property="og:description" content="Aqui o casual vira chique. Corte e barba com hora marcada, agendados pelo WhatsApp.">
+  <meta property="og:description" content="Cabelo é assunto sério. Quase sempre. Corte e barba com hora marcada em Eldorado do Sul, agendados pelo WhatsApp.">
   <meta property="og:url" content="https://smoreiraparanhos-web.github.io/rodriguesthebarber/">
   <meta property="og:image" content="https://smoreiraparanhos-web.github.io/rodriguesthebarber/img/compartilhar.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Rodrigues The Barber, barbearia em Eldorado do Sul, com o retrato do barbeiro">
+  <meta property="og:image:alt" content="Rodrigues TheBarber: Cabelo é assunto sério. Quase sempre. Ao lado, o retrato do barbeiro">
   <meta property="og:locale" content="pt_BR">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://smoreiraparanhos-web.github.io/rodriguesthebarber/">
@@ -30,16 +30,15 @@
   <!-- fontes servidas pelo próprio site: nenhuma requisição ao Google ao abrir a página -->
   <link rel="preload" as="font" type="font/woff2" href="fonts/bodoni-moda-italic-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
-  <link rel="preload" as="image" href="img/tiago-retrato-900.webp" imagesrcset="img/tiago-retrato-480.webp 480w, img/tiago-retrato-900.webp 900w" imagesizes="(min-width: 900px) 34vw, 70vw">
+  <link rel="preload" as="image" href="img/tiago-retrato-900.webp" imagesrcset="img/tiago-retrato-480.webp 480w, img/tiago-retrato-900.webp 900w" imagesizes="(min-width: 900px) 34vw, 80vw">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=25">
-  <link rel="stylesheet" href="css/campanha.css?v=25">
-  <link rel="modulepreload" href="js/whatsapp.js?v=25">
-  <link rel="modulepreload" href="js/horario.js?v=25">
-  <link rel="modulepreload" href="js/galeria.js?v=25">
-  <link rel="modulepreload" href="js/mapa.js?v=25">
-  <link rel="modulepreload" href="js/ficha.js?v=25">
-  <link rel="modulepreload" href="js/efeitos.js?v=25">
+  <link rel="stylesheet" href="css/style.css?v=26">
+    <link rel="modulepreload" href="js/whatsapp.js?v=26">
+  <link rel="modulepreload" href="js/horario.js?v=26">
+  <link rel="modulepreload" href="js/galeria.js?v=26">
+  <link rel="modulepreload" href="js/mapa.js?v=26">
+  <link rel="modulepreload" href="js/ficha.js?v=26">
+  <link rel="modulepreload" href="js/efeitos.js?v=26">
   <!-- marca que o JavaScript roda; se os módulos não confirmarem em 3 s (erro de rede, navegador antigo),
        tira a marca e todo o conteúdo aparece sem animação. Ao mudar, gere o novo sha256 (docs/SEGURANCA.md). -->
   <script>var h=document.documentElement;h.classList.add('js');setTimeout(function(){if(!h.hasAttribute('data-modulos'))h.classList.remove('js')},3000)</script>
@@ -71,324 +70,211 @@
     "sameAs": ["https://www.instagram.com/rodriguesthebarber4239/"]
   }
   </script>
-</head>
 <body>
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
   <header class="topo" id="topo">
     <a class="marca" href="#inicio" aria-label="Rodrigues TheBarber, voltar ao início">
       <span class="marca-r" aria-hidden="true">R</span>
-      <span class="marca-nome">Rodrigues <em>The Barber</em></span>
+      <span class="marca-nome">Rodrigues <em>TheBarber</em></span>
     </a>
     <nav class="menu" aria-label="Seções">
+      <a href="#situacoes">Situações</a>
       <a href="#trabalhos">Trabalhos</a>
       <a href="#precos">Preços</a>
-      <a href="#avaliacoes">Avaliações</a>
       <a href="#endereco">Endereço</a>
     </nav>
-    <a class="botao botao-ouro botao-topo" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer">Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
+    <a class="botao botao-tinta botao-topo" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer">Agendar<span class="sr"> pelo WhatsApp (abre o WhatsApp)</span></a>
     <span class="progresso" id="progresso" aria-hidden="true"></span>
   </header>
 
   <main id="conteudo">
-    <!-- Abertura: parede de pedra com feixe de luz, letreiro em creme e ouro e o retrato num nicho em arco,
-         iluminados como o retrato da abertura: feixes violeta e fumaça -->
+    <!-- ABERTURA: a tese da marca. Manchete com asterisco, a letra miúda responde.
+         O retrato é o original, nas cores da foto; a legenda não diz nomes (a marca fala no "nós"). -->
     <section class="abertura" id="inicio" aria-labelledby="titulo">
-      <div class="abertura-luz" aria-hidden="true">
-        <span class="fumaca fumaca-1"></span>
-        <span class="fumaca fumaca-2"></span>
-      </div>
       <div class="abertura-texto">
-        <p class="abertura-local">Eldorado do Sul · <span class="junto">mais de 20 anos na tesoura</span></p>
-        <h1 id="titulo" class="letreiro">
-          <span class="letreiro-linha letreiro-1">Rodrigues</span>
-          <span class="letreiro-linha letreiro-2">The Barber</span>
+        <p class="sobretitulo">Barbearia em Eldorado do Sul · mais de 20 anos de tesoura</p>
+        <h1 id="titulo" class="manchete abertura-manchete">
+          <span class="sr">Rodrigues TheBarber. </span>
+          <span class="linha-m">Cabelo é</span>
+          <span class="linha-m">assunto</span>
+          <span class="linha-m"><span class="circulado">sério.<svg class="risco" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><path d="M262 22C214 4 92 2 38 26 4 41 2 82 46 100c58 23 186 19 230-6 30-17 22-55-18-70C214 8 132 6 86 14"/></svg></span><sup class="ast" aria-hidden="true">*</sup></span>
         </h1>
-        <p class="abertura-frase">Aqui o casual vira chique.</p>
-        <p class="abertura-sub">Degradê, barba na navalha, pigmentação e platinado, feitos com calma e capricho em cada detalhe.</p>
+        <p class="miuda abertura-miuda"><span aria-hidden="true">*</span>Quase sempre.</p>
+        <p class="abertura-sub">Degradê, barba na navalha, pigmentação e platinado. Com hora marcada, conversa antes da máquina e nenhuma pressa no acabamento.</p>
         <div class="abertura-acoes">
-          <a class="botao botao-ouro" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer">Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span> <span class="seta-cta" aria-hidden="true">→</span></a>
-          <a class="botao botao-linha" href="#precos">Serviços e preços</a>
+          <a class="botao botao-caneta" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer">Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span> <span class="seta-cta" aria-hidden="true">→</span></a>
+          <a class="botao botao-linha" href="#precos">Ver preços</a>
         </div>
       </div>
 
-      <!-- nicho de pedra em arco com o retrato, pedra-chave, placa de bronze e coluna com louro -->
-      <div class="vitrine" aria-hidden="true">
-        <div class="nicho">
-          <span class="nicho-chave"></span>
-          <figure class="arco">
-            <img src="img/tiago-retrato-900.webp" srcset="img/tiago-retrato-480.webp 480w, img/tiago-retrato-900.webp 900w" sizes="(min-width: 900px) 34vw, 70vw" width="900" height="1125" alt="" fetchpriority="high">
-          </figure>
-          <p class="nicho-placa">20+ anos de ofício</p>
+      <figure class="capa">
+        <div class="capa-retrato">
+          <img src="img/tiago-retrato-900.webp" srcset="img/tiago-retrato-480.webp 480w, img/tiago-retrato-900.webp 900w" sizes="(min-width: 900px) 34vw, 80vw" width="900" height="1125" alt="O barbeiro da casa, de terno escuro e braços cruzados" fetchpriority="high">
         </div>
-        <div class="coluna"><span class="coluna-capitel"></span><span class="coluna-fuste"></span><span class="coluna-base"><svg class="louro" viewBox="0 0 60 120"><path d="M30 118C26 90 26 60 34 4"/><g class="folhas"><path d="M31 100c-10-2-16-10-16-16 8 1 14 7 16 16z"/><path d="M31 100c8-4 12-12 11-18-7 3-11 10-11 18z"/><path d="M30 80c-10-2-15-10-15-16 8 1 13 7 15 16z"/><path d="M30 80c8-4 12-12 11-18-7 3-11 10-11 18z"/><path d="M31 60c-9-2-14-9-14-15 7 1 12 7 14 15z"/><path d="M31 60c7-4 11-11 10-17-6 3-10 9-10 17z"/><path d="M32 40c-8-2-12-8-12-13 6 1 11 6 12 13z"/><path d="M32 40c6-3 10-9 9-15-6 3-9 8-9 15z"/><path d="M33 22c-6-2-9-6-9-10 5 1 8 5 9 10z"/><path d="M33 22c5-3 7-7 7-11-5 2-7 6-7 11z"/></g></svg></span></div>
-      </div>
+        <figcaption class="legenda"><span class="legenda-fig">Fig. 1</span> Quem cuida do seu cabelo. Mais de 20 anos na tesoura, nenhum tutorial.</figcaption>
+      </figure>
 
-      <!-- faixa de informações rápidas no pé da abertura -->
       <div class="abertura-faixa">
         <a href="#avaliacoes"><span class="faixa-estrelas" aria-hidden="true">★★★★★</span> <strong>5,0</strong> no Google</a>
         <span class="faixa-status" id="faixa-status"></span>
         <a href="#endereco">Av. Nestor Jardim Filho, 402</a>
       </div>
-      <a class="rolar" href="#precos" aria-label="Ver serviços e preços">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <g class="lamina lamina-a"><circle cx="6" cy="18" r="3"/><path d="M8.1 15.9 19 5"/></g>
-          <g class="lamina lamina-b"><circle cx="18" cy="18" r="3"/><path d="M15.9 15.9 5 5"/></g>
-        </svg>
-      </a>
     </section>
 
-    <!-- =================================================================
-         CAMPANHA "O ESPELHO ABRIU UM CHAMADO"
-         Um capítulo que soma ao site: o universo de ocorrências e arquivos
-         que leva ao que a casa já mostra (o jeito da casa, os cortes, os preços).
-         Os botões da campanha vão direto para o WhatsApp, com o caso na mensagem.
-         ================================================================= -->
+    <!-- letra miúda corrida: o mesmo recurso da abertura, em fita -->
+    <div class="fita" aria-hidden="true" data-itens="Tesoura de cozinha não é ferramenta de trabalho|“Depois eu marco” não é um plano|Franja feita no espelho do banheiro conta como pedido de socorro|Gel não segura decisão errada|Cliente que avisa “tanto faz” recebe conversa antes"><div class="fita-trilho"></div></div>
 
-    <!-- ATO I · O INCIDENTE: cartaz de terror clássico em silhuetas.
-         Composição provisória ilustrada; o prompt da foto final está em docs/CAMPANHA.md -->
-    <section class="campanha chamado" id="chamado" aria-labelledby="chamado-titulo">
-      <p class="chamado-protocolo"><span>Ocorrência nº 0427</span><span>Departamento Rodrigues</span><span>Eldorado do Sul · RS</span></p>
-
-      <div class="chamado-cena" aria-hidden="true">
-        <svg viewBox="0 0 800 640" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <pattern id="azulejo" width="64" height="64" patternUnits="userSpaceOnUse">
-              <rect width="64" height="64" fill="#15161a"/>
-              <path d="M0 .5H64M.5 0V64" stroke="#24262c" stroke-width="1"/>
-            </pattern>
-            <radialGradient id="luz-espelho" cx="50%" cy="38%" r="70%">
-              <stop offset="0" stop-color="#d9ddd6"/>
-              <stop offset=".55" stop-color="#7d847f"/>
-              <stop offset="1" stop-color="#2a2e2d"/>
-            </radialGradient>
-            <radialGradient id="brilho-olho"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".5" stop-color="#c41e1e"/><stop offset="1" stop-color="#c41e1e" stop-opacity="0"/></radialGradient>
-            <clipPath id="vidro"><rect x="300" y="70" width="400" height="440" rx="4"/></clipPath>
-          </defs>
-          <rect width="800" height="640" fill="url(#azulejo)"/>
-          <!-- luz da lâmpada sobre o espelho -->
-          <rect class="cena-lampada" x="420" y="38" width="160" height="12" rx="6" fill="#efe9da"/>
-          <!-- espelho -->
-          <rect x="292" y="62" width="416" height="456" rx="6" fill="#0c0d0f" stroke="#8d9093" stroke-width="3"/>
-          <g clip-path="url(#vidro)">
-            <rect class="cena-vidro" x="300" y="70" width="400" height="440" fill="url(#luz-espelho)"/>
-            <!-- o reflexo: a mesma pose do homem (mãos na cabeça), mas de lobisomem -->
-            <g class="cena-reflexo">
-              <!-- juba de pelo em volta da cabeça -->
-              <path fill="#141414" d="M424 330 C404 300 410 262 432 246 C428 226 446 212 462 218 C468 200 492 194 506 206 C522 194 546 202 548 222 C568 218 582 236 574 254 C596 268 598 304 576 330 C596 352 584 384 560 386 C556 410 532 420 514 410 C504 428 482 428 474 410 C454 418 432 404 434 384 C410 380 404 350 424 330 Z"/>
-              <!-- orelhas pontudas -->
-              <path fill="#141414" d="M446 250 L428 168 L486 226 Z M554 250 L572 168 L514 226 Z"/>
-              <path fill="#3a2020" d="M448 236 L438 190 L472 224 Z M552 236 L562 190 L528 224 Z"/>
-              <!-- focinho e nariz -->
-              <path fill="#262626" d="M474 316 Q500 298 526 316 L534 352 Q500 374 466 352 Z"/>
-              <ellipse cx="500" cy="322" rx="13" ry="8" fill="#050505"/>
-              <!-- presas -->
-              <path fill="#ece6d6" d="M482 350 L488 366 L493 352 Z M507 352 L512 366 L518 350 Z"/>
-              <!-- barba descontrolada, em tufos -->
-              <path fill="#141414" d="M462 366 C470 384 458 398 470 412 C476 400 486 410 488 426 C494 414 506 414 512 426 C514 410 524 400 530 412 C542 398 530 384 538 366 Q500 392 462 366 Z"/>
-              <!-- braços levantados, mãos com garras na cabeça -->
-              <path fill="#141414" d="M346 520 Q352 430 400 392 L428 336 Q438 318 452 326 Q462 336 452 352 L430 404 Q410 448 414 520 Z"/>
-              <path fill="#141414" d="M654 520 Q648 430 600 392 L572 336 Q562 318 548 326 Q538 336 548 352 L570 404 Q590 448 586 520 Z"/>
-              <path fill="#ece6d6" d="M440 318 l-4 -14 l8 12 Z M450 318 l0 -15 l5 14 Z M560 318 l4 -14 l-8 12 Z M550 318 l0 -15 l-5 14 Z"/>
-              <!-- a mesma camisa do homem -->
-              <path fill="#141414" d="M404 520 Q410 446 470 432 L500 452 L530 432 Q590 446 596 520 Z"/>
-              <path fill="#2c2c2c" d="M470 432 L500 474 L530 432 L518 428 L500 452 L482 428 Z"/>
-            </g>
-            <!-- olhos vermelhos e sobrancelhas de quem também não gostou -->
-            <g class="cena-olhos">
-              <circle cx="478" cy="290" r="12" fill="url(#brilho-olho)"/>
-              <circle cx="522" cy="290" r="12" fill="url(#brilho-olho)"/>
-              <circle cx="478" cy="290" r="3.2" fill="#ffd9c7"/>
-              <circle cx="522" cy="290" r="3.2" fill="#ffd9c7"/>
-            </g>
-            <path d="M462 274 L494 282 M538 274 L506 282" stroke="#050505" stroke-width="6" stroke-linecap="round"/>
-            <!-- vapor do banho no vidro -->
-            <rect x="300" y="420" width="400" height="90" fill="#cfd4cf" opacity=".18"/>
-          </g>
-          <!-- bilhete preso no canto do espelho -->
-          <g class="cena-bilhete" transform="rotate(6 642 120)">
-            <rect x="598" y="86" width="96" height="66" fill="#e9e2cf"/>
-            <rect x="598" y="86" width="96" height="10" fill="#b0261e" opacity=".9"/>
-            <path d="M610 112H680M610 124H672M610 136H660" stroke="#8a8478" stroke-width="2"/>
-          </g>
-          <!-- pia -->
-          <rect x="230" y="560" width="560" height="26" rx="4" fill="#d9d7d0"/>
-          <rect x="230" y="586" width="560" height="60" fill="#a9a7a0"/>
-          <!-- o homem, de costas, com as mãos na cabeça -->
-          <g class="cena-homem" fill="#050505">
-            <path d="M64 640 Q72 528 146 488 L184 426 Q192 410 206 416 Q216 426 210 442 L190 500 Q178 560 196 640 Z"/>
-            <path d="M436 640 Q428 528 354 488 L316 426 Q308 410 294 416 Q284 426 290 442 L310 500 Q322 560 304 640 Z"/>
-            <path d="M176 640 Q182 528 250 506 Q318 528 324 640 Z"/>
-            <ellipse cx="250" cy="440" rx="54" ry="64"/>
-            <!-- mãos sobre a cabeça, dedos arredondados -->
-            <ellipse cx="206" cy="408" rx="20" ry="30" transform="rotate(-28 206 408)"/>
-            <ellipse cx="294" cy="408" rx="20" ry="30" transform="rotate(28 294 408)"/>
-            <path d="M206 386 Q220 368 236 376 Q232 390 214 396 Z M294 386 Q280 368 264 376 Q268 390 286 396 Z"/>
-            <path d="M206 510 Q250 486 294 510 L294 526 Q250 506 206 526 Z" fill="#141414"/>
-          </g>
-        </svg>
-      </div>
-
-      <div class="chamado-texto">
-        <p class="carimbo carimbo-urgencia">Urgência capilar</p>
-        <h2 id="chamado-titulo" class="chamado-titulo"><span>Você não está</span> <span>ficando maluco.</span></h2>
-        <p class="chamado-complemento">Seu reflexo realmente está assim.</p>
-        <p class="chamado-apoio">Algumas situações não podem ser resolvidas em casa. Principalmente quando o espelho começa a mostrar a verdade.</p>
-        <div class="chamado-acoes">
-          <a class="cta-ocorrencia" href="https://wa.me/5551994659011" data-agendar data-caso="O espelho abriu um chamado" target="_blank" rel="noopener noreferrer">Abrir uma ocorrência<span class="sr"> pelo WhatsApp</span></a>
-          <a class="cta-secundario" href="#casa">Conhecer o responsável</a>
-        </div>
-        <p class="chamado-assinatura">Existem situações que exigem intervenção profissional.</p>
-      </div>
-    </section>
-
-    <!-- ATO II · O DIAGNÓSTICO: quatro casos, quatro formatos de documento -->
-    <section class="campanha diagnostico" id="diagnostico" aria-labelledby="diag-titulo">
-      <header class="diag-cabeca">
-        <p class="diag-rotulo">Relatório de triagem · uso interno</p>
-        <h2 id="diag-titulo" class="diag-titulo">Identificamos algumas anormalidades.</h2>
+    <!-- SITUAÇÕES: a série de anúncios. Cada uma termina num botão que abre o WhatsApp
+         com a situação escrita na mensagem (atributo data-caso). -->
+    <section class="situacoes" id="situacoes" aria-labelledby="sit-titulo">
+      <header class="secao-cabeca">
+        <p class="sobretitulo">Série de anúncios · nº 1 a 5</p>
+        <h2 id="sit-titulo" class="manchete">Situações que a cadeira conhece bem.</h2>
+        <p>Nenhuma delas é motivo de vergonha. Todas têm conserto.</p>
       </header>
 
-      <div class="casos">
-        <!-- CASO 001: ficha de ocorrência datilografada -->
-        <article class="caso caso-ficha" aria-labelledby="caso-1">
-          <p class="caso-num">Caso 001</p>
-          <h3 id="caso-1" class="caso-nome">O lobisomem</h3>
-          <svg class="caso-arte" viewBox="0 0 200 200" aria-hidden="true">
-            <path d="M52 168 Q60 110 100 96 Q140 110 148 168 Z" fill="#1b1b1b"/>
-            <path d="M60 90 L44 30 L84 70 Z M140 90 L156 30 L116 70 Z" fill="#1b1b1b"/>
-            <path d="M62 92 Q100 52 138 92 L144 132 L160 142 L140 148 L150 164 L126 160 L120 178 L100 166 L80 178 L74 160 L50 164 L60 148 L40 142 L56 132 Z" fill="#1b1b1b"/>
-            <circle cx="84" cy="112" r="5" fill="#b3261e"/><circle cx="116" cy="112" r="5" fill="#b3261e"/>
-            <circle cx="164" cy="34" r="16" fill="none" stroke="#1b1b1b" stroke-width="2"/>
+      <div class="anuncios">
+        <article class="anuncio anuncio-tutorial" aria-labelledby="an-1">
+          <p class="anuncio-num" aria-hidden="true">01</p>
+          <svg class="anuncio-arte" viewBox="0 0 240 200" aria-hidden="true">
+            <rect x="74" y="12" width="92" height="176" rx="16" class="a-tinta"/>
+            <rect x="82" y="30" width="76" height="132" rx="4" class="a-papel"/>
+            <path d="M108 74v32l28-16z" class="a-tinta"/>
+            <rect x="90" y="142" width="60" height="5" rx="2.5" class="a-cinza"/>
+            <rect x="90" y="142" width="60" height="5" rx="2.5" class="a-caneta"/>
+            <circle cx="150" cy="144.5" r="6" class="a-caneta"/>
+            <g transform="rotate(-32 182 150)">
+              <rect x="160" y="118" width="40" height="78" rx="10" class="a-tinta"/>
+              <rect x="156" y="112" width="48" height="14" rx="3" class="a-tinta"/>
+              <path d="M160 112v-8M168 112v-8M176 112v-8M184 112v-8M192 112v-8M200 112v-8" class="a-traco"/>
+            </g>
+            <path class="a-rabisco" d="M30 60c10-14 30-12 30 4 0 14-20 14-20 30M40 112v2"/>
           </svg>
-          <dl class="ficha-campos">
-            <div><dt>Último corte registrado</dt><dd>Durante a última lua cheia.</dd></div>
-            <div><dt>Sintomas</dt><dd>Pelos em lugares que nem o próprio sabia que tinha.</dd></div>
-            <div><dt>Encaminhamento</dt><dd>Degradê com urgência.</dd></div>
-          </dl>
-          <a class="caso-cta" href="https://wa.me/5551994659011" data-agendar data-caso="Caso 001, o lobisomem" target="_blank" rel="noopener noreferrer">Encaminhar este caso<span class="sr"> pelo WhatsApp</span></a>
+          <h3 id="an-1" class="anuncio-titulo">Assistiu a um tutorial.<sup aria-hidden="true">*</sup></h3>
+          <p class="miuda"><span aria-hidden="true">*</span>Inteiro. Duas vezes. A máquina não assistiu.</p>
+          <a class="anuncio-cta" href="https://wa.me/5551994659011" data-agendar data-caso="o tutorial" target="_blank" rel="noopener noreferrer">Isso foi comigo<span class="sr">: agendar pelo WhatsApp</span></a>
         </article>
 
-        <!-- CASO 002: cartaz antigo de teatro -->
-        <article class="caso caso-cartaz" aria-labelledby="caso-2">
-          <p class="caso-num">Caso 002</p>
-          <h3 id="caso-2" class="caso-nome">O vampiro</h3>
-          <svg class="caso-arte" viewBox="0 0 200 220" aria-hidden="true">
-            <path d="M30 220 L60 120 L100 150 L140 120 L170 220 Z" fill="#0e0e0e"/>
-            <path d="M60 120 L40 96 L100 130 L160 96 L140 120 L100 150 Z" fill="#7f1414"/>
-            <ellipse cx="100" cy="82" rx="34" ry="40" fill="#e9e2cf"/>
-            <path d="M66 70 Q100 20 134 70 L124 58 L100 44 L76 58 Z" fill="#0e0e0e"/>
-            <path d="M70 92 Q100 112 130 92 L134 140 L120 180 L108 160 L100 200 L92 160 L80 180 L66 140 Z" fill="#0e0e0e"/>
-            <path d="M90 104 L94 114 L98 104 M102 104 L106 114 L110 104" fill="#e9e2cf"/>
-            <path d="M84 80 L96 84 M104 84 L116 80" stroke="#7f1414" stroke-width="4" stroke-linecap="round"/>
+        <article class="anuncio anuncio-referencia" aria-labelledby="an-2">
+          <p class="anuncio-num" aria-hidden="true">02</p>
+          <svg class="anuncio-arte" viewBox="0 0 240 200" aria-hidden="true">
+            <g transform="rotate(-5 120 100)">
+              <rect x="52" y="18" width="136" height="164" class="a-papel a-borda"/>
+              <rect x="62" y="28" width="116" height="118" class="a-tinta"/>
+              <path d="M90 146c0-30 12-44 30-44s30 14 30 44z" class="a-cinza-escuro"/>
+              <ellipse cx="120" cy="88" rx="18" ry="22" class="a-cinza-escuro"/>
+              <path d="M98 78c-4-26 16-40 40-30 14 6 14 20 6 26-8-10-30-12-46 4z" class="a-papel"/>
+              <path d="M70 34l10 30M170 34l-10 30" class="a-luz"/>
+              <rect x="100" y="8" width="40" height="16" transform="rotate(4 120 16)" class="a-fita"/>
+            </g>
+            <ellipse cx="124" cy="68" rx="40" ry="26" class="a-circulo" transform="rotate(-8 124 68)"/>
+            <path class="a-rabisco" d="M168 50c22-12 40-4 46 14M206 52l9 13-15 3"/>
           </svg>
-          <p class="cartaz-frase">Barba em atividade há aproximadamente 300 anos.</p>
-          <p class="cartaz-rodape">Não aparece em fotos. A barba, infelizmente, aparece.</p>
-          <a class="caso-cta" href="https://wa.me/5551994659011" data-agendar data-caso="Caso 002, o vampiro" target="_blank" rel="noopener noreferrer">Encaminhar este caso<span class="sr"> pelo WhatsApp</span></a>
+          <h3 id="an-2" class="anuncio-titulo">Trouxe a foto de um galã.<sup aria-hidden="true">*</sup></h3>
+          <p class="miuda"><span aria-hidden="true">*</span>A gente faz o cabelo. A luz de estúdio e o filtro ficaram na foto. O visagismo vem incluso: ajustamos a ideia ao seu rosto.</p>
+          <a class="anuncio-cta" href="https://wa.me/5551994659011" data-agendar data-caso="a foto de referência" target="_blank" rel="noopener noreferrer">Isso foi comigo<span class="sr">: agendar pelo WhatsApp</span></a>
         </article>
 
-        <!-- CASO 003: documento de classificação -->
-        <article class="caso caso-classificacao" aria-labelledby="caso-3">
-          <p class="caso-num">Caso 003</p>
-          <h3 id="caso-3" class="caso-nome">A criatura</h3>
-          <svg class="caso-arte" viewBox="0 0 200 180" aria-hidden="true">
-            <path d="M30 170 Q20 110 50 80 L40 50 L66 66 L70 30 L92 58 L104 20 L116 58 L138 30 L142 70 L166 54 L152 88 Q184 120 170 170 Z" fill="#1b1b1b"/>
-            <circle cx="80" cy="112" r="16" fill="#e9e2cf"/><circle cx="124" cy="104" r="11" fill="#e9e2cf"/>
-            <circle cx="84" cy="114" r="6" fill="#1b1b1b"/><circle cx="121" cy="106" r="4" fill="#1b1b1b"/>
-            <path d="M84 146 Q102 136 120 148" stroke="#e9e2cf" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <article class="anuncio anuncio-bone" aria-labelledby="an-3">
+          <p class="anuncio-num" aria-hidden="true">03</p>
+          <svg class="anuncio-arte" viewBox="0 0 240 200" aria-hidden="true">
+            <path d="M48 128c0-52 30-82 74-82s70 30 70 82z" class="a-tinta"/>
+            <path d="M48 128h144c18 0 34 6 40 14H40c-6-8 0-14 8-14z" class="a-tinta"/>
+            <circle cx="120" cy="46" r="6" class="a-tinta"/>
+            <path d="M120 52v74M84 60c-14 18-20 40-20 66M156 60c14 18 20 40 20 66" class="a-costura"/>
+            <circle cx="166" cy="96" r="20" class="a-papel"/>
+            <path d="M158 92h16M158 100h10" class="a-traco-tinta"/>
+            <path class="a-rabisco-claro" d="M30 168c40-8 140-8 180 0"/>
           </svg>
-          <p class="classif-rotulo">Classificação do caso</p>
-          <ul class="classif-opcoes">
-            <li><span class="caixa" aria-hidden="true"></span>Lobisomem</li>
-            <li><span class="caixa" aria-hidden="true"></span>Vampiro</li>
-            <li class="marcada"><span class="caixa" aria-hidden="true"></span>Não sabemos exatamente o que aconteceu</li>
-          </ul>
-          <p class="classif-parecer">Recomendamos intervenção.</p>
-          <a class="caso-cta" href="https://wa.me/5551994659011" data-agendar data-caso="Caso 003, a criatura" target="_blank" rel="noopener noreferrer">Encaminhar este caso<span class="sr"> pelo WhatsApp</span></a>
+          <h3 id="an-3" class="anuncio-titulo">Está de boné há três semanas.<sup aria-hidden="true">*</sup></h3>
+          <p class="miuda"><span aria-hidden="true">*</span>Inclusive dentro de casa. Boné é acessório, não é esconderijo.</p>
+          <a class="anuncio-cta" href="https://wa.me/5551994659011" data-agendar data-caso="o boné" target="_blank" rel="noopener noreferrer">Isso foi comigo<span class="sr">: agendar pelo WhatsApp</span></a>
         </article>
 
-        <!-- CASO 004: recorte de jornal -->
-        <article class="caso caso-jornal" aria-labelledby="caso-4">
-          <p class="jornal-nome">Gazeta do Espelho</p>
-          <p class="caso-num">Caso 004 · O experimento</p>
-          <h3 id="caso-4" class="jornal-manchete">Degradê desaparece após tentativa caseira</h3>
-          <svg class="caso-arte" viewBox="0 0 200 160" aria-hidden="true">
-            <rect width="200" height="160" fill="#cfc7b2"/>
-            <path d="M50 160 Q56 110 100 100 Q144 110 150 160 Z" fill="#2a2a2a"/>
-            <ellipse cx="100" cy="72" rx="34" ry="40" fill="#e3dccb" stroke="#2a2a2a" stroke-width="3"/>
-            <path d="M66 62 L70 34 L80 52 L84 28 L94 48 L100 26 L104 40 L116 30 L118 46 L130 36 L134 60 Q126 50 112 56 L106 44 L96 58 L86 46 L78 60 Z" fill="#2a2a2a"/>
-            <path d="M86 78 h8 M108 78 h8 M92 96 q8 -6 16 0" stroke="#2a2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <path d="M150 30 l24 -10 l4 10 l-24 10 z" fill="#8d9093"/><path d="M150 30 l-10 22 l10 -8" fill="#8d9093"/>
+        <article class="anuncio anuncio-adiador" aria-labelledby="an-4">
+          <p class="anuncio-num" aria-hidden="true">04</p>
+          <svg class="anuncio-arte" viewBox="0 0 240 200" aria-hidden="true">
+            <rect x="34" y="22" width="172" height="164" rx="6" class="a-papel a-borda"/>
+            <rect x="34" y="22" width="172" height="34" rx="6" class="a-tinta"/>
+            <path d="M74 14v18M166 14v18" class="a-argola"/>
+            <g class="a-grade">
+              <path d="M34 82h172M34 108h172M34 134h172M34 160h172M58.6 56v130M83.1 56v130M107.7 56v130M132.3 56v130M156.9 56v130M181.4 56v130"/>
+            </g>
+            <g class="a-xis">
+              <path d="M38 60l17 18M55 60L38 78M63 60l17 18M80 60L63 78M88 60l16 18M104 60L88 78M112 60l17 18M129 60l-17 18M137 60l16 18M153 60l-16 18M161 60l17 18M178 60l-17 18M186 60l17 18M203 60l-17 18"/>
+              <path d="M38 86l17 18M55 86L38 104M63 86l17 18M80 86L63 104M88 86l16 18M104 86L88 104M112 86l17 18M129 86l-17 18M137 86l16 18M153 86l-16 18M161 86l17 18M178 86l-17 18M186 86l17 18M203 86l-17 18"/>
+              <path d="M38 112l17 18M55 112L38 130M63 112l17 18M80 112L63 130M88 112l16 18M104 112L88 130"/>
+            </g>
+            <ellipse cx="120" cy="121" rx="17" ry="14" class="a-circulo"/>
           </svg>
-          <p class="jornal-texto">Resultado de uma tentativa de cortar o próprio cabelo. O morador garante que só ia acertar a franja.</p>
-          <a class="caso-cta" href="https://wa.me/5551994659011" data-agendar data-caso="Caso 004, o experimento" target="_blank" rel="noopener noreferrer">Encaminhar este caso<span class="sr"> pelo WhatsApp</span></a>
+          <h3 id="an-4" class="anuncio-titulo">Vai marcar semana que vem.<sup aria-hidden="true">*</sup></h3>
+          <p class="miuda"><span aria-hidden="true">*</span>Desde março.</p>
+          <a class="anuncio-cta" href="https://wa.me/5551994659011" data-agendar data-caso="o adiamento" target="_blank" rel="noopener noreferrer">Marcar hoje e encerrar o assunto<span class="sr"> pelo WhatsApp</span></a>
         </article>
-      </div>
 
-      <p class="aviso-lobisomem">Não alimente o lobisomem. Ele já está de mau humor.</p>
-    </section>
+        <article class="anuncio anuncio-pontas" aria-labelledby="an-5">
+          <p class="anuncio-num" aria-hidden="true">05</p>
+          <svg class="anuncio-arte" viewBox="0 0 240 200" aria-hidden="true">
+            <path d="M70 20c-6 40 10 70 4 110-3 20-10 34-6 52M92 18c-4 42 12 72 6 112-3 22-8 34-4 52M114 20c-2 40 10 70 6 110-2 20-6 34-2 52" class="a-fio"/>
+            <path d="M54 70h96" class="a-corte"/>
+            <path d="M54 174h96" class="a-corte-certo"/>
+            <rect x="160" y="40" width="20" height="148" class="a-papel a-borda"/>
+            <path d="M160 52h8M160 64h12M160 76h8M160 88h12M160 100h8M160 112h12M160 124h8M160 136h12M160 148h8M160 160h12M160 172h8" class="a-traco-tinta"/>
+            <path class="a-rabisco" d="M200 70c14 2 22 14 18 30M210 96l8 8 6-10"/>
+          </svg>
+          <h3 id="an-5" class="anuncio-titulo">“Só as pontas.”<sup aria-hidden="true">*</sup></h3>
+          <p class="miuda"><span aria-hidden="true">*</span>Anotado. Antes de começar, a gente combina quais pontas.</p>
+          <a class="anuncio-cta" href="https://wa.me/5551994659011" data-agendar data-caso="só as pontas" target="_blank" rel="noopener noreferrer">Isso foi comigo<span class="sr">: agendar pelo WhatsApp</span></a>
+        </article>
 
-    <!-- ATO III · O ESPECIALISTA: o caso é encaminhado para a casa -->
-    <section class="campanha ponte" aria-labelledby="ponte-titulo">
-      <p class="ponte-etiqueta">Encaminhado para: Rodrigues TheBarber</p>
-      <h2 id="ponte-titulo" class="ponte-titulo">Chamamos quem entende do assunto.</h2>
-      <p class="ponte-texto">Quando o espelho denuncia, o caso vem para cá. A seguir, o jeito da casa, os casos resolvidos e os procedimentos, sem nenhuma criatura envolvida.</p>
-    </section>
-
-    <div class="fita fita-poste" aria-hidden="true"><div class="fita-trilho"></div></div>
-
-    <!-- Sobre a casa (a marca fala no "nós"; o profissional não aparece pelo nome) -->
-    <section class="tiago" id="casa" aria-labelledby="tiago-titulo">
-      <svg class="tesoura-antiga" viewBox="0 0 200 520" aria-hidden="true">
-        <defs>
-          <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3e3020"/><stop offset=".35" stop-color="#a98450"/><stop offset=".55" stop-color="#ead09a"/><stop offset=".75" stop-color="#9c7744"/><stop offset="1" stop-color="#3a2c1c"/></linearGradient>
-          <linearGradient id="bronze-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b97f"/><stop offset=".5" stop-color="#8f6c3d"/><stop offset="1" stop-color="#4a3923"/></linearGradient>
-        </defs>
-        <path d="M94 306 L56 22 Q56 8 66 14 L114 296 Z" fill="url(#bronze)"/>
-        <path d="M61 24 L101 300" stroke="#f3dfb2" stroke-opacity=".45" stroke-width="1"/>
-        <path d="M106 306 L152 24 Q158 10 166 22 L122 300 Z" fill="url(#bronze)"/>
-        <path d="M157 28 L114 300" stroke="#f3dfb2" stroke-opacity=".35" stroke-width="1"/>
-        <g fill="none" stroke="url(#bronze-v)" stroke-linecap="round">
-          <path d="M98 312 C90 340 74 352 68 374" stroke-width="11"/>
-          <path d="M112 312 C122 340 138 352 146 374" stroke-width="11"/>
-          <ellipse cx="60" cy="424" rx="40" ry="50" stroke-width="12"/>
-          <ellipse cx="152" cy="422" rx="34" ry="44" stroke-width="12"/>
-        </g>
-        <g fill="none" stroke="#f3dfb2" stroke-opacity=".3" stroke-width="1.2">
-          <ellipse cx="60" cy="424" rx="34" ry="44"/>
-          <ellipse cx="152" cy="422" rx="28" ry="38"/>
-        </g>
-        <circle cx="104" cy="302" r="11" fill="url(#bronze-v)" stroke="#2a2014" stroke-width="1.5"/>
-        <path d="M97 298 L111 306" stroke="#2a2014" stroke-width="2"/>
-      </svg>
-      <div class="tiago-texto">
-        <h2 id="tiago-titulo" class="titulo">O jeito da casa</h2>
-        <p>Do degradê clássico ao freestyle, da barba na toalha quente ao platinado, cada atendimento segue o mesmo cuidado, do primeiro cliente do dia ao último.</p>
-        <ul class="passos">
-          <li><span class="passo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18.5 5.4 15A7.5 7.5 0 1 1 9 18.3z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></span><div><h3>A conversa vem antes da máquina</h3><p>A gente olha o formato do seu rosto, entende como você usa o cabelo no dia a dia e indica o corte que combina. O visagismo está incluso.</p></div></li>
-          <li><span class="passo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/></svg></span><div><h3>Você sabe o que vai ser feito</h3><p>Cada etapa é explicada antes de começar, para não ter surpresa na hora de olhar no espelho.</p></div></li>
-          <li><span class="passo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="9" rx="6" ry="7"/><path d="M12 16v6M9 22h6"/><path d="m9.5 9 1.8 1.8L14.8 7.3"/></svg></span><div><h3>Só termina quando fica certo</h3><p>O acabamento é feito sem pressa, até o corte ficar do jeito que você imaginou. Prezamos pelo seu tempo e pela qualidade do resultado.</p></div></li>
-        </ul>
-        <blockquote>
-          <p>Pelos longos anos que conheço esse profissional, sempre se dedicou não só nessa profissão, mas sim em tudo que presenciei, sempre em busca de chegar à perfeição.</p>
-          <footer>Anderson Dutra, cliente, no Google</footer>
-        </blockquote>
+        <aside class="anuncio anuncio-final" aria-label="Nenhuma das situações">
+          <p class="anuncio-titulo">Nenhuma das anteriores?</p>
+          <p class="miuda">Ótimo. Manutenção também se agenda.</p>
+          <a class="botao botao-papel" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer">Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
+        </aside>
       </div>
     </section>
 
-    <!-- Trabalhos: fotos reais da cadeira da casa -->
+    <!-- O JEITO DA CASA: a apresentação, no "nós". Cada passo tem a sua letra miúda. -->
+    <section class="casa" id="casa" aria-labelledby="casa-titulo">
+      <div class="casa-cabeca">
+        <p class="sobretitulo">Como trabalhamos</p>
+        <h2 id="casa-titulo" class="manchete">O jeito da casa</h2>
+        <p class="correcao"><s>Corta de qualquer jeito.</s> <span class="correcao-nova">Corta do jeito que combina com você.</span></p>
+        <p class="casa-lead">Do degradê clássico ao freestyle, da barba na toalha quente ao platinado, cada atendimento segue o mesmo cuidado, do primeiro cliente do dia ao último.</p>
+      </div>
+      <ol class="passos">
+        <li>
+          <h3>A conversa vem antes da máquina.</h3>
+          <p>A gente olha o formato do seu rosto, entende como você usa o cabelo no dia a dia e indica o corte que combina.</p>
+          <p class="miuda"><span aria-hidden="true">*</span>O visagismo está incluso. Não é taxa extra, é o começo do serviço.</p>
+        </li>
+        <li>
+          <h3>Você sabe o que vai ser feito.</h3>
+          <p>Cada etapa é explicada antes de começar, para não ter surpresa na hora de olhar no espelho.</p>
+          <p class="miuda"><span aria-hidden="true">*</span>Surpresa a gente deixa para aniversário.</p>
+        </li>
+        <li>
+          <h3>Só termina quando fica certo.</h3>
+          <p>O acabamento é feito sem pressa, até o corte ficar do jeito que você imaginou. Prezamos pelo seu tempo e pela qualidade do resultado.</p>
+          <p class="miuda"><span aria-hidden="true">*</span>Pressa é coisa de tutorial.</p>
+        </li>
+      </ol>
+      <blockquote class="casa-citacao">
+        <p>Pelos longos anos que conheço esse profissional, sempre se dedicou não só nessa profissão, mas sim em tudo que presenciei, sempre em busca de chegar à perfeição.</p>
+        <footer>Anderson Dutra, cliente, no Google</footer>
+      </blockquote>
+    </section>
+
+    <!-- TRABALHOS: fotos reais, sem nenhuma piada por cima. O humor atrai; a foto prova. -->
     <section class="trabalhos" id="trabalhos" aria-labelledby="trab-titulo">
-      <!-- películas de filme 35 mm que deslizam ao rolar a página -->
-      <div class="pelicula pelicula-topo" aria-hidden="true"><span class="pelicula-txt"></span></div>
-      <div class="pelicula pelicula-base" aria-hidden="true"><span class="pelicula-txt"></span></div>
-      <div class="secao-cabeca">
-        <p class="etiqueta-caso">Casos resolvidos · humanidade restaurada</p>
-        <h2 id="trab-titulo" class="titulo">Saiu da nossa cadeira</h2>
-        <p>Degradê, freestyle, platinado, barba e corte infantil. Cada foto é um cliente de verdade, do jeito que levantou da cadeira.</p>
-      </div>
-      <!-- fotos escritas aqui para o Google e outras ferramentas enxergarem; a lista em js/main.js precisa ter a mesma ordem -->
-      <!-- moldura clássica: grega dourada em volta da grade, cada foto com passe-partout de pedra -->
-      <div class="galeria-moldura">
+      <header class="secao-cabeca">
+        <p class="sobretitulo">Provas</p>
+        <h2 id="trab-titulo" class="manchete">Saiu da nossa cadeira.</h2>
+        <p>Degradê, freestyle, platinado, barba e corte infantil. Cada foto é um cliente de verdade, do jeito que levantou da cadeira. Nenhum boné foi necessário.</p>
+      </header>
+      <!-- fotos escritas aqui para o Google e outras ferramentas enxergarem; a galeria lê a lista do próprio HTML -->
       <ul class="galeria recolhida" id="galeria">
         <li>
           <button type="button" data-foto="corte-08" data-indice="0" data-legenda="Platinado com degradê nas laterais" aria-label="Ampliar foto: Platinado com degradê nas laterais">
@@ -450,25 +336,25 @@
             <img src="img/corte-01-480.webp" srcset="img/corte-01-480.webp 480w, img/corte-01-900.webp 900w" sizes="(min-width: 760px) 25vw, 50vw" width="480" height="600" alt="Corte baixo com barba cheia" loading="lazy" decoding="async">
           </button>
         </li>
+        <li class="galeria-insta">
+          <a href="https://instagram.com/rodriguesthebarber4239" target="_blank" rel="noopener noreferrer"><span class="galeria-insta-num">Nº 13 em diante</span><span class="galeria-insta-txt">Continua no Instagram</span><span class="galeria-insta-user">@rodriguesthebarber4239</span></a>
+        </li>
       </ul>
-      </div>
       <button type="button" class="botao botao-linha galeria-toda" id="galeria-toda" aria-controls="galeria" aria-expanded="false">Ver todas as 12 fotos</button>
-      <p class="galeria-mais"><a class="link-ouro" href="https://instagram.com/rodriguesthebarber4239" target="_blank" rel="noopener noreferrer">Veja mais cortes no Instagram @rodriguesthebarber4239</a></p>
     </section>
 
-    <div class="fita fita-quadro" aria-hidden="true" data-itens="CORTE|BARBA|PIGMENTAÇÃO|LUZES|PLATINADO"><div class="fita-trilho"></div></div>
-
-    <!-- Tabela de preços no estilo do quadro da barbearia -->
-    <section class="precos faixa-carvao" id="precos" aria-labelledby="precos-titulo">
-      <div class="secao-cabeca">
-        <p class="etiqueta-caso">Procedimentos</p>
-        <h2 id="precos-titulo" class="titulo">Tabela da casa</h2>
+    <!-- PREÇOS: a única parte do site sem asterisco. Cada serviço abre o WhatsApp com nome e valor. -->
+    <section class="precos" id="precos" aria-labelledby="precos-titulo">
+      <header class="secao-cabeca">
+        <p class="sobretitulo">Tabela da casa</p>
+        <h2 id="precos-titulo" class="manchete">Preço na parede.</h2>
+        <p class="precos-nota">Esta é a única parte do site sem asterisco.</p>
         <ul class="detalhes">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/></svg>Visagismo incluso</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="1.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>Dinheiro · Pix · Cartão</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Toque no serviço e agende</li>
+          <li>Visagismo incluso</li>
+          <li>Dinheiro · Pix · Cartão</li>
+          <li>Toque no serviço para agendar</li>
         </ul>
-      </div>
+      </header>
 
       <div class="quadro">
         <div class="quadro-grupo">
@@ -517,15 +403,17 @@
           <span class="ritual-preco"><span>R$</span>100</span>
         </a>
       </div>
+      <p class="ditado">Melhor corte pelo menor preço não existe.</p>
     </section>
 
-    <!-- Avaliações reais do Google -->
+    <!-- AVALIAÇÕES: reais, transcritas do Google -->
     <section class="avaliacoes" id="avaliacoes" aria-labelledby="av-titulo">
       <div class="nota">
+        <h2 id="av-titulo" class="manchete">Não somos nós que estamos dizendo.</h2>
         <p class="nota-num">5,0</p>
         <p class="nota-estrelas" role="img" aria-label="5 de 5 estrelas">★★★★★</p>
-        <h2 id="av-titulo" class="nota-txt">Nota máxima em 73 avaliações no Google</h2>
-        <a class="link-ouro" href="https://www.google.com/maps/place/Barbearia+Rodrigues+The+Barber/@-29.9935595,-51.3147706,17z/data=!4m8!3m7!1s0x95197dc7478def27:0xad8aed1cdf2169ea!8m2!3d-29.9935595!4d-51.3147706!9m1!1b1" target="_blank" rel="noopener noreferrer">Ler todas no Google</a>
+        <p class="nota-txt">Nota máxima em 73 avaliações no Google.</p>
+        <a class="link" href="https://www.google.com/maps/place/Barbearia+Rodrigues+The+Barber/@-29.9935595,-51.3147706,17z/data=!4m8!3m7!1s0x95197dc7478def27:0xad8aed1cdf2169ea!8m2!3d-29.9935595!4d-51.3147706!9m1!1b1" target="_blank" rel="noopener noreferrer">Ler todas no Google</a>
       </div>
       <figure class="depo-destaque">
         <blockquote>
@@ -583,42 +471,31 @@
       </ul>
     </section>
 
-    <!-- ATO VI · A INTERVENÇÃO: o fechamento da campanha, direto para o WhatsApp -->
-    <section class="campanha intervencao" aria-labelledby="int-titulo">
-      <p class="carimbo carimbo-selo">Humanidade em recuperação</p>
-      <h2 id="int-titulo" class="int-titulo">Antes que o espelho peça reforços.</h2>
-      <p class="int-texto">Seu próximo corte começa com uma conversa.</p>
-      <a class="cta-ocorrencia" href="https://wa.me/5551994659011" data-agendar data-caso="Pedido de intervenção" target="_blank" rel="noopener noreferrer">Solicitar atendimento<span class="sr"> pelo WhatsApp</span></a>
-      <p class="int-etiqueta">Inspeção realizada pelo Departamento Rodrigues.</p>
-    </section>
-
-    <!-- Café da casa: faixa escura em ouro e canela, com a foto num círculo de aro dourado -->
+    <!-- CAFÉ DA CASA -->
     <section class="cafe" aria-labelledby="cafe-titulo">
-      <div class="cafe-banner">
-        <div class="cafe-texto">
-          <p class="cafe-selo">Da casa</p>
-          <h2 id="cafe-titulo" class="cafe-titulo"><span>Um café</span> <em>antes do corte</em></h2>
-          <p>Preto, quente e com uma pitada de canela. É assim que a gente recebe quem chega: sem pressa, com uma xícara na mão e conversa boa até a sua vez.</p>
-        </div>
-        <div class="cafe-fotos">
-          <img class="cafe-foto" src="img/cafe-canela-900.webp" srcset="img/cafe-canela-480.webp 480w, img/cafe-canela-900.webp 900w" sizes="(min-width: 900px) 420px, 70vw" width="900" height="900" alt="Xícara de café preto vista de cima, rodeada de grãos de café" loading="lazy" decoding="async">
-          <img class="cafe-detalhe" src="img/cafe-graos-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async">
-        </div>
+      <div class="cafe-texto">
+        <p class="sobretitulo">Da casa</p>
+        <h2 id="cafe-titulo" class="manchete">Café preto, com canela.<sup aria-hidden="true">*</sup></h2>
+        <p>Quente e com uma pitada de canela. É assim que a gente recebe quem chega: sem pressa, com uma xícara na mão e conversa boa até a sua vez.</p>
+        <p class="miuda"><span aria-hidden="true">*</span>Não resolve o cabelo. Mas ajuda a esperar.</p>
       </div>
+      <img class="cafe-foto" src="img/cafe-canela-900.webp" srcset="img/cafe-canela-480.webp 480w, img/cafe-canela-900.webp 900w" sizes="(min-width: 900px) 420px, 80vw" width="900" height="900" alt="Xícara de café preto vista de cima, rodeada de grãos de café" loading="lazy" decoding="async">
     </section>
 
-    <!-- Como agendar: o horário é combinado e confirmado pessoalmente, na conversa do WhatsApp -->
+    <!-- COMO AGENDAR: o horário é combinado e confirmado na conversa do WhatsApp -->
     <section class="hora-marcada" id="agendar" aria-labelledby="hm-titulo">
       <div class="hm-texto">
-        <h2 id="hm-titulo" class="hm-titulo">A cadeira espera por você.</h2>
+        <p class="sobretitulo">Como agendar</p>
+        <h2 id="hm-titulo" class="manchete">Marcar leva menos tempo que adiar.<sup aria-hidden="true">*</sup></h2>
+        <p class="miuda"><span aria-hidden="true">*</span>O anúncio número 4 que o diga.</p>
         <ul class="detalhes">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v7H7zM5 11h14v3H5zM8 14v6M16 14v6M6 20h12"/></svg>Um cliente por vez</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Hora marcada</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Confirmação no WhatsApp</li>
+          <li>Um cliente por vez</li>
+          <li>Hora marcada</li>
+          <li>Confirmação no WhatsApp</li>
         </ul>
         <div class="hm-acoes" id="hm-acoes">
-          <a class="botao botao-ouro" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer">Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
-          <a class="link-ouro" href="#precos">Escolher o serviço na tabela</a>
+          <a class="botao botao-caneta" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer">Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
+          <a class="link" href="#precos">Escolher o serviço na tabela</a>
         </div>
         <p class="hm-encaixe">Sem horário? Se a cadeira estiver livre, a gente encaixa.</p>
       </div>
@@ -651,36 +528,15 @@
         </fieldset>
 
         <p class="ficha-resumo" id="ficha-resumo" aria-live="polite"></p>
-        <a class="botao botao-ouro botao-enviar" id="ficha-enviar" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
+        <a class="botao botao-caneta botao-enviar" id="ficha-enviar" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
       </div>
     </section>
 
-    <!-- Endereço, horários e mapa -->
+    <!-- ENDEREÇO, HORÁRIOS E MAPA -->
     <section class="endereco" id="endereco" aria-labelledby="end-titulo">
-      <!-- rosa dos ventos: a agulha aponta para o mapa da barbearia -->
-      <svg class="rosa" id="rosa" viewBox="-100 -100 200 200" aria-hidden="true">
-        <circle class="rosa-aro" r="96"/>
-        <circle class="rosa-aro fino" r="88"/>
-        <circle class="rosa-aro fino" r="58"/>
-        <g class="rosa-marcas" id="rosa-marcas"></g>
-        <g class="rosa-estrela">
-          <path d="M0 -84 L9 -9 L0 0 Z M0 84 L-9 9 L0 0 Z M84 0 L9 9 L0 0 Z M-84 0 L-9 -9 L0 0 Z"/>
-          <path class="claro" d="M0 -84 L-9 -9 L0 0 Z M0 84 L9 9 L0 0 Z M84 0 L9 -9 L0 0 Z M-84 0 L-9 9 L0 0 Z"/>
-          <path class="diag" d="M44 -44 L6 -2 L2 -6 Z M-44 44 L-6 2 L-2 6 Z M44 44 L2 6 L6 2 Z M-44 -44 L-2 -6 L-6 -2 Z"/>
-        </g>
-        <g class="rosa-letras">
-          <text y="-72">N</text><text x="73" y="1">L</text><text y="74">S</text><text x="-73" y="1">O</text>
-        </g>
-        <g class="rosa-agulha" id="rosa-agulha">
-          <g class="agulha-balanco">
-            <path class="agulha-norte" d="M0 -66 L6.5 0 L-6.5 0 Z"/>
-            <path class="agulha-sul" d="M0 52 L5.5 0 L-5.5 0 Z"/>
-          </g>
-        </g>
-        <circle class="rosa-centro" r="4"/>
-      </svg>
       <div class="endereco-info">
-        <h2 id="end-titulo" class="titulo">Onde fica</h2>
+        <p class="sobretitulo">Onde fica</p>
+        <h2 id="end-titulo" class="manchete">Endereço, para quem já decidiu.</h2>
         <address>
           Av. Nestor Jardim Filho, 402<br>
           Medianeira, Eldorado do Sul, RS<br>
@@ -714,7 +570,7 @@
         </table>
         <p class="horas-nota">Nos pontos facultativos, como Carnaval e Corpus Christi, a casa abre normalmente.</p>
         <div class="endereco-acoes">
-          <a class="botao botao-ouro" href="https://www.google.com/maps/dir/?api=1&amp;destination=Barbearia+Rodrigues+The+Barber,+Av.+Nestor+Jardim+Filho,+402,+Eldorado+do+Sul+-+RS" target="_blank" rel="noopener noreferrer">Abrir rota no Google Maps</a>
+          <a class="botao botao-caneta" href="https://www.google.com/maps/dir/?api=1&amp;destination=Barbearia+Rodrigues+The+Barber,+Av.+Nestor+Jardim+Filho,+402,+Eldorado+do+Sul+-+RS" target="_blank" rel="noopener noreferrer">Abrir rota no Google Maps</a>
           <a class="botao botao-linha" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer">Falar no WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
         </div>
       </div>
@@ -724,7 +580,7 @@
           <svg class="mapa-pino" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
           <p class="mapa-titulo">Av. Nestor Jardim Filho, 402</p>
           <button type="button" class="botao botao-linha mapa-botao" id="mapa-carregar" hidden>Mostrar o mapa aqui</button>
-          <p class="mapa-nota" id="mapa-nota" hidden><a class="link-ouro" href="privacidade.html#mapa">Mapa do Google</a>, carregado só se você pedir</p>
+          <p class="mapa-nota" id="mapa-nota" hidden><a class="link" href="privacidade.html#mapa">Mapa do Google</a>, carregado só se você pedir</p>
         </div>
       </div>
     </section>
@@ -732,10 +588,11 @@
   </main>
 
   <footer class="rodape" id="rodape">
+    <p class="rodape-assinatura">Até a próxima manutenção.<sup aria-hidden="true">*</sup> <span class="miuda"><span aria-hidden="true">*</span>Ou até o próximo tutorial. O que vier primeiro.</span></p>
     <div class="rodape-grade">
       <div class="rodape-col">
         <p class="rodape-marca"><span class="marca-r" aria-hidden="true">R</span> Rodrigues <em>TheBarber</em></p>
-        <p>Melhor corte pelo menor preço não existe.</p>
+        <p>Barbearia em Eldorado do Sul, RS.</p>
       </div>
       <div class="rodape-col">
         <h2>Contato</h2>
@@ -774,6 +631,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=25" type="module"></script>
+  <script src="js/main.js?v=26" type="module"></script>
 </body>
 </html>
