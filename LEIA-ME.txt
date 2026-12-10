@@ -73,8 +73,8 @@ faixa da abertura: atualize os dois quando mudarem no Google.
 
 ATUALIZAÇÕES E CACHE DO NAVEGADOR
 Sempre que mudar CSS ou JS, aumente o número ?v= em todos os lugares onde
-ele aparece (index.html, privacidade.html e os imports de js/main.js),
-por exemplo ?v=20 vira ?v=21.
+ele aparece (index.html, privacidade.html e os imports de js/main.js e
+js/agenda.js), por exemplo ?v=29 vira ?v=30.
 
 FOTOS DO CAFÉ
 Provisórias, do banco gratuito Pexels (uso comercial liberado, sem crédito):
@@ -96,7 +96,23 @@ todas as seções, e deve ser mantido em qualquer seção nova:
   - cada título tem a tesoura embaixo e uma frase irônica curta,
     em itálico dourado, depois de um bigode (classe "ironia");
   - formas arredondadas: botões em pílula, nada de caixa quadrada.
-A estampa de ferramentas do fundo é img/estampa-barbeiro.webp.
+A estampa de ferramentas do fundo é img/estampa-ouro.webp: a mesma
+img/estampa-barbeiro.webp já tingida de dourado escuro e menor (35 KB em
+vez de 116 KB), para o site abrir mais rápido. Se trocar a estampa, gere
+de novo a versão dourada a partir da original.
+
+IMAGEM DE COMPARTILHAMENTO
+img/compartilhar-2.jpg (1200x630) é a imagem que aparece quando alguém
+manda o link no WhatsApp ou no Instagram. Se trocar, use outro nome de
+arquivo: os aplicativos guardam a imagem antiga pelo nome por dias.
+
+AGENDAMENTO
+Os serviços e preços do agendamento vêm da Tabela da casa: mudou o preço
+lá, mudou no agendamento. O navegador do cliente guarda só o nome do
+último serviço enviado, para mostrar o botão "Repetir o último" na
+próxima visita (nada sai do aparelho; está explicado em privacidade.html).
+Quando a casa já fechou no dia, ou é feriado, o agendamento avisa e
+desativa o dia de hoje, usando os horários e feriados de js/horario.js.
 
 O QUE NÃO VAI PARA O SITE
 _config.yml tira do site público a pasta docs, este LEIA-ME.txt e o

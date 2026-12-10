@@ -142,12 +142,12 @@ section {
   margin-left: -50vw;
   pointer-events: none;
 }
-/* estampa de ferramentas de barbeiro, tingida de ouro e bem apagada */
+/* estampa de ferramentas de barbeiro, já tingida de ouro e apagada no próprio arquivo
+   (img/estampa-ouro.webp): sem filtro em tempo real, a rolagem fica mais leve no celular */
 .textura::before {
   background:
     linear-gradient(180deg, var(--preto), rgba(10, 8, 6, .55) 18%, rgba(10, 8, 6, .55) 82%, var(--preto)),
-    url("../img/estampa-barbeiro.webp") center / 460px auto repeat;
-  filter: grayscale(1) sepia(.9) brightness(.32) contrast(1.15);
+    url("../img/estampa-ouro.webp") center / 460px auto repeat;
 }
 
 /* cabeçalho de seção: ícone e rótulo, título com a tesoura embaixo e a frase da casa */
@@ -353,11 +353,10 @@ section {
 }
 .abertura::before {
   background:
-    radial-gradient(ellipse 34% 52% at 72% 44%, rgba(118, 42, 190, .2), transparent 70%),
-    radial-gradient(ellipse 45% 60% at 22% 30%, rgba(214, 172, 82, .14), transparent 70%),
+    radial-gradient(ellipse 34% 52% at 72% 44%, rgba(118, 42, 190, .06), transparent 70%),
+    radial-gradient(ellipse 45% 60% at 22% 30%, rgba(214, 172, 82, .05), transparent 70%),
     linear-gradient(180deg, rgba(10, 8, 6, .55), var(--preto) 96%),
-    url("../img/estampa-barbeiro.webp") center / 460px auto repeat;
-  filter: grayscale(1) sepia(.8) brightness(.3);
+    url("../img/estampa-ouro.webp") center / 460px auto repeat;
 }
 .abertura-texto { display: grid; gap: 1.15rem; justify-items: start; }
 .abertura-local {
@@ -971,6 +970,33 @@ section {
 }
 .opcao-lista .opcao-nome { font-weight: 500; }
 
+.opcao-repetir {
+  width: 100%;
+  margin-bottom: .8rem;
+  border-style: dashed;
+  border-color: var(--ouro);
+  background: rgba(201, 162, 74, .08);
+}
+.opcao-repetir .opcao-nome {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: .6rem;
+  align-items: center;
+  text-align: left;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.opcao-repetir .opcao-nome .ic { grid-area: auto; grid-row: span 2; }
+.opcao-repetir .opcao-nome small { color: var(--cinza); font-weight: 500; font-size: .8rem; }
+.opcao-repetir > :last-child { white-space: nowrap; }
+.agenda-aviso {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: -.3rem 0 .9rem;
+  color: var(--ouro-claro);
+  font-size: .92rem;
+}
 .agenda-mes { margin: -.4rem 0 .8rem; color: var(--cinza); font-family: var(--serif); font-style: italic; }
 .agenda-mes::first-letter { text-transform: uppercase; }
 .agenda-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: .35rem; }
@@ -1350,6 +1376,9 @@ section {
   .js main section.visivel > :nth-child(3) { transition-delay: .1s; }
   .js main section.visivel > :nth-child(n+4) { transition-delay: .18s; }
   .agenda-tela { animation: tela .35s var(--sair); }
+  .agenda.voltando .agenda-tela { animation-name: tela-volta; }
+  /* o dourado do letreiro e do 5,0 corre devagar, como luz batendo no latão */
+  .letreiro-1, .nota-num { animation: brilho 9s ease-in-out infinite alternate; }
 
   .poste-listras { animation: girar 2.4s linear infinite; }
   .fita-poste { animation: deslizar 6s linear infinite; }
@@ -1359,6 +1388,8 @@ section {
   .endereco.visivel .placa.aberta .placa-txt { animation: neon 1.3s linear .5s both; }
 }
 @keyframes tela { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+@keyframes tela-volta { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+@keyframes brilho { from { background-position: 0 0; } to { background-position: 100% 0; } }
 @keyframes girar { to { transform: translateY(57px); } }
 @keyframes deslizar { to { background-position: 72px 0; } }
 @keyframes pulsar {
