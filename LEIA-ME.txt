@@ -14,7 +14,7 @@ js/whatsapp.js           número do WhatsApp e mensagem de agendamento
 js/horario.js            horário de funcionamento, feriados e placa Aberto/Fechado
 js/galeria.js            galeria e foto ampliada
 js/mapa.js               mapa do Google carregado só quando a pessoa pede
-js/ficha.js              ficha de agendamento (monta a mensagem do WhatsApp)
+js/agenda.js             agendamento em três toques (monta a mensagem do WhatsApp)
 js/efeitos.js            animações e detalhes visuais
 _headers                 cabeçalhos de segurança (só valem no Netlify/Cloudflare Pages)
 docs/SEGURANCA.md        o que protege o site e o que depende de infraestrutura
@@ -23,10 +23,12 @@ docs/DESATIVACAO-AGENDA.md  como desligar a agenda antiga e o banco (IMPORTANTE)
 AGENDAMENTO
 Só pelo WhatsApp. O cliente toca num serviço da "Tabela da casa" (ou em
 "Agendar pelo WhatsApp") e o WhatsApp abre com a mensagem pronta.
-Na seção "Como agendar" há uma ficha (js/ficha.js): o cliente escolhe o
-serviço e, se quiser, o dia e o período de preferência, e o botão abre o
-WhatsApp com tudo escrito. A lista de serviços da ficha é lida da tabela
-de preços, então não precisa ser mantida em dois lugares.
+Na seção "Agendamento" (js/agenda.js) o cliente responde uma pergunta por
+vez: serviço, dia e período. Cada toque já avança; dia e período têm
+"Tanto faz". No fim aparece a mensagem pronta e o botão do WhatsApp.
+Os quatro serviços à vista são os mais pedidos (data-servico nos botões
+do index.html); "Ver todos os serviços" mostra a tabela inteira, lida da
+"Tabela da casa", então nada precisa ser mantido em dois lugares.
 O horário é combinado e confirmado na conversa. O site não guarda nada.
 
 A mensagem tem um ícone e uma informação por linha, com o preço da tabela.
@@ -39,7 +41,7 @@ Cada linha só aparece se o cliente escolheu aquilo:
   🕐 Período: manhã, das 9h às 12h
 
   Quais horários estão livres?
-Para hoje, a ficha só oferece os períodos que ainda não passaram.
+Para hoje, o agendamento só oferece os períodos que ainda não passaram.
 Para mudar o número ou o texto da mensagem: js/whatsapp.js.
 Todo link de agendamento no index.html tem o atributo data-agendar; os de
 um serviço têm também data-servico="Nome do serviço". Para criar um botão
@@ -66,8 +68,8 @@ AVALIAÇÕES
 Transcritas de prints reais do Google, escritas direto no index.html
 (seção "avaliacoes"). Onde o cliente escreveu o nome do barbeiro, aparece
 [o barbeiro] entre colchetes, sinal de que só essa palavra foi trocada.
-A nota e o total ("73 avaliações") também estão lá: atualize quando
-mudarem no Google.
+A nota e o total ("73 avaliações") aparecem na seção de avaliações e na
+faixa da abertura: atualize os dois quando mudarem no Google.
 
 ATUALIZAÇÕES E CACHE DO NAVEGADOR
 Sempre que mudar CSS ou JS, aumente o número ?v= em todos os lugares onde
@@ -80,9 +82,21 @@ Provisórias, do banco gratuito Pexels (uso comercial liberado, sem crédito):
 Para trocar, mantenha os mesmos nomes de arquivo (foto quadrada).
 
 ORDEM DAS SEÇÕES
-Abertura > O jeito da casa > Galeria > Preços > Avaliações > Café >
-Como agendar > Onde fica. Os preços vêm cedo porque são a informação
-que mais pesa na decisão de agendar.
+Abertura > Tabela da casa > Saiu da nossa cadeira > O jeito da casa >
+Avaliações > Agendamento > Café > Onde fica. Os preços vêm logo depois da
+abertura porque são a informação que mais pesa na decisão de agendar.
+
+IDENTIDADE VISUAL
+Um tema só: a barbearia. Preto, ouro de latão e creme. O que se repete em
+todas as seções, e deve ser mantido em qualquer seção nova:
+  - espelho em arco: retrato, fotos dos trabalhos e café;
+  - poste de barbearia: na abertura e nas faixas listradas;
+  - ícones de ferramentas (tesoura, navalha, máquina, pente, cadeira...)
+    num círculo dourado, todos no bloco <svg class="sprite"> do index.html;
+  - cada título tem a tesoura embaixo e uma frase irônica curta,
+    em itálico dourado, depois de um bigode (classe "ironia");
+  - formas arredondadas: botões em pílula, nada de caixa quadrada.
+A estampa de ferramentas do fundo é img/estampa-barbeiro.webp.
 
 O QUE NÃO VAI PARA O SITE
 _config.yml tira do site público a pasta docs, este LEIA-ME.txt e o
