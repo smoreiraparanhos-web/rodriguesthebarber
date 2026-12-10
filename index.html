@@ -30,15 +30,15 @@
   <!-- fontes servidas pelo próprio site: nenhuma requisição ao Google ao abrir a página -->
   <link rel="preload" as="font" type="font/woff2" href="fonts/bodoni-moda-italic-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
-  <link rel="preload" as="image" href="img/tiago-retrato-900.webp" imagesrcset="img/tiago-retrato-480.webp 480w, img/tiago-retrato-900.webp 900w" imagesizes="(min-width: 900px) 34vw, 70vw">
+  <link rel="preload" as="image" href="img/tiago-retrato-900.webp" imagesrcset="img/tiago-retrato-480.webp 480w, img/tiago-retrato-900.webp 900w" imagesizes="(min-width: 900px) 30vw, 72vw">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=24">
-  <link rel="modulepreload" href="js/whatsapp.js?v=24">
-  <link rel="modulepreload" href="js/horario.js?v=24">
-  <link rel="modulepreload" href="js/galeria.js?v=24">
-  <link rel="modulepreload" href="js/mapa.js?v=24">
-  <link rel="modulepreload" href="js/ficha.js?v=24">
-  <link rel="modulepreload" href="js/efeitos.js?v=24">
+  <link rel="stylesheet" href="css/style.css?v=28">
+  <link rel="modulepreload" href="js/whatsapp.js?v=28">
+  <link rel="modulepreload" href="js/horario.js?v=28">
+  <link rel="modulepreload" href="js/galeria.js?v=28">
+  <link rel="modulepreload" href="js/mapa.js?v=28">
+  <link rel="modulepreload" href="js/agenda.js?v=28">
+  <link rel="modulepreload" href="js/efeitos.js?v=28">
   <!-- marca que o JavaScript roda; se os módulos não confirmarem em 3 s (erro de rede, navegador antigo),
        tira a marca e todo o conteúdo aparece sem animação. Ao mudar, gere o novo sha256 (docs/SEGURANCA.md). -->
   <script>var h=document.documentElement;h.classList.add('js');setTimeout(function(){if(!h.hasAttribute('data-modulos'))h.classList.remove('js')},3000)</script>
@@ -73,123 +73,156 @@
 </head>
 <body>
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-tesoura" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/></symbol>
+    <symbol id="i-navalha" viewBox="0 0 24 24"><path d="M3 15 14.5 3.5a2.1 2.1 0 0 1 3 3L9 15"/><path d="M3 15h6l-2 6H5z"/><path d="m12 6 3 3"/></symbol>
+    <symbol id="i-maquina" viewBox="0 0 24 24"><path d="M7 9h10l-1.2 10.5A2 2 0 0 1 13.8 21h-3.6a2 2 0 0 1-2-1.5z"/><path d="M6 9V6.5h12V9"/><path d="M8 6.5V3.5M10.7 6.5V3.5M13.3 6.5V3.5M16 6.5V3.5"/><path d="M10.5 13.5h3"/></symbol>
+    <symbol id="i-pente" viewBox="0 0 24 24"><path d="M3 8.5h18v3.5H3z"/><path d="M5 12v6M8 12v6M11 12v6M14 12v6M17 12v6M20 12v4"/></symbol>
+    <symbol id="i-pincel" viewBox="0 0 24 24"><path d="M9 14h6l1 7H8z"/><path d="M8.5 14C6 11 6.5 4 12 3c5.5 1 6 8 3.5 11"/></symbol>
+    <symbol id="i-pigmento" viewBox="0 0 24 24"><path d="M18 3 21 6 11 16l-4 1 1-4z"/><path d="M7 17c-1.5 0-3 1-3 3v1h3c2 0 3-1.5 3-3"/></symbol>
+    <symbol id="i-luz" viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="4"/></symbol>
+    <symbol id="i-cadeira" viewBox="0 0 24 24"><path d="M7 3h10v8H7zM5 11h14v3H5zM8 14v6M16 14v6M6 20h12"/></symbol>
+    <symbol id="i-poste" viewBox="0 0 24 24"><path d="M9 5h6v14H9z"/><path d="m9 8 6 3M9 12l6 3M9 16l6 3"/><path d="M8 5h8M8 19h8M12 2v3M12 19v3"/></symbol>
+    <symbol id="i-espelho" viewBox="0 0 24 24"><path d="M6 21V10a6 6 0 0 1 12 0v11z"/><path d="M4 21h16M9.5 9a2.5 2.5 0 0 1 2.5-2.5"/></symbol>
+    <symbol id="i-bigode" viewBox="0 0 24 24"><path d="M12 11c-1.4-1.9-4-2.4-5.5-1.1C5 11.3 4 13.3 2 12.2c.8 2.9 4.4 4.1 7 3.1 1.4-.5 2.4-1.5 3-2.5.6 1 1.6 2 3 2.5 2.6 1 6.2-.2 7-3.1-2 1.1-3-.9-4.5-2.3C16 8.6 13.4 9.1 12 11z"/></symbol>
+    <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-calendario" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol>
+    <symbol id="i-pino" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+    <symbol id="i-wpp" viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></symbol>
+    <symbol id="i-cartao" viewBox="0 0 24 24"><path d="M2.5 6h19v12h-19z"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></symbol>
+    <symbol id="i-conversa" viewBox="0 0 24 24"><path d="M4 18.5 5.4 15A7.5 7.5 0 1 1 9 18.3z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M6 21V10a6 6 0 0 1 12 0v11z"/><path d="m9.5 12.5 1.8 1.8 3.4-3.6"/></symbol>
+    <symbol id="i-xicara" viewBox="0 0 24 24"><path d="M4 10h13v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c-1 1 1 2 0 3.5M12 3.5c-1 1 1 2 0 3.5"/></symbol>
+    <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="13" r="4"/><path d="M12 4v2M5.6 6.6 7 8M18.4 6.6 17 8M3 13h2M19 13h2M4 19h16"/></symbol>
+    <symbol id="i-tarde" viewBox="0 0 24 24"><path d="M7 17a5 5 0 0 1 10 0"/><path d="M12 6v3M5 10l1.5 1.5M19 10l-1.5 1.5M3 17h18M7 20h10"/></symbol>
+    <symbol id="i-lua" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/></symbol>
+    <symbol id="i-estrela" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+    <symbol id="i-seta" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  </svg>
 
   <header class="topo" id="topo">
     <a class="marca" href="#inicio" aria-label="Rodrigues TheBarber, voltar ao início">
       <span class="marca-r" aria-hidden="true">R</span>
-      <span class="marca-nome">Rodrigues <em>The Barber</em></span>
+      <span class="marca-nome">Rodrigues <em>TheBarber</em></span>
     </a>
     <nav class="menu" aria-label="Seções">
-      <a href="#trabalhos">Trabalhos</a>
       <a href="#precos">Preços</a>
+      <a href="#trabalhos">Trabalhos</a>
       <a href="#avaliacoes">Avaliações</a>
+      <a href="#agendar">Agendar</a>
       <a href="#endereco">Endereço</a>
     </nav>
-    <a class="botao botao-ouro botao-topo" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer">Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
+    <a class="botao botao-ouro botao-topo" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Agendar<span class="sr"> pelo WhatsApp (abre o WhatsApp)</span></a>
     <span class="progresso" id="progresso" aria-hidden="true"></span>
   </header>
 
   <main id="conteudo">
-    <!-- Abertura: parede de pedra com feixe de luz, letreiro em creme e ouro e o retrato num nicho em arco,
-         iluminados como o retrato da abertura: feixes violeta e fumaça -->
+    <!-- Abertura: o retrato no espelho da barbearia, com o poste girando ao lado -->
     <section class="abertura" id="inicio" aria-labelledby="titulo">
-      <div class="abertura-luz" aria-hidden="true">
-        <span class="fumaca fumaca-1"></span>
-        <span class="fumaca fumaca-2"></span>
-      </div>
       <div class="abertura-texto">
-        <p class="abertura-local">Eldorado do Sul · <span class="junto">mais de 20 anos na tesoura</span></p>
+        <p class="abertura-local"><svg class="ic" aria-hidden="true"><use href="#i-pino"/></svg>Eldorado do Sul · mais de 20 anos na tesoura</p>
         <h1 id="titulo" class="letreiro">
-          <span class="letreiro-linha letreiro-1">Rodrigues</span>
-          <span class="letreiro-linha letreiro-2">The Barber</span>
+          <span class="letreiro-1">Rodrigues</span>
+          <span class="letreiro-2">The Barber</span>
         </h1>
         <p class="abertura-frase">Aqui o casual vira chique.</p>
-        <p class="abertura-sub">Degradê, barba na navalha, pigmentação e platinado, feitos com calma e capricho em cada detalhe.</p>
+        <p class="abertura-sub">Degradê, barba na navalha, pigmentação e platinado, com hora marcada e sem pressa na cadeira.</p>
         <div class="abertura-acoes">
-          <a class="botao botao-ouro" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer">Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span> <span class="seta-cta" aria-hidden="true">→</span></a>
-          <a class="botao botao-linha" href="#precos">Serviços e preços</a>
+          <a class="botao botao-ouro" href="#agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendar horário</a>
+          <a class="botao botao-linha" href="#precos">Ver preços</a>
         </div>
+        <p class="ironia ironia-abertura">Boné não é tratamento capilar.</p>
       </div>
 
-      <!-- nicho de pedra em arco com o retrato, pedra-chave, placa de bronze e coluna com louro -->
       <div class="vitrine" aria-hidden="true">
-        <div class="nicho">
-          <span class="nicho-chave"></span>
-          <figure class="arco">
-            <img src="img/tiago-retrato-900.webp" srcset="img/tiago-retrato-480.webp 480w, img/tiago-retrato-900.webp 900w" sizes="(min-width: 900px) 34vw, 70vw" width="900" height="1125" alt="" fetchpriority="high">
-          </figure>
-          <p class="nicho-placa">20+ anos de ofício</p>
-        </div>
-        <div class="coluna"><span class="coluna-capitel"></span><span class="coluna-fuste"></span><span class="coluna-base"><svg class="louro" viewBox="0 0 60 120"><path d="M30 118C26 90 26 60 34 4"/><g class="folhas"><path d="M31 100c-10-2-16-10-16-16 8 1 14 7 16 16z"/><path d="M31 100c8-4 12-12 11-18-7 3-11 10-11 18z"/><path d="M30 80c-10-2-15-10-15-16 8 1 13 7 15 16z"/><path d="M30 80c8-4 12-12 11-18-7 3-11 10-11 18z"/><path d="M31 60c-9-2-14-9-14-15 7 1 12 7 14 15z"/><path d="M31 60c7-4 11-11 10-17-6 3-10 9-10 17z"/><path d="M32 40c-8-2-12-8-12-13 6 1 11 6 12 13z"/><path d="M32 40c6-3 10-9 9-15-6 3-9 8-9 15z"/><path d="M33 22c-6-2-9-6-9-10 5 1 8 5 9 10z"/><path d="M33 22c5-3 7-7 7-11-5 2-7 6-7 11z"/></g></svg></span></div>
+        <div class="poste"><span class="poste-topo"></span><span class="poste-vidro"><span class="poste-listras"></span></span><span class="poste-base"></span></div>
+        <figure class="espelho">
+          <img src="img/tiago-retrato-900.webp" srcset="img/tiago-retrato-480.webp 480w, img/tiago-retrato-900.webp 900w" sizes="(min-width: 900px) 30vw, 72vw" width="900" height="1125" alt="" fetchpriority="high">
+        </figure>
+        <p class="espelho-placa"><svg class="ic" aria-hidden="true"><use href="#i-tesoura"/></svg>20+ anos de ofício</p>
       </div>
 
-      <!-- faixa de informações rápidas no pé da abertura -->
-      <div class="abertura-faixa">
-        <a href="#avaliacoes"><span class="faixa-estrelas" aria-hidden="true">★★★★★</span> <strong>5,0</strong> no Google</a>
-        <span class="faixa-status" id="faixa-status"></span>
-        <a href="#endereco">Av. Nestor Jardim Filho, 402</a>
+      <ul class="abertura-faixa">
+        <li><a href="#avaliacoes"><svg class="ic" aria-hidden="true"><use href="#i-estrela"/></svg><strong>5,0</strong> em 73 avaliações no Google</a></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg><span class="faixa-status" id="faixa-status">Segunda a sábado, 9h às 20h</span></li>
+        <li><a href="#endereco"><svg class="ic" aria-hidden="true"><use href="#i-pino"/></svg>Av. Nestor Jardim Filho, 402</a></li>
+      </ul>
+    </section>
+
+    <div class="fita-poste" aria-hidden="true"></div>
+
+    <!-- 1. Serviços e preços: tocar num serviço abre o WhatsApp com ele na mensagem -->
+    <section class="precos textura" id="precos" aria-labelledby="precos-titulo">
+      <header class="cabeca cabeca-centro">
+        <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-pente"/></svg>Serviços e preços</p>
+        <h2 id="precos-titulo" class="titulo">Tabela da casa</h2>
+        <p class="ironia">Preço na parede. Surpresa, só no espelho.</p>
+        <ul class="selos">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-tesoura"/></svg>Visagismo incluso</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-cartao"/></svg>Dinheiro, Pix e cartão</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Toque no serviço para agendar</li>
+        </ul>
+      </header>
+
+      <div class="tabela">
+        <div class="grupo">
+          <h3 id="grupo-1"><span class="grupo-ic"><svg class="ic" aria-hidden="true"><use href="#i-tesoura"/></svg></span>Cortes</h3>
+          <ul class="servicos" aria-labelledby="grupo-1">
+            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Corte degradê (na 0 ou na 1)"><span class="servico-nome">Corte degradê <small>na 0 ou na 1</small></span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 35</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Low, mid ou high fade"><span class="servico-nome">Low, mid ou high fade</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 40</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+            <li><a class="servico favorito" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Skin fade navalhado"><span class="servico-nome">Skin fade navalhado <small>o mais pedido</small></span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 40</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Corte do jaca"><span class="servico-nome">Corte do jaca</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 45</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Executivo ou pente corrido"><span class="servico-nome">Executivo ou pente corrido</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 45</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Corte infantil"><span class="servico-nome">Corte infantil</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 35</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+          </ul>
+        </div>
+        <div class="grupo">
+          <h3 id="grupo-2"><span class="grupo-ic"><svg class="ic" aria-hidden="true"><use href="#i-navalha"/></svg></span>Barba e alinhamento</h3>
+          <ul class="servicos" aria-labelledby="grupo-2">
+            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Contorno desenhado (pezinho)"><span class="servico-nome">Contorno desenhado <small>pezinho</small></span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 25</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Barba aparada"><span class="servico-nome">Barba aparada</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 35</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+            <li><a class="servico favorito" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Barba feita na navalha"><span class="servico-nome">Barba feita na navalha <small>tradicional</small></span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 25</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+          </ul>
+        </div>
+        <div class="grupo">
+          <h3 id="grupo-3"><span class="grupo-ic"><svg class="ic" aria-hidden="true"><use href="#i-pigmento"/></svg></span>Pigmentação</h3>
+          <ul class="servicos" aria-labelledby="grupo-3">
+            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Pigmentação no cabelo"><span class="servico-nome">Pigmentação no cabelo</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 35</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Pigmentação na barba"><span class="servico-nome">Pigmentação na barba</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 20</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Sobrancelha"><span class="servico-nome">Sobrancelha</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 15</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+          </ul>
+        </div>
+        <div class="grupo">
+          <h3 id="grupo-4"><span class="grupo-ic"><svg class="ic" aria-hidden="true"><use href="#i-luz"/></svg></span>Luzes e cor</h3>
+          <ul class="servicos" aria-labelledby="grupo-4">
+            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Luzes (cabelo até 5 cm)"><span class="servico-nome">Luzes <small>cabelo até 5 cm</small></span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 50</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Luzes (cabelo até 10 cm)"><span class="servico-nome">Luzes <small>cabelo até 10 cm</small></span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 75</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Platinado"><span class="servico-nome">Platinado</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 180</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Freestyle e desenho"><span class="servico-nome">Freestyle e desenho</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco combinar">a combinar</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+          </ul>
+        </div>
       </div>
-      <a class="rolar" href="#precos" aria-label="Ver serviços e preços">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <g class="lamina lamina-a"><circle cx="6" cy="18" r="3"/><path d="M8.1 15.9 19 5"/></g>
-          <g class="lamina lamina-b"><circle cx="18" cy="18" r="3"/><path d="M15.9 15.9 5 5"/></g>
-        </svg>
+
+      <a class="ritual" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Ritual Rodrigues">
+        <span class="ritual-selo"><span class="ritual-preco"><span>R$</span>100</span></span>
+        <span class="ritual-texto">
+          <span class="ritual-nome"><svg class="ic" aria-hidden="true"><use href="#i-navalha"/></svg>Ritual Rodrigues</span>
+          <span class="ritual-desc">Corte em qualquer estilo, pigmentação completa no cabelo, barba feita e sobrancelha. O alinhamento completo, de uma vez só.</span>
+          <span class="ritual-acao"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Agendar o Ritual pelo WhatsApp</span>
+        </span>
       </a>
     </section>
 
-    <div class="fita fita-poste" aria-hidden="true"><div class="fita-trilho"></div></div>
-
-    <!-- Sobre a casa (a marca fala no "nós"; o profissional não aparece pelo nome) -->
-    <section class="tiago" aria-labelledby="tiago-titulo">
-      <svg class="tesoura-antiga" viewBox="0 0 200 520" aria-hidden="true">
-        <defs>
-          <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3e3020"/><stop offset=".35" stop-color="#a98450"/><stop offset=".55" stop-color="#ead09a"/><stop offset=".75" stop-color="#9c7744"/><stop offset="1" stop-color="#3a2c1c"/></linearGradient>
-          <linearGradient id="bronze-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b97f"/><stop offset=".5" stop-color="#8f6c3d"/><stop offset="1" stop-color="#4a3923"/></linearGradient>
-        </defs>
-        <path d="M94 306 L56 22 Q56 8 66 14 L114 296 Z" fill="url(#bronze)"/>
-        <path d="M61 24 L101 300" stroke="#f3dfb2" stroke-opacity=".45" stroke-width="1"/>
-        <path d="M106 306 L152 24 Q158 10 166 22 L122 300 Z" fill="url(#bronze)"/>
-        <path d="M157 28 L114 300" stroke="#f3dfb2" stroke-opacity=".35" stroke-width="1"/>
-        <g fill="none" stroke="url(#bronze-v)" stroke-linecap="round">
-          <path d="M98 312 C90 340 74 352 68 374" stroke-width="11"/>
-          <path d="M112 312 C122 340 138 352 146 374" stroke-width="11"/>
-          <ellipse cx="60" cy="424" rx="40" ry="50" stroke-width="12"/>
-          <ellipse cx="152" cy="422" rx="34" ry="44" stroke-width="12"/>
-        </g>
-        <g fill="none" stroke="#f3dfb2" stroke-opacity=".3" stroke-width="1.2">
-          <ellipse cx="60" cy="424" rx="34" ry="44"/>
-          <ellipse cx="152" cy="422" rx="28" ry="38"/>
-        </g>
-        <circle cx="104" cy="302" r="11" fill="url(#bronze-v)" stroke="#2a2014" stroke-width="1.5"/>
-        <path d="M97 298 L111 306" stroke="#2a2014" stroke-width="2"/>
-      </svg>
-      <div class="tiago-texto">
-        <h2 id="tiago-titulo" class="titulo">O jeito da casa</h2>
-        <p>Do degradê clássico ao freestyle, da barba na toalha quente ao platinado, cada atendimento segue o mesmo cuidado, do primeiro cliente do dia ao último.</p>
-        <ul class="passos">
-          <li><span class="passo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18.5 5.4 15A7.5 7.5 0 1 1 9 18.3z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg></span><div><h3>A conversa vem antes da máquina</h3><p>A gente olha o formato do seu rosto, entende como você usa o cabelo no dia a dia e indica o corte que combina. O visagismo está incluso.</p></div></li>
-          <li><span class="passo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/></svg></span><div><h3>Você sabe o que vai ser feito</h3><p>Cada etapa é explicada antes de começar, para não ter surpresa na hora de olhar no espelho.</p></div></li>
-          <li><span class="passo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="9" rx="6" ry="7"/><path d="M12 16v6M9 22h6"/><path d="m9.5 9 1.8 1.8L14.8 7.3"/></svg></span><div><h3>Só termina quando fica certo</h3><p>O acabamento é feito sem pressa, até o corte ficar do jeito que você imaginou. Prezamos pelo seu tempo e pela qualidade do resultado.</p></div></li>
-        </ul>
-        <blockquote>
-          <p>Pelos longos anos que conheço esse profissional, sempre se dedicou não só nessa profissão, mas sim em tudo que presenciei, sempre em busca de chegar à perfeição.</p>
-          <footer>Anderson Dutra, cliente, no Google</footer>
-        </blockquote>
-      </div>
-    </section>
-
-    <!-- Trabalhos: fotos reais da cadeira da casa -->
+    <!-- 2. Trabalhos: fotos reais, cada uma num espelho -->
     <section class="trabalhos" id="trabalhos" aria-labelledby="trab-titulo">
-      <!-- películas de filme 35 mm que deslizam ao rolar a página -->
-      <div class="pelicula pelicula-topo" aria-hidden="true"><span class="pelicula-txt"></span></div>
-      <div class="pelicula pelicula-base" aria-hidden="true"><span class="pelicula-txt"></span></div>
-      <div class="secao-cabeca">
+      <header class="cabeca cabeca-centro">
+        <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-espelho"/></svg>Trabalhos</p>
         <h2 id="trab-titulo" class="titulo">Saiu da nossa cadeira</h2>
-        <p>Degradê, freestyle, platinado, barba e corte infantil. Cada foto é um cliente de verdade, do jeito que levantou da cadeira.</p>
-      </div>
-      <!-- fotos escritas aqui para o Google e outras ferramentas enxergarem; a lista em js/main.js precisa ter a mesma ordem -->
-      <!-- moldura clássica: grega dourada em volta da grade, cada foto com passe-partout de pedra -->
-      <div class="galeria-moldura">
+        <p class="ironia">Nenhum boné foi necessário.</p>
+        <p class="cabeca-texto">Degradê, freestyle, platinado, barba e corte infantil. Cada foto é um cliente de verdade, do jeito que levantou da cadeira.</p>
+      </header>
+      <!-- a ordem das fotos é a mesma da foto ampliada (js/galeria.js lê daqui) -->
       <ul class="galeria recolhida" id="galeria">
         <li>
           <button type="button" data-foto="corte-08" data-indice="0" data-legenda="Platinado com degradê nas laterais" aria-label="Ampliar foto: Platinado com degradê nas laterais">
@@ -252,226 +285,204 @@
           </button>
         </li>
       </ul>
-      </div>
-      <button type="button" class="botao botao-linha galeria-toda" id="galeria-toda" aria-controls="galeria" aria-expanded="false">Ver todas as 12 fotos</button>
-      <p class="galeria-mais"><a class="link-ouro" href="https://instagram.com/rodriguesthebarber4239" target="_blank" rel="noopener noreferrer">Veja mais cortes no Instagram @rodriguesthebarber4239</a></p>
-    </section>
-
-    <div class="fita fita-quadro" aria-hidden="true" data-itens="CORTE|BARBA|PIGMENTAÇÃO|LUZES|PLATINADO"><div class="fita-trilho"></div></div>
-
-    <!-- Tabela de preços no estilo do quadro da barbearia -->
-    <section class="precos faixa-carvao" id="precos" aria-labelledby="precos-titulo">
-      <div class="secao-cabeca">
-        <h2 id="precos-titulo" class="titulo">Tabela da casa</h2>
-        <ul class="detalhes">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/></svg>Visagismo incluso</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="1.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>Dinheiro · Pix · Cartão</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Toque no serviço e agende</li>
-        </ul>
-      </div>
-
-      <div class="quadro">
-        <div class="quadro-grupo">
-          <h3 id="grupo-1"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/></svg>Cortes</h3>
-          <ul class="servicos" aria-labelledby="grupo-1">
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Corte degradê (na 0 ou na 1)"><span class="servico-nome">Corte degradê <small>na 0 ou na 1</small></span><span class="servico-preco">R$ 35</span><svg class="servico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Low, mid ou high fade"><span class="servico-nome">Low, mid ou high fade</span><span class="servico-preco">R$ 40</span><svg class="servico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico favorito" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Skin fade navalhado"><span class="servico-nome">Skin fade navalhado <small>o mais pedido</small></span><span class="servico-preco">R$ 40</span><svg class="servico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Corte do jaca"><span class="servico-nome">Corte do jaca</span><span class="servico-preco">R$ 45</span><svg class="servico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Executivo ou pente corrido"><span class="servico-nome">Executivo ou pente corrido</span><span class="servico-preco">R$ 45</span><svg class="servico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Corte infantil"><span class="servico-nome">Corte infantil</span><span class="servico-preco">R$ 35</span><svg class="servico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-          </ul>
-        </div>
-        <div class="quadro-grupo">
-          <h3 id="grupo-2"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15 14.5 3.5a2.1 2.1 0 0 1 3 3L9 15"/><path d="M3 15h6l-2 6H5z"/><path d="m12 6 3 3"/></svg>Barba e alinhamento</h3>
-          <ul class="servicos" aria-labelledby="grupo-2">
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Contorno desenhado (pezinho)"><span class="servico-nome">Contorno desenhado <small>pezinho</small></span><span class="servico-preco">R$ 25</span><svg class="servico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Barba aparada"><span class="servico-nome">Barba aparada</span><span class="servico-preco">R$ 35</span><svg class="servico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico favorito" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Barba feita na navalha"><span class="servico-nome">Barba feita na navalha <small>tradicional</small></span><span class="servico-preco">R$ 25</span><svg class="servico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-          </ul>
-        </div>
-        <div class="quadro-grupo">
-          <h3 id="grupo-3"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 3 21 6 11 16l-4 1 1-4z"/><path d="M7 17c-1.5 0-3 1-3 3v1h3c2 0 3-1.5 3-3"/></svg>Pigmentação</h3>
-          <ul class="servicos" aria-labelledby="grupo-3">
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Pigmentação no cabelo"><span class="servico-nome">Pigmentação no cabelo</span><span class="servico-preco">R$ 35</span><svg class="servico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Pigmentação na barba"><span class="servico-nome">Pigmentação na barba</span><span class="servico-preco">R$ 20</span><svg class="servico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Sobrancelha"><span class="servico-nome">Sobrancelha</span><span class="servico-preco">R$ 15</span><svg class="servico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-          </ul>
-        </div>
-        <div class="quadro-grupo">
-          <h3 id="grupo-4"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="4"/></svg>Luzes e cor</h3>
-          <ul class="servicos" aria-labelledby="grupo-4">
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Luzes (cabelo até 5 cm)"><span class="servico-nome">Luzes <small>cabelo até 5 cm</small></span><span class="servico-preco">R$ 50</span><svg class="servico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Luzes (cabelo até 10 cm)"><span class="servico-nome">Luzes <small>cabelo até 10 cm</small></span><span class="servico-preco">R$ 75</span><svg class="servico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Platinado"><span class="servico-nome">Platinado</span><span class="servico-preco">R$ 180</span><svg class="servico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Freestyle e desenho"><span class="servico-nome">Freestyle e desenho</span><span class="servico-preco combinar">a combinar</span><svg class="servico-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-          </ul>
-        </div>
-
-        <a class="ritual" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Ritual Rodrigues">
-          <span class="ritual-texto">
-            <span class="ritual-nome">Ritual Rodrigues</span>
-            <span class="ritual-desc">Corte em qualquer estilo, pigmentação completa no cabelo, barba feita e sobrancelha. O alinhamento completo, de uma vez só.</span>
-            <span class="ritual-acao"><svg class="ritual-wpp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></svg>Agendar o Ritual pelo WhatsApp</span>
-          </span>
-          <span class="ritual-preco"><span>R$</span>100</span>
-        </a>
+      <div class="galeria-pe">
+        <button type="button" class="botao botao-linha galeria-toda" id="galeria-toda" aria-controls="galeria" aria-expanded="false">Ver todas as 12 fotos</button>
+        <a class="link-ouro" href="https://instagram.com/rodriguesthebarber4239" target="_blank" rel="noopener noreferrer">Mais cortes no Instagram @rodriguesthebarber4239</a>
       </div>
     </section>
 
-    <!-- Avaliações reais do Google -->
-    <section class="avaliacoes" id="avaliacoes" aria-labelledby="av-titulo">
+    <!-- 3. O jeito da casa (a marca fala no "nós"; o profissional não aparece pelo nome) -->
+    <section class="jeito" aria-labelledby="jeito-titulo">
+      <svg class="tesoura-antiga" viewBox="0 0 200 520" aria-hidden="true">
+        <defs>
+          <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3e3020"/><stop offset=".35" stop-color="#a98450"/><stop offset=".55" stop-color="#ead09a"/><stop offset=".75" stop-color="#9c7744"/><stop offset="1" stop-color="#3a2c1c"/></linearGradient>
+          <linearGradient id="bronze-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b97f"/><stop offset=".5" stop-color="#8f6c3d"/><stop offset="1" stop-color="#4a3923"/></linearGradient>
+        </defs>
+        <path d="M94 306 L56 22 Q56 8 66 14 L114 296 Z" fill="url(#bronze)"/>
+        <path d="M61 24 L101 300" stroke="#f3dfb2" stroke-opacity=".45" stroke-width="1"/>
+        <path d="M106 306 L152 24 Q158 10 166 22 L122 300 Z" fill="url(#bronze)"/>
+        <path d="M157 28 L114 300" stroke="#f3dfb2" stroke-opacity=".35" stroke-width="1"/>
+        <g fill="none" stroke="url(#bronze-v)" stroke-linecap="round">
+          <path d="M98 312 C90 340 74 352 68 374" stroke-width="11"/>
+          <path d="M112 312 C122 340 138 352 146 374" stroke-width="11"/>
+          <ellipse cx="60" cy="424" rx="40" ry="50" stroke-width="12"/>
+          <ellipse cx="152" cy="422" rx="34" ry="44" stroke-width="12"/>
+        </g>
+        <circle cx="104" cy="302" r="11" fill="url(#bronze-v)" stroke="#2a2014" stroke-width="1.5"/>
+      </svg>
+      <header class="cabeca cabeca-centro">
+        <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-cadeira"/></svg>Atendimento</p>
+        <h2 id="jeito-titulo" class="titulo">O jeito da casa</h2>
+        <p class="ironia">Pediu só as pontas? A gente conversa antes.</p>
+        <p class="cabeca-texto">Do degradê clássico ao freestyle, da barba na toalha quente ao platinado, cada atendimento segue o mesmo cuidado, do primeiro cliente do dia ao último.</p>
+      </header>
+      <ol class="passos">
+        <li><span class="passo-ic"><svg class="ic" aria-hidden="true"><use href="#i-conversa"/></svg></span><h3>A conversa vem antes da máquina</h3><p>A gente olha o formato do seu rosto, entende como você usa o cabelo no dia a dia e indica o corte que combina. O visagismo está incluso.</p></li>
+        <li><span class="passo-ic"><svg class="ic" aria-hidden="true"><use href="#i-tesoura"/></svg></span><h3>Você sabe o que vai ser feito</h3><p>Cada etapa é explicada antes de começar, para não ter surpresa na hora de olhar no espelho.</p></li>
+        <li><span class="passo-ic"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><h3>Só termina quando fica certo</h3><p>O acabamento é feito sem pressa, até o corte ficar do jeito que você imaginou. Prezamos pelo seu tempo e pela qualidade do resultado.</p></li>
+      </ol>
+      <blockquote class="citacao">
+        <p>Pelos longos anos que conheço esse profissional, sempre se dedicou não só nessa profissão, mas sim em tudo que presenciei, sempre em busca de chegar à perfeição.</p>
+        <footer>Anderson Dutra, cliente, no Google</footer>
+      </blockquote>
+    </section>
+
+    <!-- 4. Avaliações reais do Google -->
+    <section class="avaliacoes textura" id="avaliacoes" aria-labelledby="av-titulo">
       <div class="nota">
+        <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-estrela"/></svg>Avaliações</p>
         <p class="nota-num">5,0</p>
         <p class="nota-estrelas" role="img" aria-label="5 de 5 estrelas">★★★★★</p>
         <h2 id="av-titulo" class="nota-txt">Nota máxima em 73 avaliações no Google</h2>
+        <p class="ironia">Não somos nós que estamos dizendo.</p>
         <a class="link-ouro" href="https://www.google.com/maps/place/Barbearia+Rodrigues+The+Barber/@-29.9935595,-51.3147706,17z/data=!4m8!3m7!1s0x95197dc7478def27:0xad8aed1cdf2169ea!8m2!3d-29.9935595!4d-51.3147706!9m1!1b1" target="_blank" rel="noopener noreferrer">Ler todas no Google</a>
       </div>
       <figure class="depo-destaque">
-        <blockquote>
-          <p>Agendei horário domingo, estava me aguardando. Inclusive no momento que cheguei chegou outro cliente, e [o barbeiro] informou cordialmente que somente após meu horário teria horário disponível. Hoje em dia está difícil achar um profissional com pontualidade e atendimento de qualidade.</p>
-        </blockquote>
-        <figcaption>Emerson</figcaption>
+        <blockquote><p>Agendei horário domingo, estava me aguardando. Inclusive no momento que cheguei chegou outro cliente, e [o barbeiro] informou cordialmente que somente após meu horário teria horário disponível. Hoje em dia está difícil achar um profissional com pontualidade e atendimento de qualidade.</p></blockquote>
+        <figcaption>Emerson, no Google</figcaption>
       </figure>
-      <!-- avaliações transcritas de prints reais do Google -->
-      <ul class="depos" aria-label="Mais avaliações do Google" tabindex="0">
+      <ul class="depos" aria-label="Mais avaliações do Google">
         <li>
           <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
           <p>O atendimento [do barbeiro] foi excepcional. Ele me recebeu com um sorriso e foi extremamente atencioso durante todo o processo. Fez perguntas sobre o que eu queria e me deu sugestões úteis. O corte ficou exatamente como eu imaginava!</p>
-          <footer class="depo-autor"><cite>João Vitor</cite><span class="depo-fonte">Google</span></footer>
+          <footer class="depo-autor"><span class="depo-inicial" aria-hidden="true">J</span><cite>João Vitor</cite><span class="depo-fonte">no Google</span></footer>
         </li>
         <li>
           <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
           <p>Excelente!! Nunca mais cortei o cabelo em outro lugar.</p>
-          <footer class="depo-autor"><cite>Nino Matheus</cite><span class="depo-fonte">Google</span></footer>
+          <footer class="depo-autor"><span class="depo-inicial" aria-hidden="true">N</span><cite>Nino Matheus</cite><span class="depo-fonte">no Google</span></footer>
         </li>
         <li>
           <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
           <p>Profissional extremamente caprichoso, detalhista, serviço impecável. E o atendimento é top, com certeza virei mais um cliente.</p>
-          <footer class="depo-autor"><cite>Lukas Leopoldo</cite><span class="depo-fonte">Google</span></footer>
+          <footer class="depo-autor"><span class="depo-inicial" aria-hidden="true">L</span><cite>Lukas Leopoldo</cite><span class="depo-fonte">no Google</span></footer>
         </li>
         <li>
           <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
           <p>Eu vivo em Portugal, e enquanto estive fora não encontrei tamanha técnica e profissionalismo. Obrigado mais uma vez pelo excelente trabalho!!!</p>
-          <footer class="depo-autor"><cite>Vitor Frazão</cite><span class="depo-fonte">Google</span></footer>
+          <footer class="depo-autor"><span class="depo-inicial" aria-hidden="true">V</span><cite>Vitor Frazão</cite><span class="depo-fonte">no Google</span></footer>
         </li>
         <li>
           <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
           <p>[O barbeiro] é top no que faz, trabalho de qualidade superior!! Com ele até os feios ficam bonitos.</p>
-          <footer class="depo-autor"><cite>Hoberdã Camargo Oliveira</cite><span class="depo-fonte">Google</span></footer>
+          <footer class="depo-autor"><span class="depo-inicial" aria-hidden="true">H</span><cite>Hoberdã Camargo Oliveira</cite><span class="depo-fonte">no Google</span></footer>
         </li>
         <li>
           <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
           <p>Super recomendo, atendimento impecável, ótimo profissional, super atencioso. Muito top.</p>
-          <footer class="depo-autor"><cite>Jefferson Costa</cite><span class="depo-fonte">Google</span></footer>
+          <footer class="depo-autor"><span class="depo-inicial" aria-hidden="true">J</span><cite>Jefferson Costa</cite><span class="depo-fonte">no Google</span></footer>
         </li>
         <li>
           <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
           <p>Excelente profissional, sou cliente há mais de 3 anos.</p>
-          <footer class="depo-autor"><cite>Rafael Santos</cite><span class="depo-fonte">Google</span></footer>
+          <footer class="depo-autor"><span class="depo-inicial" aria-hidden="true">R</span><cite>Rafael Santos</cite><span class="depo-fonte">no Google</span></footer>
         </li>
         <li>
           <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
           <p>Muito bom atendimento, um bom profissional, sabe muito.</p>
-          <footer class="depo-autor"><cite>Marcelo Ullrich</cite><span class="depo-fonte">Google</span></footer>
+          <footer class="depo-autor"><span class="depo-inicial" aria-hidden="true">M</span><cite>Marcelo Ullrich</cite><span class="depo-fonte">no Google</span></footer>
         </li>
         <li>
           <span class="estrelas" role="img" aria-label="5 estrelas">★★★★★</span>
           <p>Ótimo serviço de 10 estrelas!!</p>
-          <footer class="depo-autor"><cite>Harold Ignacio Leyva Benitez</cite><span class="depo-fonte">Google</span></footer>
+          <footer class="depo-autor"><span class="depo-inicial" aria-hidden="true">H</span><cite>Harold Ignacio Leyva Benitez</cite><span class="depo-fonte">no Google</span></footer>
         </li>
       </ul>
     </section>
 
-    <!-- Café da casa: faixa escura em ouro e canela, com a foto num círculo de aro dourado -->
-    <section class="cafe" aria-labelledby="cafe-titulo">
-      <div class="cafe-banner">
-        <div class="cafe-texto">
-          <p class="cafe-selo">Da casa</p>
-          <h2 id="cafe-titulo" class="cafe-titulo"><span>Um café</span> <em>antes do corte</em></h2>
-          <p>Preto, quente e com uma pitada de canela. É assim que a gente recebe quem chega: sem pressa, com uma xícara na mão e conversa boa até a sua vez.</p>
-        </div>
-        <div class="cafe-fotos">
-          <img class="cafe-foto" src="img/cafe-canela-900.webp" srcset="img/cafe-canela-480.webp 480w, img/cafe-canela-900.webp 900w" sizes="(min-width: 900px) 420px, 70vw" width="900" height="900" alt="Xícara de café preto vista de cima, rodeada de grãos de café" loading="lazy" decoding="async">
-          <img class="cafe-detalhe" src="img/cafe-graos-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async">
-        </div>
-      </div>
-    </section>
-
-    <!-- Como agendar: o horário é combinado e confirmado pessoalmente, na conversa do WhatsApp -->
-    <section class="hora-marcada" id="agendar" aria-labelledby="hm-titulo">
-      <div class="hm-texto">
-        <h2 id="hm-titulo" class="hm-titulo">A cadeira espera por você.</h2>
-        <ul class="detalhes">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v7H7zM5 11h14v3H5zM8 14v6M16 14v6M6 20h12"/></svg>Um cliente por vez</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Hora marcada</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Confirmação no WhatsApp</li>
+    <!-- 5. Agendamento: uma pergunta por vez; a mensagem sai pronta no WhatsApp.
+         Não pede dados pessoais, não envia nada ao site e não reserva horário:
+         quem confirma é a barbearia, na conversa. Sem JavaScript, vale o botão do WhatsApp. -->
+    <section class="agendar" id="agendar" aria-labelledby="ag-titulo">
+      <div class="agendar-texto">
+        <header class="cabeca">
+        <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendamento</p>
+        <h2 id="ag-titulo" class="titulo">Três toques e a cadeira é sua</h2>
+        <p class="ironia">Marcar leva menos tempo do que adiar.</p>
+        <p class="cabeca-texto">Escolha o serviço, o dia e o período. A mensagem sai pronta no WhatsApp e o horário é confirmado na conversa, sem cadastro e sem senha.</p>
+      </header>
+        <ul class="garantias">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-cadeira"/></svg><span><strong>Um cliente por vez</strong>A cadeira é sua do começo ao fim.</span></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg><span><strong>Hora marcada</strong>Chegou no horário, sentou na cadeira.</span></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-xicara"/></svg><span><strong>Sem horário?</strong>Se a cadeira estiver livre, a gente encaixa.</span></li>
         </ul>
-        <div class="hm-acoes" id="hm-acoes">
-          <a class="botao botao-ouro" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer">Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
-          <a class="link-ouro" href="#precos">Escolher o serviço na tabela</a>
-        </div>
-        <p class="hm-encaixe">Sem horário? Se a cadeira estiver livre, a gente encaixa.</p>
+        <a class="botao botao-ouro agendar-direto" id="agendar-direto" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
       </div>
 
-      <!-- ficha de agendamento: só monta a mensagem do WhatsApp. Não tem nome nem telefone,
-           não envia nada ao site e não reserva horário. Sem JavaScript fica escondida
-           e vale o botão "Agendar pelo WhatsApp" ao lado. -->
-      <div class="ficha" id="ficha" hidden>
-        <div class="ficha-topo" aria-hidden="true">
-          <span class="marca-r">R</span>
-          <span class="cartao-casa">Rodrigues <em>TheBarber</em></span>
-        </div>
+      <div class="agenda" id="agenda" hidden>
+        <ol class="agenda-trilha" id="agenda-trilha">
+          <li data-passo="1"><span>1</span>Serviço</li>
+          <li data-passo="2"><span>2</span>Dia</li>
+          <li data-passo="3"><span>3</span>Período</li>
+        </ol>
 
-        <div class="linha">
-          <label for="ficha-servico">Serviço</label>
-          <select id="ficha-servico">
-            <option value="">Escolha o serviço</option>
-          </select>
-        </div>
-
-        <fieldset class="quando">
-          <legend class="quando-titulo">Preferência <small>opcional</small></legend>
-          <p class="mes" id="ficha-mes"></p>
-          <div class="dias" id="ficha-dias" role="group" aria-label="Dia de preferência"></div>
-          <div class="periodos" id="ficha-periodos" role="group" aria-label="Período de preferência">
-            <button type="button" class="periodo" data-periodo="manha" aria-pressed="false">Manhã<span>9h–12h</span></button>
-            <button type="button" class="periodo" data-periodo="tarde" aria-pressed="false">Tarde<span>12h–18h</span></button>
-            <button type="button" class="periodo" data-periodo="noite" aria-pressed="false">Noite<span>18h–20h</span></button>
+        <div class="agenda-tela" data-tela="1">
+          <h3 class="agenda-pergunta" tabindex="-1">O que vai ser?</h3>
+          <div class="agenda-rapidos" id="agenda-rapidos" role="group" aria-label="Serviços mais pedidos">
+            <button type="button" class="opcao" data-servico="Skin fade navalhado" data-icone="maquina"></button>
+            <button type="button" class="opcao" data-servico="Corte degradê (na 0 ou na 1)" data-icone="tesoura"></button>
+            <button type="button" class="opcao" data-servico="Barba feita na navalha" data-icone="navalha"></button>
+            <button type="button" class="opcao" data-servico="Ritual Rodrigues" data-icone="bigode"></button>
           </div>
-        </fieldset>
+          <button type="button" class="agenda-mais" id="agenda-mais" aria-expanded="false" aria-controls="agenda-todos"><svg class="ic" aria-hidden="true"><use href="#i-pente"/></svg>Ver todos os serviços</button>
+          <div class="agenda-todos" id="agenda-todos" hidden></div>
+        </div>
 
-        <p class="ficha-resumo" id="ficha-resumo" aria-live="polite"></p>
-        <a class="botao botao-ouro botao-enviar" id="ficha-enviar" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
+        <div class="agenda-tela" data-tela="2" hidden>
+          <h3 class="agenda-pergunta" tabindex="-1">Que dia fica bom?</h3>
+          <p class="agenda-mes" id="agenda-mes"></p>
+          <div class="agenda-dias" id="agenda-dias" role="group" aria-label="Dia de preferência"></div>
+          <button type="button" class="agenda-tanto" data-tanto="dia">Tanto faz o dia</button>
+        </div>
+
+        <div class="agenda-tela" data-tela="3" hidden>
+          <h3 class="agenda-pergunta" tabindex="-1">E o período?</h3>
+          <div class="agenda-periodos" id="agenda-periodos" role="group" aria-label="Período de preferência">
+            <button type="button" class="periodo" data-periodo="manha"><svg class="ic" aria-hidden="true"><use href="#i-sol"/></svg><span>Manhã</span><small>9h às 12h</small></button>
+            <button type="button" class="periodo" data-periodo="tarde"><svg class="ic" aria-hidden="true"><use href="#i-tarde"/></svg><span>Tarde</span><small>12h às 18h</small></button>
+            <button type="button" class="periodo" data-periodo="noite"><svg class="ic" aria-hidden="true"><use href="#i-lua"/></svg><span>Noite</span><small>18h às 20h</small></button>
+          </div>
+          <button type="button" class="agenda-tanto" data-tanto="periodo">Tanto faz o período</button>
+        </div>
+
+        <div class="agenda-tela" data-tela="4" hidden>
+          <h3 class="agenda-pergunta" tabindex="-1">Pronto. Sua mensagem vai assim:</h3>
+          <p class="agenda-balao" id="agenda-balao"></p>
+          <a class="botao botao-ouro agenda-enviar" id="agenda-enviar" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Enviar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
+          <p class="agenda-nota">O horário exato é confirmado na conversa.</p>
+        </div>
+
+        <div class="agenda-pe">
+          <button type="button" class="agenda-voltar" id="agenda-voltar" hidden><svg class="ic" aria-hidden="true"><use href="#i-voltar"/></svg>Voltar</button>
+          <button type="button" class="agenda-recomecar" id="agenda-recomecar" hidden>Recomeçar</button>
+        </div>
       </div>
     </section>
 
-    <!-- Endereço, horários e mapa -->
-    <section class="endereco" id="endereco" aria-labelledby="end-titulo">
-      <!-- rosa dos ventos: a agulha aponta para o mapa da barbearia -->
-      <svg class="rosa" id="rosa" viewBox="-100 -100 200 200" aria-hidden="true">
-        <circle class="rosa-aro" r="96"/>
-        <circle class="rosa-aro fino" r="88"/>
-        <circle class="rosa-aro fino" r="58"/>
-        <g class="rosa-marcas" id="rosa-marcas"></g>
-        <g class="rosa-estrela">
-          <path d="M0 -84 L9 -9 L0 0 Z M0 84 L-9 9 L0 0 Z M84 0 L9 9 L0 0 Z M-84 0 L-9 -9 L0 0 Z"/>
-          <path class="claro" d="M0 -84 L-9 -9 L0 0 Z M0 84 L9 9 L0 0 Z M84 0 L9 -9 L0 0 Z M-84 0 L-9 9 L0 0 Z"/>
-          <path class="diag" d="M44 -44 L6 -2 L2 -6 Z M-44 44 L-6 2 L-2 6 Z M44 44 L2 6 L6 2 Z M-44 -44 L-2 -6 L-6 -2 Z"/>
-        </g>
-        <g class="rosa-letras">
-          <text y="-72">N</text><text x="73" y="1">L</text><text y="74">S</text><text x="-73" y="1">O</text>
-        </g>
-        <g class="rosa-agulha" id="rosa-agulha">
-          <g class="agulha-balanco">
-            <path class="agulha-norte" d="M0 -66 L6.5 0 L-6.5 0 Z"/>
-            <path class="agulha-sul" d="M0 52 L5.5 0 L-5.5 0 Z"/>
-          </g>
-        </g>
-        <circle class="rosa-centro" r="4"/>
-      </svg>
+    <!-- 6. Café da casa -->
+    <section class="cafe" aria-labelledby="cafe-titulo">
+      <div class="cafe-texto">
+        <header class="cabeca">
+        <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-xicara"/></svg>Da casa</p>
+        <h2 id="cafe-titulo" class="titulo">Um café antes do corte</h2>
+        <p class="ironia">Não resolve o cabelo, mas ajuda a esperar.</p>
+      </header>
+        <p class="cafe-desc">Preto, quente e com uma pitada de canela. É assim que a gente recebe quem chega: sem pressa, com uma xícara na mão e conversa boa até a sua vez.</p>
+      </div>
+      <div class="cafe-fotos">
+        <img class="cafe-foto" src="img/cafe-canela-900.webp" srcset="img/cafe-canela-480.webp 480w, img/cafe-canela-900.webp 900w" sizes="(min-width: 900px) 400px, 70vw" width="900" height="900" alt="Xícara de café preto vista de cima, rodeada de grãos de café" loading="lazy" decoding="async">
+        <img class="cafe-detalhe" src="img/cafe-graos-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async">
+      </div>
+    </section>
+
+    <!-- 7. Endereço, horários e mapa -->
+    <section class="endereco textura" id="endereco" aria-labelledby="end-titulo">
       <div class="endereco-info">
+        <header class="cabeca">
+        <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-pino"/></svg>Endereço</p>
         <h2 id="end-titulo" class="titulo">Onde fica</h2>
+        <p class="ironia">Fácil de achar. Difícil é sair igual.</p>
+      </header>
         <address>
           Av. Nestor Jardim Filho, 402<br>
           Medianeira, Eldorado do Sul, RS<br>
@@ -505,40 +516,40 @@
         </table>
         <p class="horas-nota">Nos pontos facultativos, como Carnaval e Corpus Christi, a casa abre normalmente.</p>
         <div class="endereco-acoes">
-          <a class="botao botao-ouro" href="https://www.google.com/maps/dir/?api=1&amp;destination=Barbearia+Rodrigues+The+Barber,+Av.+Nestor+Jardim+Filho,+402,+Eldorado+do+Sul+-+RS" target="_blank" rel="noopener noreferrer">Abrir rota no Google Maps</a>
-          <a class="botao botao-linha" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer">Falar no WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
+          <a class="botao botao-ouro" href="https://www.google.com/maps/dir/?api=1&amp;destination=Barbearia+Rodrigues+The+Barber,+Av.+Nestor+Jardim+Filho,+402,+Eldorado+do+Sul+-+RS" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-pino"/></svg>Abrir rota no Google Maps</a>
+          <a class="botao botao-linha" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Falar no WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
         </div>
       </div>
       <!-- o mapa do Google só carrega quando a pessoa pede: até lá, nenhum dado vai para o Google -->
       <div class="mapa" id="mapa">
         <div class="mapa-capa">
-          <svg class="mapa-pino" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+          <svg class="ic mapa-pino" aria-hidden="true"><use href="#i-pino"/></svg>
           <p class="mapa-titulo">Av. Nestor Jardim Filho, 402</p>
           <button type="button" class="botao botao-linha mapa-botao" id="mapa-carregar" hidden>Mostrar o mapa aqui</button>
           <p class="mapa-nota" id="mapa-nota" hidden><a class="link-ouro" href="privacidade.html#mapa">Mapa do Google</a>, carregado só se você pedir</p>
         </div>
       </div>
     </section>
-
   </main>
 
+  <div class="fita-poste" aria-hidden="true"></div>
   <footer class="rodape" id="rodape">
     <div class="rodape-grade">
       <div class="rodape-col">
         <p class="rodape-marca"><span class="marca-r" aria-hidden="true">R</span> Rodrigues <em>TheBarber</em></p>
-        <p>Melhor corte pelo menor preço não existe.</p>
+        <p class="ironia">O espelho é o nosso cartão de visita.</p>
       </div>
       <div class="rodape-col">
-        <h2>Contato</h2>
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Contato</h2>
         <a href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer">WhatsApp (51) 99465-9011</a>
         <a href="https://instagram.com/rodriguesthebarber4239" target="_blank" rel="noopener noreferrer">Instagram @rodriguesthebarber4239</a>
       </div>
       <div class="rodape-col">
-        <h2>Endereço</h2>
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-pino"/></svg>Endereço</h2>
         <p>Av. Nestor Jardim Filho, 402<br>Medianeira, Eldorado do Sul, RS</p>
       </div>
       <div class="rodape-col">
-        <h2>Horário</h2>
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg>Horário</h2>
         <p id="rodape-horario">Segunda a sábado, 9h às 20h<br>Domingo, 9h às 12h<br>Feriados, fechado</p>
       </div>
     </div>
@@ -549,10 +560,10 @@
     </div>
   </footer>
 
-  <!-- atalhos fixos no celular: preços e WhatsApp sempre a um toque -->
+  <!-- atalhos fixos no celular: preços e agendamento sempre a um toque -->
   <nav class="barra-agendar" id="barra-agendar" aria-label="Atalhos">
-    <a class="barra-precos" href="#precos">Preços</a>
-    <a class="barra-wpp" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
+    <a class="barra-precos" href="#precos"><svg class="ic" aria-hidden="true"><use href="#i-pente"/></svg>Preços</a>
+    <a class="barra-wpp" href="#agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendar horário</a>
   </nav>
 
   <dialog class="foto-grande" id="foto-grande" aria-labelledby="foto-legenda">
@@ -565,6 +576,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=24" type="module"></script>
+  <script src="js/main.js?v=28" type="module"></script>
 </body>
 </html>
