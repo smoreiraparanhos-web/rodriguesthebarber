@@ -3,8 +3,8 @@
 // Não pede dados pessoais, não envia nada ao site e não reserva horário: quem confirma é a barbearia.
 // Os serviços e preços são lidos da própria tabela de preços: um único lugar para manter.
 
-import { linkAgendamento, mensagemAgendamento, precoDoLink } from './whatsapp.js?v=36';
-import { proximosDias, feriado } from './horario.js?v=36';
+import { linkAgendamento, mensagemAgendamento, precoDoLink } from './whatsapp.js?v=37';
+import { proximosDias, feriado } from './horario.js?v=37';
 
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const DIAS_NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -35,6 +35,11 @@ const icone = (nome) => {
 // nos botões grandes, "Corte degradê (na 0 ou na 1)" vira "Corte degradê"; a lista completa
 // e a mensagem levam o nome inteiro (senão as duas "Luzes" ficariam iguais)
 const nomeCurto = (servico) => servico.replace(/\s*\(.*\)\s*$/, '');
+const detalhe = (servico) => (servico.match(/\(([^)]*)\)\s*$/) || [])[1] || '';
+// ícone de cada grupo da tabela, para os cartões do agendamento
+const ICONE_GRUPO = { Cortes: 'tesoura', 'Barba e alinhamento': 'navalha', 'Pigmentação': 'pigmento', 'Luzes e cor': 'luz', Completo: 'bigode' };
+const nomeFiltro = (grupo) => grupo.replace(' e alinhamento', '').replace(' e cor', '');
+const semMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // serviços da tabela, por grupo: [{ grupo, servicos: [{ servico, preco }] }]
 function servicosDaTabela() {
@@ -51,8 +56,14 @@ function botaoServico(botao, { servico, preco }, nomeIcone = '') {
   botao.type = 'button';
   botao.dataset.servico = servico;
   botao.replaceChildren();
-  if (nomeIcone) botao.append(icone(nomeIcone));
-  botao.append(criar('span', 'opcao-nome', nomeIcone ? nomeCurto(servico) : servico), criar('span', 'opcao-preco', preco));
+  if (nomeIcone) {
+    botao.append(icone(nomeIcone));
+    const nome = criar('span', 'opcao-nome', nomeCurto(servico));
+    if (detalhe(servico)) nome.append(criar('small', '', detalhe(servico)));
+    botao.append(nome, criar('span', 'opcao-preco', preco));
+  } else {
+    botao.append(criar('span', 'opcao-nome', servico), criar('span', 'opcao-preco', preco));
+  }
   botao.setAttribute('aria-label', `${servico}, ${preco}`);
   return botao;
 }
@@ -62,9 +73,9 @@ export function iniciarAgenda() {
   if (!agenda) return;
   const telas = [...agenda.querySelectorAll('.agenda-tela')];
   const trilha = [...agenda.querySelectorAll('#agenda-trilha li')];
-  const rapidos = document.getElementById('agenda-rapidos');
-  const mais = document.getElementById('agenda-mais');
-  const todos = document.getElementById('agenda-todos');
+  const filtros = document.getElementById('agenda-filtros');
+  const caixaServicos = document.getElementById('agenda-servicos');
+  const rapidos = caixaServicos.querySelector('.agenda-painel');
   const caixaDias = document.getElementById('agenda-dias');
   const mes = document.getElementById('agenda-mes');
   const periodos = [...agenda.querySelectorAll('[data-periodo]')];
@@ -73,7 +84,8 @@ export function iniciarAgenda() {
   const voltar = document.getElementById('agenda-voltar');
   const recomecar = document.getElementById('agenda-recomecar');
 
-  // serviços: os mais pedidos ficam à vista; a lista completa abre num toque
+  // serviços: um filtro por grupo da tabela ("Mais pedidos" primeiro). Cada grupo vira um painel
+  // de cartões; só um aparece por vez, com troca suave e sem mudar a altura do quadro
   const grupos = servicosDaTabela();
   const precos = new Map(grupos.flatMap((g) => g.servicos.map((s) => [s.servico, s.preco])));
   for (const b of [...rapidos.querySelectorAll('.opcao')]) {
@@ -81,11 +93,35 @@ export function iniciarAgenda() {
     botaoServico(b, { servico: b.dataset.servico, preco: precos.get(b.dataset.servico) }, b.dataset.icone);
   }
   for (const { grupo, servicos } of grupos) {
-    const bloco = criar('div', 'agenda-grupo');
-    bloco.append(criar('p', 'agenda-grupo-nome', grupo));
-    for (const s of servicos) bloco.append(botaoServico(criar('button', 'opcao opcao-lista'), s));
-    todos.append(bloco);
+    if (grupo === 'Completo') continue; // o Ritual já está em "Mais pedidos"
+    const painel = criar('div', 'agenda-painel');
+    painel.dataset.painel = nomeFiltro(grupo);
+    painel.setAttribute('role', 'group');
+    painel.setAttribute('aria-label', grupo);
+    for (const s of servicos) painel.append(botaoServico(criar('button', 'opcao'), s, ICONE_GRUPO[grupo] || 'tesoura'));
+    caixaServicos.append(painel);
   }
+  const paineis = [...caixaServicos.querySelectorAll('.agenda-painel')];
+  const botoesFiltro = paineis.map((painel, i) => {
+    const b = criar('button', 'agenda-filtro', painel.dataset.painel);
+    b.type = 'button';
+    b.setAttribute('aria-controls', painel.id = `agenda-painel-${i}`);
+    b.addEventListener('click', () => escolherFiltro(i));
+    filtros.append(b);
+    return b;
+  });
+  function escolherFiltro(i) {
+    paineis.forEach((p, j) => {
+      const ativo = i === j;
+      p.classList.toggle('ativo', ativo);
+      p.inert = !ativo;
+      p.setAttribute('aria-hidden', String(!ativo));
+    });
+    botoesFiltro.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+    botoesFiltro[i].scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: semMovimento() ? 'auto' : 'smooth' });
+  }
+  escolherFiltro(0);
+
   // atalho para quem volta: o último serviço enviado, se ainda estiver na tabela
   const ultimo = lerUltimo();
   if (precos.has(ultimo)) {
@@ -93,15 +129,8 @@ export function iniciarAgenda() {
     const nome = repetir.querySelector('.opcao-nome');
     nome.replaceChildren(icone('relogio'), criar('span', '', nomeCurto(ultimo)), criar('small', '', 'Repetir o último'));
     repetir.setAttribute('aria-label', `Repetir o último serviço: ${ultimo}, ${precos.get(ultimo)}`);
-    rapidos.before(repetir);
+    filtros.before(repetir);
   }
-
-  mais.addEventListener('click', () => {
-    const abrir = todos.hidden;
-    todos.hidden = !abrir;
-    mais.setAttribute('aria-expanded', String(abrir));
-    mais.lastChild.textContent = abrir ? 'Ver só os mais pedidos' : 'Ver todos os serviços';
-  });
 
   // dias: os próximos 7, com os fechados (feriado, folga, já passou da hora) desativados
   const dias = proximosDias(7);
@@ -149,7 +178,17 @@ export function iniciarAgenda() {
     };
   }
 
+  // a altura do quadro acompanha a tela nova numa transição curta, em vez de saltar
+  function animarAltura(antes) {
+    const depois = agenda.offsetHeight;
+    if (semMovimento() || Math.abs(depois - antes) < 4 || !agenda.animate) return;
+    agenda.style.setProperty('overflow', 'hidden');
+    const a = agenda.animate([{ height: `${antes}px` }, { height: `${depois}px` }], { duration: 320, easing: 'cubic-bezier(.22, .8, .24, 1)' });
+    a.onfinish = a.oncancel = () => agenda.style.removeProperty('overflow');
+  }
+
   function mostrar(n, { focar = true, voltando = false } = {}) {
+    const alturaAntes = agenda.offsetHeight;
     estado.tela = n;
     agenda.classList.toggle('voltando', voltando);
     telas.forEach((t) => { t.hidden = Number(t.dataset.tela) !== n; });
@@ -176,12 +215,13 @@ export function iniciarAgenda() {
       balao.textContent = mensagemAgendamento(dados());
       enviar.href = linkAgendamento(dados());
     }
+    if (!agenda.hidden && alturaAntes) animarAltura(alturaAntes);
     if (focar) {
       const titulo = telas[n - 1].querySelector('.agenda-pergunta');
       titulo.focus({ preventScroll: true });
       // no celular, a pergunta nova pode ficar abaixo da tela
       const caixa = agenda.getBoundingClientRect();
-      if (caixa.top < 70 || caixa.top > innerHeight * .5) agenda.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (caixa.top < 70 || caixa.top > innerHeight * .5) agenda.scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' });
     }
   }
 
@@ -221,6 +261,7 @@ export function iniciarAgenda() {
   recomecar.addEventListener('click', () => {
     Object.assign(estado, { servico: '', dia: null, periodo: '' });
     historico.length = 0;
+    escolherFiltro(0);
     mostrar(1, { voltando: true });
   });
 
