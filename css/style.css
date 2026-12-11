@@ -65,6 +65,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 4.5rem;
   -webkit-text-size-adjust: 100%;
+  overflow-x: hidden; /* rede de segurança: o celular nunca abre a página afastada */
 }
 body {
   margin: 0;
@@ -77,6 +78,7 @@ body {
   font-variation-settings: "wdth" 100;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
@@ -881,7 +883,9 @@ section {
 
 /* ---------- agendamento ---------- */
 
-.agendar { display: grid; gap: clamp(1.6rem, 4vw, 2.6rem); }
+.agendar { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.6rem, 4vw, 2.6rem); }
+/* nenhum bloco da agenda pode ficar mais largo que a tela (grid e flex crescem com o conteúdo sem isso) */
+.agendar > *, .agenda > *, .agenda-bloco > * { min-width: 0; }
 .agendar::before {
   background:
     radial-gradient(ellipse 45% 50% at 70% 60%, rgba(214, 172, 82, .12), transparent 70%),
