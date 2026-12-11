@@ -1204,9 +1204,58 @@ section {
   align-items: stretch;
   gap: clamp(2rem, 5vw, 4rem);
 }
-.endereco-info { display: grid; gap: 1.3rem; align-content: start; }
+.endereco-info { display: grid; gap: 1.3rem; align-content: start; min-width: 0; }
 .endereco-info .cabeca { margin-bottom: 0; }
-.endereco address { font-style: normal; font-size: 1.15rem; line-height: 1.6; }
+/* placa de rua em latão: moldura dupla, parafusos nos cantos e o número em destaque */
+.placa-rua {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "num via" "num bairro" "num cep";
+  align-items: center;
+  column-gap: clamp(1rem, 3vw, 1.5rem);
+  row-gap: .3rem;
+  padding: clamp(1.1rem, 3vw, 1.4rem) clamp(1.2rem, 3.5vw, 1.8rem);
+  border: 1px solid var(--ouro);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 12px 12px, var(--ouro-claro) 0 2px, var(--ouro-escuro) 2.6px, transparent 3.4px),
+    radial-gradient(circle at calc(100% - 12px) 12px, var(--ouro-claro) 0 2px, var(--ouro-escuro) 2.6px, transparent 3.4px),
+    radial-gradient(circle at 12px calc(100% - 12px), var(--ouro-claro) 0 2px, var(--ouro-escuro) 2.6px, transparent 3.4px),
+    radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), var(--ouro-claro) 0 2px, var(--ouro-escuro) 2.6px, transparent 3.4px),
+    radial-gradient(ellipse 80% 120% at 0% 0%, rgba(214, 172, 82, .16), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .012) 0 2px, transparent 2px 5px),
+    linear-gradient(180deg, #1c150d, #0e0b07);
+  box-shadow: inset 0 0 0 5px rgba(10, 8, 6, .9), inset 0 0 0 6px rgba(201, 162, 74, .45), 0 24px 40px -28px #000;
+  font-style: normal;
+}
+.placa-num {
+  grid-area: num;
+  display: grid;
+  justify-items: center;
+  align-self: stretch;
+  align-content: center;
+  padding-right: clamp(1rem, 3vw, 1.5rem);
+  border-right: 1px solid;
+  border-image: linear-gradient(180deg, transparent, var(--ouro), transparent) 1;
+  font-family: var(--serif);
+  font-weight: 800;
+  font-size: clamp(2.6rem, 6vw, 3.2rem);
+  line-height: .95;
+  letter-spacing: -.02em;
+  background: var(--folha);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.placa-num small { font-size: .3em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.placa-via { grid-area: via; font-family: var(--serif); font-weight: 800; font-size: clamp(1.2rem, 2.4vw, 1.45rem); line-height: 1.15; color: var(--creme); }
+.placa-bairro { grid-area: bairro; display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .55rem; color: var(--ouro-claro); font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-variation-settings: "wdth" 110; }
+.placa-cidade { white-space: nowrap; }
+.placa-ponto { width: 5px; height: 5px; border-radius: 50%; background: var(--ouro); }
+.placa-cep { grid-area: cep; justify-self: start; display: inline-flex; align-items: center; gap: .4rem; margin-top: .25rem; padding: .25rem .7rem; border: 1px solid var(--linha); border-radius: 999px; color: var(--texto); font-size: .82rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.placa-cep .ic { width: .95rem; height: .95rem; color: var(--ouro); }
 
 /* placa da porta pendurada e régua do dia */
 .porta {
@@ -1295,8 +1344,9 @@ section {
 .dia-marcas { display: flex; justify-content: space-between; color: var(--cinza); font-size: .84rem; font-variant-numeric: tabular-nums; }
 
 .horas { width: 100%; border-collapse: collapse; }
-.horas th, .horas td { padding: .55rem 0; border-bottom: 1px dotted rgba(201, 162, 74, .5); text-align: left; font-weight: 500; }
-.horas td { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.horas th, .horas td { padding: .7rem 0; border-bottom: 1px dotted rgba(201, 162, 74, .5); text-align: left; }
+.horas th { font-family: var(--serif); font-weight: 700; font-size: 1.08rem; color: var(--creme); }
+.horas td { text-align: right; font-weight: 700; font-size: 1rem; color: var(--branco); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .horas tr.hoje th, .horas tr.hoje td { color: var(--ouro-claro); }
 .horas tr.hoje th::after {
   content: "hoje";
@@ -1307,7 +1357,7 @@ section {
   font-size: .72rem;
   vertical-align: .1em;
 }
-.horas-nota { margin-top: -.5rem; color: var(--cinza); font-size: .92rem; }
+.horas-nota { margin-top: -.5rem; color: var(--cinza); font-size: .9rem; font-style: italic; }
 .endereco-acoes { display: flex; flex-wrap: wrap; gap: .75rem; }
 
 .mapa {
@@ -1512,6 +1562,7 @@ section {
   .marca { margin-right: auto; }
   .abertura { grid-template-columns: 1fr; grid-template-rows: auto; min-height: 0; padding-bottom: 1.5rem; }
   .abertura-texto { padding-bottom: 0; }
+  .abertura > * { min-width: 0; }
   .vitrine { position: relative; right: auto; width: auto; margin: 0 calc(-1 * var(--gutter)); }
   .cena { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 85%, transparent); mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 85%, transparent); }
   .papel { display: none; }
@@ -1643,7 +1694,7 @@ section {
 
   /* endereço: dois botões dividindo a linha e mapa mais baixo */
   .endereco-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-  .endereco-acoes .botao { justify-content: center; padding-inline: .7rem; font-size: .9rem; }
+  .endereco-acoes .botao { justify-content: center; min-width: 0; padding-inline: .7rem; font-size: .9rem; white-space: normal; text-align: center; line-height: 1.2; }
   .mapa, .mapa iframe { min-height: 300px; }
 
   /* rodapé: marca em cima, contato e endereço lado a lado */
@@ -1664,9 +1715,15 @@ section {
 }
 
 @media (max-width: 400px) {
+  .placa-bairro { letter-spacing: .08em; }
   .conheca-circulo { width: 38px; height: 38px; }
   .abertura-acoes .botao, .cafe-acoes .botao { padding-inline: .8rem; font-size: .95rem; }
   .endereco-acoes .botao { font-size: .84rem; gap: .4rem; }
+}
+
+@media (max-width: 350px) {
+  .placa-cidade { white-space: normal; }
+  .placa-num { font-size: 2.2rem; }
 }
 
 /* ---------- movimento reduzido ---------- */

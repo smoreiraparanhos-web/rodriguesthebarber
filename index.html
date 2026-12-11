@@ -32,13 +32,13 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/abertura-cena.webp" imagesrcset="img/abertura-cena-480.webp 480w, img/abertura-cena.webp 940w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=34">
-  <link rel="modulepreload" href="js/whatsapp.js?v=34">
-  <link rel="modulepreload" href="js/horario.js?v=34">
-  <link rel="modulepreload" href="js/galeria.js?v=34">
-  <link rel="modulepreload" href="js/mapa.js?v=34">
-  <link rel="modulepreload" href="js/agenda.js?v=34">
-  <link rel="modulepreload" href="js/efeitos.js?v=34">
+  <link rel="stylesheet" href="css/style.css?v=35">
+  <link rel="modulepreload" href="js/whatsapp.js?v=35">
+  <link rel="modulepreload" href="js/horario.js?v=35">
+  <link rel="modulepreload" href="js/galeria.js?v=35">
+  <link rel="modulepreload" href="js/mapa.js?v=35">
+  <link rel="modulepreload" href="js/agenda.js?v=35">
+  <link rel="modulepreload" href="js/efeitos.js?v=35">
   <!-- marca que o JavaScript roda; se os módulos não confirmarem em 3 s (erro de rede, navegador antigo),
        tira a marca e todo o conteúdo aparece sem animação. Ao mudar, gere o novo sha256 (docs/SEGURANCA.md). -->
   <script>var h=document.documentElement;h.classList.add('js');setTimeout(function(){if(!h.hasAttribute('data-modulos'))h.classList.remove('js')},3000)</script>
@@ -502,10 +502,12 @@
         <h2 id="end-titulo" class="titulo">Onde <em>fica</em></h2>
         <p class="ironia">Fácil de achar. Difícil é sair igual.</p>
       </header>
-        <address>
-          Av. Nestor Jardim Filho, 402<br>
-          Medianeira, Eldorado do Sul, RS<br>
-          CEP 92990-000
+        <!-- placa de rua em latão: número à esquerda, rua, bairro e CEP à direita -->
+        <address class="placa-rua">
+          <span class="placa-via">Av. Nestor Jardim Filho<span class="sr">,</span></span>
+          <span class="placa-num"><small>Nº</small>402</span>
+          <span class="placa-bairro">Medianeira<span class="placa-ponto" aria-hidden="true"></span><span class="sr">, </span><span class="placa-cidade">Eldorado do Sul, RS</span></span>
+          <span class="placa-cep"><svg class="ic" aria-hidden="true"><use href="#i-pino"/></svg>CEP 92990-000</span>
         </address>
         <!-- placa da porta e régua do dia, guiadas pelo horário de Brasília -->
         <div class="porta">
@@ -595,6 +597,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=34" type="module"></script>
+  <script src="js/main.js?v=35" type="module"></script>
 </body>
 </html>
