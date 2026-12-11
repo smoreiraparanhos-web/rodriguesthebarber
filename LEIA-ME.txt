@@ -97,7 +97,10 @@ todas as seções, e deve ser mantido em qualquer seção nova:
   - café: a cena da xícara (img/cafe-cena*.webp) vem da arte que o
     cliente aprovou, com os textos originais apagados da imagem; título,
     texto e botões são HTML por cima dela;
-  - espelho em arco: fotos dos trabalhos;
+  - espelho em arco: fotos dos trabalhos. Atrás da galeria, o salão
+    ilustrado img/barbearia-fundo*.webp; atrás de "O jeito da casa", a
+    estampa img/ferramentas-fundo*.webp. As duas imagens foram enviadas
+    pelo cliente e ficam escurecidas no CSS para não competir com o texto;
   - poste de barbearia: nas faixas listradas;
   - ícones de ferramentas (tesoura, navalha, máquina, pente, cadeira...)
     num círculo dourado, todos no bloco <svg class="sprite"> do index.html;
