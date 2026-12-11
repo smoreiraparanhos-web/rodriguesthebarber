@@ -32,13 +32,13 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/abertura-cena.webp" imagesrcset="img/abertura-cena-480.webp 480w, img/abertura-cena.webp 940w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=36">
-  <link rel="modulepreload" href="js/whatsapp.js?v=36">
-  <link rel="modulepreload" href="js/horario.js?v=36">
-  <link rel="modulepreload" href="js/galeria.js?v=36">
-  <link rel="modulepreload" href="js/mapa.js?v=36">
-  <link rel="modulepreload" href="js/agenda.js?v=36">
-  <link rel="modulepreload" href="js/efeitos.js?v=36">
+  <link rel="stylesheet" href="css/style.css?v=37">
+  <link rel="modulepreload" href="js/whatsapp.js?v=37">
+  <link rel="modulepreload" href="js/horario.js?v=37">
+  <link rel="modulepreload" href="js/galeria.js?v=37">
+  <link rel="modulepreload" href="js/mapa.js?v=37">
+  <link rel="modulepreload" href="js/agenda.js?v=37">
+  <link rel="modulepreload" href="js/efeitos.js?v=37">
   <!-- marca que o JavaScript roda; se os módulos não confirmarem em 3 s (erro de rede, navegador antigo),
        tira a marca e todo o conteúdo aparece sem animação. Ao mudar, gere o novo sha256 (docs/SEGURANCA.md). -->
   <script>var h=document.documentElement;h.classList.add('js');setTimeout(function(){if(!h.hasAttribute('data-modulos'))h.classList.remove('js')},3000)</script>
@@ -429,14 +429,17 @@
 
         <div class="agenda-tela" data-tela="1">
           <h3 class="agenda-pergunta" tabindex="-1">O que vai ser?</h3>
-          <div class="agenda-rapidos" id="agenda-rapidos" role="group" aria-label="Serviços mais pedidos">
-            <button type="button" class="opcao" data-servico="Skin fade navalhado" data-icone="maquina"></button>
-            <button type="button" class="opcao" data-servico="Corte degradê (na 0 ou na 1)" data-icone="tesoura"></button>
-            <button type="button" class="opcao" data-servico="Barba feita na navalha" data-icone="navalha"></button>
-            <button type="button" class="opcao" data-servico="Ritual Rodrigues" data-icone="bigode"></button>
+          <!-- filtros por tipo e, embaixo, os serviços do tipo escolhido. Todos os painéis ocupam
+               o mesmo lugar (a altura é a do maior), então trocar de filtro não empurra nada -->
+          <div class="agenda-filtros" id="agenda-filtros" role="group" aria-label="Tipo de serviço"></div>
+          <div class="agenda-servicos" id="agenda-servicos">
+            <div class="agenda-painel" data-painel="Mais pedidos" role="group" aria-label="Serviços mais pedidos">
+              <button type="button" class="opcao" data-servico="Skin fade navalhado" data-icone="maquina"></button>
+              <button type="button" class="opcao" data-servico="Corte degradê (na 0 ou na 1)" data-icone="tesoura"></button>
+              <button type="button" class="opcao" data-servico="Barba feita na navalha" data-icone="navalha"></button>
+              <button type="button" class="opcao" data-servico="Ritual Rodrigues" data-icone="bigode"></button>
+            </div>
           </div>
-          <button type="button" class="agenda-mais" id="agenda-mais" aria-expanded="false" aria-controls="agenda-todos"><svg class="ic" aria-hidden="true"><use href="#i-pente"/></svg>Ver todos os serviços</button>
-          <div class="agenda-todos" id="agenda-todos" hidden></div>
         </div>
 
         <div class="agenda-tela" data-tela="2" hidden>
@@ -597,6 +600,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=36" type="module"></script>
+  <script src="js/main.js?v=37" type="module"></script>
 </body>
 </html>
