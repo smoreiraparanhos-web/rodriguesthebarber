@@ -11,8 +11,8 @@
 //  - o botão de enviar diz o que falta e, tocado antes da hora, leva até o que falta;
 //  - quem já agendou encontra o último serviço marcado no topo.
 
-import { linkAgendamento, precoDoLink } from './whatsapp.js?v=39';
-import { proximosDias, feriado } from './horario.js?v=39';
+import { linkAgendamento, precoDoLink } from './whatsapp.js?v=40';
+import { proximosDias, feriado } from './horario.js?v=40';
 
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const DIAS_NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
