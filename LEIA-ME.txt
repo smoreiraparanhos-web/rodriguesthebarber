@@ -14,7 +14,7 @@ js/whatsapp.js           número do WhatsApp e mensagem de agendamento
 js/horario.js            horário de funcionamento, feriados e placa Aberto/Fechado
 js/galeria.js            galeria e foto ampliada
 js/mapa.js               mapa do Google carregado só quando a pessoa pede
-js/agenda.js             agendamento em três toques (monta a mensagem do WhatsApp)
+js/agenda.js             agenda: serviço, dia e horário (monta a mensagem do WhatsApp)
 js/efeitos.js            animações e detalhes visuais
 _headers                 cabeçalhos de segurança (só valem no Netlify/Cloudflare Pages)
 docs/SEGURANCA.md        o que protege o site e o que depende de infraestrutura
@@ -23,12 +23,17 @@ docs/DESATIVACAO-AGENDA.md  como desligar a agenda antiga e o banco (IMPORTANTE)
 AGENDAMENTO
 Só pelo WhatsApp. O cliente toca num serviço da "Tabela da casa" (ou em
 "Agendar pelo WhatsApp") e o WhatsApp abre com a mensagem pronta.
-Na seção "Agendamento" (js/agenda.js) o cliente responde uma pergunta por
-vez: serviço, dia e período. Cada toque já avança; dia e período têm
-"Tanto faz". No fim aparece a mensagem pronta e o botão do WhatsApp.
-Os quatro serviços à vista são os mais pedidos (data-servico nos botões
-do index.html); "Ver todos os serviços" mostra a tabela inteira, lida da
-"Tabela da casa", então nada precisa ser mantido em dois lugares.
+Na seção "Agendamento" (js/agenda.js) o cliente vê tudo numa tela só:
+  1. Serviço: abas por grupo (Cortes, Barba, Pigmentação, Luzes, Ritual)
+     com as linhas do cardápio, lidas da "Tabela da casa" (nada em dois lugares);
+  2. Dia: os próximos 14 dias. O primeiro dia aberto já vem marcado;
+     feriados, folgas e dias que já fecharam aparecem riscados;
+  3. Horário: de 30 em 30 minutos, das 9h às 19h30, por turno. O que o dia
+     não tem (domingo à tarde, o que já passou hoje) fica riscado. Hoje, o
+     primeiro horário é daqui a pelo menos 30 minutos.
+Ao lado (no celular, embaixo) fica o resumo, com o botão que diz o que falta;
+tocado antes da hora, ele leva até o que falta. Quem já agendou encontra o
+último serviço marcado.
 O horário é combinado e confirmado na conversa. O site não guarda nada.
 
 A mensagem tem um ícone e uma informação por linha, com o preço da tabela.
@@ -38,10 +43,11 @@ Cada linha só aparece se o cliente escolheu aquilo:
   💈 Serviço: Platinado
   💰 Valor: R$ 180
   📅 Dia: sábado, 5/12
-  🕐 Período: manhã, das 9h às 12h
+  🕐 Horário: 14h30
 
-  Quais horários estão livres?
-Para hoje, o agendamento só oferece os períodos que ainda não passaram.
+  Esse horário está livre?
+Sem horário escolhido (botões da tabela de preços), a pergunta final é
+"Quais horários estão livres?".
 Para mudar o número ou o texto da mensagem: js/whatsapp.js.
 Todo link de agendamento no index.html tem o atributo data-agendar; os de
 um serviço têm também data-servico="Nome do serviço". Para criar um botão

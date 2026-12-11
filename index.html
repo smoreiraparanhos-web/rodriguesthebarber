@@ -32,13 +32,13 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/abertura-cena.webp" imagesrcset="img/abertura-cena-480.webp 480w, img/abertura-cena.webp 940w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=37">
-  <link rel="modulepreload" href="js/whatsapp.js?v=37">
-  <link rel="modulepreload" href="js/horario.js?v=37">
-  <link rel="modulepreload" href="js/galeria.js?v=37">
-  <link rel="modulepreload" href="js/mapa.js?v=37">
-  <link rel="modulepreload" href="js/agenda.js?v=37">
-  <link rel="modulepreload" href="js/efeitos.js?v=37">
+  <link rel="stylesheet" href="css/style.css?v=39">
+  <link rel="modulepreload" href="js/whatsapp.js?v=39">
+  <link rel="modulepreload" href="js/horario.js?v=39">
+  <link rel="modulepreload" href="js/galeria.js?v=39">
+  <link rel="modulepreload" href="js/mapa.js?v=39">
+  <link rel="modulepreload" href="js/agenda.js?v=39">
+  <link rel="modulepreload" href="js/efeitos.js?v=39">
   <!-- marca que o JavaScript roda; se os módulos não confirmarem em 3 s (erro de rede, navegador antigo),
        tira a marca e todo o conteúdo aparece sem animação. Ao mudar, gere o novo sha256 (docs/SEGURANCA.md). -->
   <script>var h=document.documentElement;h.classList.add('js');setTimeout(function(){if(!h.hasAttribute('data-modulos'))h.classList.remove('js')},3000)</script>
@@ -404,79 +404,48 @@
          Não pede dados pessoais, não envia nada ao site e não reserva horário:
          quem confirma é a barbearia, na conversa. Sem JavaScript, vale o botão do WhatsApp. -->
     <section class="agendar" id="agendar" aria-labelledby="ag-titulo">
-      <div class="agendar-texto">
+      <div class="agendar-topo">
         <header class="cabeca">
-        <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendamento</p>
-        <h2 id="ag-titulo" class="titulo">Três toques e a <em>cadeira é sua</em></h2>
-        <p class="ironia">Marcar leva menos tempo do que adiar.</p>
-        <p class="cabeca-texto">Escolha o serviço, o dia e o período. A mensagem sai pronta no WhatsApp e o horário é confirmado na conversa, sem cadastro e sem senha.</p>
-      </header>
+          <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendamento</p>
+          <h2 id="ag-titulo" class="titulo">Marque seu <em>horário</em></h2>
+          <p class="ironia">Marcar leva menos tempo do que adiar.</p>
+          <p class="cabeca-texto">Escolha o serviço, o dia e o horário. A mensagem sai pronta no WhatsApp e a barbearia confirma na conversa, sem cadastro e sem senha.</p>
+        </header>
         <ul class="garantias">
           <li><svg class="ic" aria-hidden="true"><use href="#i-cadeira"/></svg><span><strong>Um cliente por vez</strong>A cadeira é sua do começo ao fim.</span></li>
           <li><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg><span><strong>Hora marcada</strong>Chegou no horário, sentou na cadeira.</span></li>
           <li><svg class="ic" aria-hidden="true"><use href="#i-xicara"/></svg><span><strong>Sem horário?</strong>Se a cadeira estiver livre, a gente encaixa.</span></li>
         </ul>
-        <a class="botao botao-ouro agendar-direto" id="agendar-direto" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
       </div>
+      <a class="botao botao-ouro agendar-direto" id="agendar-direto" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
 
-      <div class="agendar-lado">
+      <!-- Agenda: serviço, dia e horário na mesma tela, com um resumo que mostra o que falta.
+           Não pede dados pessoais, não envia nada ao site e não reserva o horário: a barbearia
+           confirma na conversa. Os serviços e preços vêm da tabela de preços. Sem JavaScript, vale o botão acima. -->
       <div class="agenda" id="agenda" hidden>
-        <ol class="agenda-trilha" id="agenda-trilha">
-          <li data-passo="1"><span>1</span>Serviço</li>
-          <li data-passo="2"><span>2</span>Dia</li>
-          <li data-passo="3"><span>3</span>Período</li>
-        </ol>
-
-        <div class="agenda-tela" data-tela="1">
-          <h3 class="agenda-pergunta" tabindex="-1">O que vai ser?</h3>
-          <!-- filtros por tipo e, embaixo, os serviços do tipo escolhido. Todos os painéis ocupam
-               o mesmo lugar (a altura é a do maior), então trocar de filtro não empurra nada -->
+        <div class="agenda-bloco agenda-bloco-servico" id="bloco-servico">
+          <h3 class="agenda-titulo"><span class="agenda-num" aria-hidden="true">1</span>Serviço</h3>
           <div class="agenda-filtros" id="agenda-filtros" role="group" aria-label="Tipo de serviço"></div>
-          <div class="agenda-servicos" id="agenda-servicos">
-            <div class="agenda-painel" data-painel="Mais pedidos" role="group" aria-label="Serviços mais pedidos">
-              <button type="button" class="opcao" data-servico="Skin fade navalhado" data-icone="maquina"></button>
-              <button type="button" class="opcao" data-servico="Corte degradê (na 0 ou na 1)" data-icone="tesoura"></button>
-              <button type="button" class="opcao" data-servico="Barba feita na navalha" data-icone="navalha"></button>
-              <button type="button" class="opcao" data-servico="Ritual Rodrigues" data-icone="bigode"></button>
-            </div>
-          </div>
+          <div class="agenda-servicos" id="agenda-servicos"></div>
         </div>
-
-        <div class="agenda-tela" data-tela="2" hidden>
-          <h3 class="agenda-pergunta" tabindex="-1">Que dia fica bom?</h3>
-          <p class="agenda-mes" id="agenda-mes"></p>
-          <div class="agenda-dias" id="agenda-dias" role="group" aria-label="Dia de preferência"></div>
-          <button type="button" class="agenda-tanto" data-tanto="dia">Tanto faz o dia</button>
+        <div class="agenda-bloco agenda-bloco-dia" id="bloco-dia">
+          <h3 class="agenda-titulo"><span class="agenda-num" aria-hidden="true">2</span>Dia<span class="agenda-mes" id="agenda-mes"></span></h3>
+          <div class="agenda-dias" id="agenda-dias" role="group" aria-label="Dia"></div>
         </div>
-
-        <div class="agenda-tela" data-tela="3" hidden>
-          <h3 class="agenda-pergunta" tabindex="-1">E o período?</h3>
-          <div class="agenda-periodos" id="agenda-periodos" role="group" aria-label="Período de preferência">
-            <button type="button" class="periodo" data-periodo="manha"><svg class="ic" aria-hidden="true"><use href="#i-sol"/></svg><span>Manhã</span><small>9h às 12h</small></button>
-            <button type="button" class="periodo" data-periodo="tarde"><svg class="ic" aria-hidden="true"><use href="#i-tarde"/></svg><span>Tarde</span><small>12h às 18h</small></button>
-            <button type="button" class="periodo" data-periodo="noite"><svg class="ic" aria-hidden="true"><use href="#i-lua"/></svg><span>Noite</span><small>18h às 20h</small></button>
-          </div>
-          <button type="button" class="agenda-tanto" data-tanto="periodo">Tanto faz o período</button>
+        <div class="agenda-bloco agenda-bloco-hora" id="bloco-hora">
+          <h3 class="agenda-titulo"><span class="agenda-num" aria-hidden="true">3</span>Horário</h3>
+          <div class="agenda-horas" id="agenda-horas"></div>
         </div>
-
-        <div class="agenda-tela" data-tela="4" hidden>
-          <h3 class="agenda-pergunta" tabindex="-1">Pronto. Sua mensagem vai assim:</h3>
-          <p class="agenda-balao" id="agenda-balao"></p>
-          <a class="botao botao-ouro agenda-enviar" id="agenda-enviar" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Enviar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
-          <p class="agenda-nota">O horário exato é confirmado na conversa.</p>
+        <div class="agenda-resumo" id="agenda-resumo" aria-live="polite">
+          <dl class="resumo-linhas">
+            <div><dt><svg class="ic" aria-hidden="true"><use href="#i-tesoura"/></svg>Serviço</dt><dd id="res-servico">Escolha o serviço</dd></div>
+            <div><dt><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Dia</dt><dd id="res-dia">Escolha o dia</dd></div>
+            <div><dt><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg>Horário</dt><dd id="res-hora">Escolha o horário</dd></div>
+            <div class="resumo-valor"><dt>Valor</dt><dd id="res-valor">—</dd></div>
+          </dl>
+          <a class="botao botao-ouro agenda-enviar" id="agenda-enviar" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" aria-disabled="true"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg><span id="agenda-enviar-txt">Escolha o serviço</span></a>
+          <p class="agenda-nota">A barbearia confirma o horário na conversa.</p>
         </div>
-
-        <div class="agenda-pe">
-          <button type="button" class="agenda-voltar" id="agenda-voltar" hidden><svg class="ic" aria-hidden="true"><use href="#i-voltar"/></svg>Voltar</button>
-          <button type="button" class="agenda-recomecar" id="agenda-recomecar" hidden>Recomeçar</button>
-        </div>
-      </div>
-          <figure class="conversa">
-          <figcaption class="conversa-topo"><span class="conversa-avatar" aria-hidden="true">R</span><span><strong>Rodrigues TheBarber</strong>WhatsApp</span></figcaption>
-          <p class="conversa-balao conversa-cliente">Olá! 👋 Vim pelo site e quero agendar um horário.<br><br>💈 Serviço: Corte degradê (na 0 ou na 1)<br>💰 Valor: R$ 35<br>📅 Dia: sábado<br>🕐 Período: tarde<br><br>Quais horários estão livres?</p>
-          <p class="conversa-balao conversa-casa">Opa! Já te passo os horários livres de sábado à tarde. ✂️</p>
-          <p class="conversa-nota">Exemplo de conversa</p>
-        </figure>
       </div>
     </section>
 
@@ -600,6 +569,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=37" type="module"></script>
+  <script src="js/main.js?v=39" type="module"></script>
 </body>
 </html>
