@@ -32,13 +32,13 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/abertura-cena.webp" imagesrcset="img/abertura-cena-480.webp 480w, img/abertura-cena.webp 940w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=32">
-  <link rel="modulepreload" href="js/whatsapp.js?v=32">
-  <link rel="modulepreload" href="js/horario.js?v=32">
-  <link rel="modulepreload" href="js/galeria.js?v=32">
-  <link rel="modulepreload" href="js/mapa.js?v=32">
-  <link rel="modulepreload" href="js/agenda.js?v=32">
-  <link rel="modulepreload" href="js/efeitos.js?v=32">
+  <link rel="stylesheet" href="css/style.css?v=33">
+  <link rel="modulepreload" href="js/whatsapp.js?v=33">
+  <link rel="modulepreload" href="js/horario.js?v=33">
+  <link rel="modulepreload" href="js/galeria.js?v=33">
+  <link rel="modulepreload" href="js/mapa.js?v=33">
+  <link rel="modulepreload" href="js/agenda.js?v=33">
+  <link rel="modulepreload" href="js/efeitos.js?v=33">
   <!-- marca que o JavaScript roda; se os módulos não confirmarem em 3 s (erro de rede, navegador antigo),
        tira a marca e todo o conteúdo aparece sem animação. Ao mudar, gere o novo sha256 (docs/SEGURANCA.md). -->
   <script>var h=document.documentElement;h.classList.add('js');setTimeout(function(){if(!h.hasAttribute('data-modulos'))h.classList.remove('js')},3000)</script>
@@ -103,7 +103,6 @@
     <symbol id="i-diamante" viewBox="0 0 24 24"><path d="M6.5 4h11L21 9l-9 11L3 9z"/><path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5"/></symbol>
     <symbol id="i-raio" viewBox="0 0 24 24"><path d="M13.5 2 5 13.5h6L10 22l9-12h-6z"/></symbol>
     <symbol id="i-baixo" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
-    <symbol id="i-canela" viewBox="0 0 24 24"><path d="M5 17.5 16.5 6a2.1 2.1 0 0 1 3 3L8 20.5a2.1 2.1 0 0 1-3-3z"/><path d="M8.5 14 12 17.5M3.5 13 13 3.5a2.1 2.1 0 0 1 3 0"/></symbol>
     <symbol id="i-seta" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
   </svg>
@@ -480,28 +479,18 @@
 
     <!-- 6. Café da casa -->
     <section class="cafe" aria-labelledby="cafe-titulo">
+      <picture class="cafe-cena">
+        <source media="(max-width: 760px)" srcset="img/cafe-cena-celular.webp" width="800" height="624">
+        <img src="img/cafe-cena.webp" srcset="img/cafe-cena-960.webp 960w, img/cafe-cena.webp 1672w" sizes="100vw" width="1672" height="941" alt="Xícara de café sobre a pedra escura da barbearia, com grãos, colher dourada e um bilhete com a cadeira desenhada" loading="lazy" decoding="async">
+      </picture>
       <div class="cafe-texto">
-        <header class="cabeca">
-          <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-xicara"/></svg>Da casa</p>
-          <h2 id="cafe-titulo" class="titulo">Um café <em>antes do corte</em></h2>
-          <p class="ironia">Não resolve o cabelo, mas ajuda a esperar.</p>
-        </header>
-        <p class="cafe-desc">É assim que a gente recebe quem chega: sem pressa, com uma xícara na mão e conversa boa até a sua vez.</p>
-        <ul class="cafe-itens">
-          <li><svg class="ic" aria-hidden="true"><use href="#i-xicara"/></svg><span><strong>Preto e quente</strong>Do jeito que café tem que ser.</span></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-canela"/></svg><span><strong>Uma pitada de canela</strong>O toque da casa.</span></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-cadeira"/></svg><span><strong>Até a sua vez</strong>Enquanto a cadeira não fica livre.</span></li>
-        </ul>
-      </div>
-      <div class="cafe-fotos">
-        <svg class="cafe-anel" viewBox="0 0 200 200" aria-hidden="true">
-          <defs><path id="anel-caminho" d="M100 100m-91 0a91 91 0 1 1 182 0a91 91 0 1 1-182 0"/></defs>
-          <text><textPath href="#anel-caminho" textLength="570" lengthAdjust="spacing">CAFÉ DA CASA ✦ PRETO ✦ QUENTE ✦ COM CANELA ✦ RODRIGUES THE BARBER ✦</textPath></text>
-        </svg>
-        <img class="cafe-foto" src="img/cafe-canela-900.webp" srcset="img/cafe-canela-480.webp 480w, img/cafe-canela-900.webp 900w" sizes="(min-width: 960px) 360px, 64vw" width="900" height="900" alt="Xícara de café preto vista de cima, rodeada de grãos de café" loading="lazy" decoding="async">
-        <svg class="cafe-vapor" viewBox="0 0 120 120" aria-hidden="true"><path d="M44 104c-12-16 12-28 0-46s10-30 2-48"/><path d="M62 108c-12-18 14-30 2-50s12-30 4-50"/><path d="M80 104c-10-14 10-26 0-42s8-26 2-42"/></svg>
-        <img class="cafe-detalhe" src="img/cafe-graos-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async">
-        <p class="cafe-selo" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-xicara"/></svg><span>Servido<br>na chegada</span></p>
+        <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-xicara"/></svg>Da casa</p>
+        <h2 id="cafe-titulo" class="cafe-titulo">Um café <em>antes do corte.</em></h2>
+        <p class="cafe-desc">Aqui a conversa começa no café, passa pela cadeira e termina no espelho, com o estilo em dia.</p>
+        <div class="cafe-acoes">
+          <a class="botao botao-ouro botao-cafe" href="#agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar agora</a>
+          <a class="conheca" href="#sobre"><span class="conheca-circulo"><svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></span><span>Ver a rotina</span></a>
+        </div>
       </div>
     </section>
 
@@ -606,6 +595,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=32" type="module"></script>
+  <script src="js/main.js?v=33" type="module"></script>
 </body>
 </html>
