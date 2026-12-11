@@ -10,6 +10,7 @@ export const NUMERO_WHATSAPP = '5551994659011';
 
 const ABERTURA = 'Olá! 👋 Vim pelo site e quero agendar um horário.';
 const PERGUNTA = 'Quais horários estão livres?';
+const PERGUNTA_HORA = 'Esse horário está livre?';
 const LIMITE = 80;
 
 const limpar = (texto) => String(texto ?? '').replace(/\s+/g, ' ').trim().slice(0, LIMITE);
@@ -27,21 +28,21 @@ export function precoDoLink(link) {
 //   💈 Serviço: Platinado
 //   💰 Valor: R$ 180
 //   📅 Dia: sábado, 5/12
-//   🕐 Período: manhã, das 9h às 12h
+//   🕐 Horário: 14h30
 //
-//   Quais horários estão livres?
+//   Esse horário está livre?
 // Cada linha só entra se tiver valor; sem nenhuma, a mensagem fica em uma linha só.
-export function mensagemAgendamento({ servico = '', preco = '', dia = '', periodo = '' } = {}) {
+export function mensagemAgendamento({ servico = '', preco = '', dia = '', horario = '' } = {}) {
   const nome = limpar(servico);
   const valor = limpar(preco);
   const detalhes = [
     nome && `💈 Serviço: ${nome}`,
     nome && valor && `💰 Valor: ${valor}`,
     limpar(dia) && `📅 Dia: ${limpar(dia)}`,
-    limpar(periodo) && `🕐 Período: ${limpar(periodo)}`,
+    limpar(horario) && `🕐 Horário: ${limpar(horario)}`,
   ].filter(Boolean);
   return detalhes.length
-    ? `${ABERTURA}\n\n${detalhes.join('\n')}\n\n${PERGUNTA}`
+    ? `${ABERTURA}\n\n${detalhes.join('\n')}\n\n${limpar(horario) ? PERGUNTA_HORA : PERGUNTA}`
     : `${ABERTURA} ${PERGUNTA}`;
 }
 

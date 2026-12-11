@@ -881,306 +881,238 @@ section {
 
 /* ---------- agendamento ---------- */
 
-.agendar {
-  display: grid;
-  grid-template-columns: .9fr 1.1fr;
-  align-items: center;
-  gap: clamp(2rem, 5vw, 4.5rem);
-}
+.agendar { display: grid; gap: clamp(1.6rem, 4vw, 2.6rem); }
 .agendar::before {
   background:
-    radial-gradient(ellipse 45% 60% at 75% 45%, rgba(214, 172, 82, .13), transparent 70%),
-    linear-gradient(180deg, var(--preto), var(--carvao) 25%, var(--carvao) 75%, var(--preto));
+    radial-gradient(ellipse 45% 50% at 70% 60%, rgba(214, 172, 82, .12), transparent 70%),
+    linear-gradient(180deg, var(--preto), var(--carvao) 18%, var(--carvao) 82%, var(--preto));
 }
-.agendar-texto { display: grid; gap: 1.5rem; justify-items: start; }
-.agendar-texto .cabeca { margin-bottom: 0; }
-.garantias { display: grid; gap: 1.1rem; }
-.garantias li { display: flex; align-items: flex-start; gap: .9rem; }
+/* título à esquerda e as três garantias à direita, numa linha só */
+.agendar-topo { display: grid; grid-template-columns: 1.1fr .9fr; align-items: end; gap: clamp(1.5rem, 4vw, 3.5rem); }
+.agendar-topo .cabeca { margin-bottom: 0; }
+.garantias { display: grid; gap: 1rem; }
+.garantias li { display: flex; align-items: center; gap: .9rem; }
 .garantias .ic {
-  width: 46px;
-  height: 46px;
-  padding: 11px;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 10px;
   border: 1px solid var(--ouro);
   border-radius: 50%;
   color: var(--ouro-claro);
   background: radial-gradient(circle at 35% 30%, rgba(214, 172, 82, .2), rgba(0, 0, 0, .5));
 }
 .garantias span { display: grid; color: var(--texto); line-height: 1.45; }
-.garantias strong { font-family: var(--serif); font-weight: 800; color: var(--creme); font-size: 1.14rem; }
+.garantias strong { font-family: var(--serif); font-weight: 800; color: var(--creme); font-size: 1.1rem; }
+.agendar-direto { justify-self: start; }
 
-/* coluna da direita: o agendamento e, embaixo, o exemplo da conversa */
-.agendar-lado { display: grid; align-content: start; }
-/* na última tela a mensagem de verdade já aparece: o exemplo sai para não repetir */
-.agendar-lado:has([data-tela="4"]:not([hidden])) .conversa { display: none; }
-
-/* exemplo da conversa no WhatsApp, com a mensagem no mesmo formato que o site monta */
-.conversa {
-  display: grid;
-  gap: .7rem;
-  max-width: 25rem;
-  position: relative;
-  z-index: 2;
-  width: min(23rem, 100%);
-  margin: 1.4rem 1.4rem 0 auto;
-  transform: rotate(1.8deg);
-  padding: 0 0 1rem;
-  overflow: hidden;
-  border: 1px solid var(--linha);
-  border-radius: 22px;
-  background: linear-gradient(180deg, #14100c, #0c0a08);
-  box-shadow: 0 30px 60px -30px #000;
-}
-.conversa-topo { display: flex; align-items: center; gap: .7rem; padding: .8rem 1rem; background: rgba(201, 162, 74, .08); border-bottom: 1px solid var(--linha); }
-.conversa-topo span:last-child { display: grid; color: var(--cinza); font-size: .8rem; line-height: 1.2; }
-.conversa-topo strong { color: var(--creme); font-size: .95rem; }
-.conversa-avatar {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--folha);
-  color: var(--preto);
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 800;
-}
-.conversa-balao { max-width: 86%; padding: .65rem .85rem; border-radius: 14px; font-size: .9rem; line-height: 1.45; }
-.conversa-cliente { justify-self: end; margin-right: 1rem; border-bottom-right-radius: 4px; background: #1f5a44; color: #eef7f1; }
-.conversa-casa { justify-self: start; margin-left: 1rem; border-bottom-left-radius: 4px; background: #2a241c; color: var(--texto); }
-.conversa-nota { justify-self: end; margin-right: 1rem; color: var(--cinza); font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; }
-
+/* ---------- a agenda: serviço | dia e horário | resumo ---------- */
 .agenda {
-  position: relative;
-  padding: clamp(1.3rem, 3.5vw, 2.2rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) minmax(280px, .8fr);
+  grid-template-areas: "servico dia resumo" "servico hora resumo";
+  align-items: start;
+  gap: 0;
   border: 1px solid rgba(201, 162, 74, .5);
-  border-radius: 30px;
+  border-radius: 28px;
   background:
-    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(214, 172, 82, .12), transparent 70%),
-    linear-gradient(170deg, #1d170e, #0d0a07 75%);
-  box-shadow: 0 40px 80px -40px #000, inset 0 0 0 6px rgba(10, 8, 6, .6), inset 0 0 0 7px rgba(201, 162, 74, .18);
+    radial-gradient(ellipse 70% 40% at 30% 0%, rgba(214, 172, 82, .1), transparent 70%),
+    linear-gradient(170deg, #1b150d, #0d0a07 75%);
+  box-shadow: 0 40px 80px -40px #000, inset 0 0 0 6px rgba(10, 8, 6, .6), inset 0 0 0 7px rgba(201, 162, 74, .16);
+  overflow: hidden;
 }
-.agenda-trilha {
+.agenda-bloco { padding: clamp(1.2rem, 2.4vw, 1.7rem); scroll-margin-top: 90px; }
+.agenda-bloco-servico { grid-area: servico; align-self: stretch; min-width: 0; border-right: 1px solid var(--linha); }
+.agenda-bloco-dia, .agenda-bloco-hora { min-width: 0; }
+.agenda-bloco-dia { grid-area: dia; padding-bottom: .6rem; }
+.agenda-bloco-hora { grid-area: hora; padding-top: .6rem; }
+.agenda-bloco.chamar { animation: chamar 1.1s var(--sair); }
+.agenda-titulo {
   display: flex;
   align-items: center;
-  gap: .5rem;
-  margin-bottom: 1.3rem;
-  color: var(--cinza);
-  font-size: .85rem;
-}
-.agenda-trilha li { display: inline-flex; align-items: center; gap: .45rem; }
-.agenda-trilha li:not(:last-child)::after { content: ""; width: clamp(1rem, 4vw, 2.4rem); height: 1px; margin-left: .1rem; background: rgba(201, 162, 74, .4); }
-.agenda-trilha span {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 1px solid rgba(201, 162, 74, .5);
-  border-radius: 50%;
-  font-weight: 800;
-  font-size: .8rem;
-}
-.agenda-trilha .atual { color: var(--branco); }
-.agenda-trilha .atual span { background: var(--ouro); border-color: var(--ouro); color: var(--preto); }
-.agenda-trilha .feito { color: var(--ouro-claro); }
-.agenda-trilha .feito span { border-color: var(--ouro); color: var(--ouro-claro); }
-.agenda-pergunta {
-  margin-bottom: 1rem;
+  gap: .6rem;
+  margin-bottom: .9rem;
   font-family: var(--serif);
   font-weight: 800;
-  font-size: clamp(1.55rem, 3vw, 1.9rem);
-  letter-spacing: -.02em;
+  font-size: 1.3rem;
+  color: var(--creme);
 }
-.agenda-pergunta:focus { outline: none; }
-
-/* filtros por tipo de serviço: pílulas que deslizam para o lado no celular */
-.agenda-filtros {
-  display: flex;
-  gap: .45rem;
-  margin: 0 0 .9rem;
-  padding-bottom: .15rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
-  mask-image: linear-gradient(90deg, #000 88%, transparent);
-}
-.agenda-filtros::-webkit-scrollbar { display: none; }
-.agenda-filtro {
+.agenda-num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
   flex: none;
-  min-height: 42px;
-  padding: .5rem 1rem;
-  border: 1px solid rgba(201, 162, 74, .42);
+  border-radius: 50%;
+  background: var(--folha);
+  background-size: 200% 100%;
+  color: var(--preto);
+  font: 800 .85rem/1 var(--sans);
+}
+.agenda-mes { margin-left: auto; color: var(--cinza); font: italic 700 .95rem var(--serif); }
+.agenda-mes::first-letter { text-transform: uppercase; }
+
+/* abas por grupo */
+.agenda-filtros {
+  gap: .4rem;
+  margin: 0 0 .5rem;
+  padding-bottom: .15rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* 3 + 2, igual no celular e no computador */
+}
+.agenda-filtro {
+  min-width: 0;
+  min-height: 38px;
+  padding: .45rem .3rem;
+  white-space: nowrap;
+  border: 1px solid rgba(201, 162, 74, .38);
   border-radius: 999px;
   background: rgba(0, 0, 0, .35);
   color: var(--texto);
-  font: 600 .9rem/1 var(--sans);
-  transition: background-color .25s, border-color .25s, color .25s;
+  font: 600 clamp(.74rem, 3.5vw, .86rem)/1 var(--sans);
 }
-.agenda-filtro:last-child { margin-right: 2rem; }
-.agenda-filtro:hover { border-color: var(--ouro); color: var(--branco); }
+
 .agenda-filtro[aria-pressed="true"] { border-color: transparent; background: var(--folha); background-size: 200% 100%; color: var(--preto); }
-/* todos os painéis na mesma célula da grade: a altura é sempre a do maior, então
-   trocar de filtro só faz o conteúdo esmaecer e entrar, sem empurrar a página */
+/* painéis empilhados na mesma célula: a altura é a do maior e trocar de aba não empurra nada */
 .agenda-servicos { display: grid; }
 .agenda-painel {
   grid-area: 1 / 1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
   align-content: start;
-  gap: .7rem;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(8px);
-  transition: opacity .3s var(--sair), transform .35s var(--sair), visibility 0s .3s;
+  transition: opacity .25s var(--sair), visibility 0s .25s;
 }
-.agenda-painel.ativo { opacity: 1; visibility: visible; transform: none; transition: opacity .3s var(--sair), transform .35s var(--sair), visibility 0s; }
-.opcao-nome small { display: block; margin-top: .1rem; color: var(--cinza); font-size: .78rem; font-weight: 500; }
-.opcao[aria-pressed="true"] .opcao-nome small { color: rgba(10, 8, 6, .75); }
-.opcao {
+.agenda-painel.ativo { opacity: 1; visibility: visible; transition: opacity .25s var(--sair), visibility 0s; }
+/* linha do cardápio: marcador, nome, pontilhado, preço */
+.linha-servico {
   display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-areas: "ic nome" "ic preco";
+  grid-template-columns: auto auto 1fr auto;
   align-items: center;
-  column-gap: .75rem;
-  min-height: 78px;
-  padding: .85rem 1rem;
-  border: 1px solid rgba(201, 162, 74, .42);
-  border-radius: 20px;
-  background: rgba(0, 0, 0, .35);
+  gap: .7rem;
+  min-height: 52px;
+  padding: .55rem .4rem;
+  border: 0;
+  border-bottom: 1px solid rgba(201, 162, 74, .16);
+  background: none;
   color: var(--branco);
   text-align: left;
-  transition: border-color .2s, background-color .2s, transform .15s var(--sair);
-}
-.opcao .ic { grid-area: ic; font-size: 1.55rem; color: var(--ouro-claro); }
-.opcao-nome { grid-area: nome; font-weight: 700; line-height: 1.25; }
-.opcao-preco { grid-area: preco; font-family: var(--serif); font-style: italic; font-weight: 700; color: var(--ouro-claro); }
-.opcao:hover { border-color: var(--ouro); background: rgba(201, 162, 74, .08); }
-.opcao:active { transform: scale(.97); }
-.opcao[aria-pressed="true"] { background: var(--ouro); border-color: var(--ouro); color: var(--preto); }
-.opcao[aria-pressed="true"] .ic, .opcao[aria-pressed="true"] .opcao-preco { color: var(--preto); }
-.opcao-lista {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  min-height: 48px;
-  padding: .55rem 1.1rem;
-  border-radius: 999px;
+  transition: background-color .2s;
 }
 
-.opcao-repetir {
-  width: 100%;
-  margin-bottom: .8rem;
-  border-style: dashed;
-  border-color: var(--ouro);
-  background: rgba(201, 162, 74, .08);
-}
-.opcao-repetir .opcao-nome {
+.linha-marca { width: 20px; height: 20px; border: 1.5px solid rgba(201, 162, 74, .6); border-radius: 50%; transition: border-color .2s, box-shadow .2s; }
+.linha-nome { font-weight: 600; font-size: .98rem; line-height: 1.25; }
+.linha-nome small { display: block; color: var(--cinza); font-size: .78rem; font-weight: 500; }
+.linha-pontos { align-self: end; margin-bottom: .45rem; border-bottom: 1px dotted rgba(201, 162, 74, .45); }
+.linha-preco { font-family: var(--serif); font-style: italic; font-weight: 700; color: var(--ouro-claro); white-space: nowrap; }
+.linha-servico[aria-pressed="true"] { background: linear-gradient(90deg, rgba(201, 162, 74, .16), rgba(201, 162, 74, .03)); }
+.linha-servico[aria-pressed="true"] .linha-marca { border-color: var(--ouro-claro); box-shadow: inset 0 0 0 4px #14100b, inset 0 0 0 10px var(--ouro-claro); }
+.linha-servico[aria-pressed="true"] .linha-nome { color: var(--ouro-claro); }
+.agenda-ultimo { display: flex; align-items: center; gap: .45rem; margin: -.3rem 0 .7rem; color: var(--cinza); font-size: .85rem; }
+.agenda-ultimo .ic { color: var(--ouro); }
+
+/* dias: faixa que desliza para o lado */
+.agenda-dias {
   display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: .6rem;
-  align-items: center;
-  text-align: left;
-  font-weight: 700;
-  line-height: 1.25;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 6 * .4rem) / 7);
+  gap: .4rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: .2rem;
 }
-.opcao-repetir .opcao-nome .ic { grid-area: auto; grid-row: span 2; }
-.opcao-repetir .opcao-nome small { color: var(--cinza); font-weight: 500; font-size: .8rem; }
-.opcao-repetir > :last-child { white-space: nowrap; }
-.agenda-aviso {
-  display: flex;
-  align-items: center;
-  gap: .5rem;
-  margin: -.3rem 0 .9rem;
-  color: var(--ouro-claro);
-  font-size: .92rem;
-}
-.agenda-mes { margin: -.4rem 0 .8rem; color: var(--cinza); font-family: var(--serif); font-style: italic; font-weight: 700; }
-.agenda-mes::first-letter { text-transform: uppercase; }
-.agenda-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: .35rem; }
+.agenda-dias::-webkit-scrollbar { display: none; }
 .dia-opcao {
+  position: relative;
   display: grid;
   place-items: center;
+  align-content: center;
   gap: .1rem;
-  min-height: 70px;
-  padding: .45rem .1rem;
-  border: 1px solid rgba(201, 162, 74, .38);
-  border-radius: 999px;
+  min-height: 66px;
+  padding: .4rem .1rem;
+  border: 1px solid rgba(201, 162, 74, .36);
+  border-radius: 16px;
   background: rgba(0, 0, 0, .35);
   color: var(--branco);
   line-height: 1.1;
-  transition: border-color .2s, background-color .2s, transform .15s var(--sair);
+  scroll-snap-align: start;
+  transition: border-color .2s, background-color .2s;
 }
-.dia-sem { color: var(--ouro); font-size: .72rem; font-variation-settings: "wdth" 90; }
-.dia-num { font-family: var(--serif); font-weight: 700; font-size: 1.3rem; font-variant-numeric: lining-nums tabular-nums; }
-.dia-opcao:hover:not(:disabled) { border-color: var(--ouro); }
-.dia-opcao:active:not(:disabled) { transform: scale(.94); }
-.dia-opcao[aria-pressed="true"] { background: var(--ouro); border-color: var(--ouro); color: var(--preto); }
+.dia-sem { color: var(--ouro); font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.dia-num { font-family: var(--serif); font-weight: 800; font-size: 1.3rem; font-variant-numeric: lining-nums tabular-nums; }
+.dia-fechado { color: var(--cinza); font-size: .6rem; }
+
+.dia-opcao[aria-pressed="true"] { border-color: transparent; background: var(--folha); background-size: 200% 100%; color: var(--preto); }
 .dia-opcao[aria-pressed="true"] .dia-sem { color: var(--preto); }
-.dia-opcao:disabled { opacity: .3; cursor: not-allowed; text-decoration: line-through; }
+.dia-opcao:disabled { opacity: .38; cursor: not-allowed; }
+.dia-opcao:disabled .dia-num { text-decoration: line-through; }
 
-.agenda-periodos { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
-.periodo {
-  display: grid;
-  justify-items: center;
-  gap: .25rem;
-  padding: 1rem .4rem;
-  border: 1px solid rgba(201, 162, 74, .42);
-  border-radius: 22px;
-  background: rgba(0, 0, 0, .35);
+/* horários por turno */
+.agenda-horas { display: grid; gap: .8rem; }
+.turno-nome { display: flex; align-items: baseline; gap: .6rem; margin-bottom: .35rem; color: var(--ouro); font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.turno-nome::after { content: ""; flex: 1; order: 1; height: 1px; background: linear-gradient(90deg, rgba(201, 162, 74, .35), transparent); }
+.turno-conta { order: 2; color: var(--cinza); font-size: .66rem; font-weight: 600; letter-spacing: .08em; text-transform: none; }
+.turno[hidden], .hora-opcao[hidden] { display: none; }
+.turno-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: .35rem; }
+.hora-opcao {
+  min-height: 40px;
+  border: 1px solid rgba(201, 162, 74, .32);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, .3);
   color: var(--branco);
-  transition: border-color .2s, background-color .2s, transform .15s var(--sair);
+  font: 600 .92rem/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  transition: border-color .2s, background-color .2s;
 }
-.periodo .ic { font-size: 1.7rem; color: var(--ouro-claro); }
-.periodo span { font-family: var(--serif); font-weight: 800; font-size: 1.15rem; }
-.periodo small { color: var(--cinza); font-size: .78rem; }
-.periodo:hover:not(:disabled) { border-color: var(--ouro); }
-.periodo:active:not(:disabled) { transform: scale(.96); }
-.periodo[aria-pressed="true"] { background: var(--ouro); border-color: var(--ouro); color: var(--preto); }
-.periodo[aria-pressed="true"] .ic, .periodo[aria-pressed="true"] small { color: var(--preto); }
-.periodo:disabled { opacity: .3; cursor: not-allowed; }
 
-.agenda-tanto {
-  width: 100%;
-  min-height: 48px;
-  margin-top: .8rem;
-  border: 1px dashed rgba(201, 162, 74, .5);
-  border-radius: 999px;
-  background: none;
-  color: var(--texto);
-  transition: border-color .2s, color .2s;
-}
-.agenda-tanto:hover { border-color: var(--ouro); color: var(--ouro-claro); }
+.hora-opcao[aria-pressed="true"] { border-color: transparent; background: var(--folha); background-size: 200% 100%; color: var(--preto); font-weight: 800; }
+.hora-opcao:disabled { opacity: .22; border-style: dashed; cursor: not-allowed; }
+.agenda-aviso { display: flex; align-items: center; gap: .45rem; margin: .1rem 0 .7rem; color: var(--ouro-claro); font-size: .86rem; line-height: 1.35; }
+.agenda-aviso .ic { flex: none; }
 
-.agenda-balao {
-  width: fit-content;
-  max-width: 100%;
-  margin-left: auto;
-  padding: .85rem 1rem;
-  border-radius: 18px 18px 4px 18px;
-  background: var(--whats);
-  color: #eef3ec;
-  font-size: .97rem;
-  line-height: 1.5;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
+/* resumo: o comprovante do agendamento, sempre à vista */
+.agenda-resumo {
+  grid-area: resumo;
+  align-self: stretch;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: clamp(1.2rem, 2.4vw, 1.7rem);
+  border-left: 1px solid var(--linha);
+  background: linear-gradient(180deg, rgba(201, 162, 74, .07), rgba(0, 0, 0, .2));
+  scroll-margin-top: 90px;
 }
-.agenda-enviar { width: 100%; min-height: 56px; margin-top: 1.1rem; font-size: 1.05rem; }
-.agenda-nota { margin-top: .6rem; color: var(--cinza); font-size: .88rem; text-align: center; }
-.agenda-pe { display: flex; justify-content: space-between; margin-top: .8rem; }
-.agenda-voltar, .agenda-recomecar {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  min-height: 44px;
-  padding: 0 .2rem;
-  border: 0;
-  background: none;
-  color: var(--cinza);
-  font-size: .92rem;
+.resumo-linhas { display: grid; }
+.resumo-linhas > div { display: grid; gap: .15rem; padding: .7rem 0; border-bottom: 1px dashed rgba(201, 162, 74, .3); }
+.resumo-linhas dt { display: flex; align-items: center; gap: .4rem; color: var(--ouro); font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.resumo-linhas dt .ic { width: .95rem; height: .95rem; }
+.resumo-linhas dd { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 1.1rem; line-height: 1.25; color: var(--creme); }
+.resumo-linhas dd.vazio { color: var(--cinza); font-family: var(--sans); font-weight: 500; font-size: .92rem; font-style: italic; }
+.resumo-valor { grid-template-columns: 1fr auto; align-items: baseline; border-bottom: 0 !important; }
+.resumo-valor dd { font-size: 1.5rem; font-style: italic; color: var(--ouro-claro); }
+.agenda-enviar { width: 100%; min-height: 56px; padding-inline: .9rem; font-size: .98rem; white-space: nowrap; text-align: center; }
+.agenda-enviar[aria-disabled="true"] { filter: saturate(.25) brightness(.65); box-shadow: none; }
+.agenda-enviar.pronto { animation: pronto .6s var(--sair); }
+/* toque: resposta imediata ao apertar; hover só onde existe mouse */
+.agenda-filtro, .linha-servico, .dia-opcao, .hora-opcao { -webkit-tap-highlight-color: transparent; }
+.agenda-filtro:active, .dia-opcao:active:not(:disabled), .hora-opcao:active:not(:disabled) { transform: scale(.96); }
+.linha-servico:active { transform: scale(.985); }
+.agenda-filtro, .dia-opcao, .hora-opcao, .linha-servico { transition-property: transform, background-color, border-color, color; transition-duration: .16s; transition-timing-function: var(--sair); }
+@media (hover: hover) and (pointer: fine) {
+  .agenda-filtro:hover { border-color: var(--ouro); color: var(--branco); }
+  .linha-servico:hover { background: rgba(201, 162, 74, .06); }
+  .dia-opcao:hover:not(:disabled), .hora-opcao:hover:not(:disabled) { border-color: var(--ouro); }
 }
-.agenda-recomecar { margin-left: auto; }
-.agenda-voltar:hover, .agenda-recomecar:hover { color: var(--ouro-claro); }
+.linha-preco, .resumo-valor, .agenda-enviar { font-variant-numeric: lining-nums tabular-nums; }
+/* ao trocar de dia, os horários entram de leve em vez de piscar */
+@media (prefers-reduced-motion: no-preference) {
+  .hora-opcao { transition-property: transform, background-color, border-color, color, opacity, translate, display; transition-behavior: allow-discrete; }
+  @starting-style { .hora-opcao { opacity: 0; translate: 0 4px; } }
+}
+
+.agenda-nota { margin-top: -.4rem; color: var(--cinza); font-size: .82rem; text-align: center; }
 
 /* ---------- café ---------- */
 
@@ -1541,8 +1473,6 @@ section {
   .js main section.visivel > :not(.tesoura-antiga) { opacity: 1; transform: none; }
   .js main section.visivel > :nth-child(3) { transition-delay: .1s; }
   .js main section.visivel > :nth-child(n+4) { transition-delay: .18s; }
-  .agenda-tela { animation: tela .35s var(--sair); }
-  .agenda.voltando .agenda-tela { animation-name: tela-volta; }
   /* o dourado do letreiro e do 5,0 corre devagar, como luz batendo no latão */
   .nota-num { animation: brilho 9s ease-in-out infinite alternate; }
 
@@ -1554,6 +1484,8 @@ section {
   .endereco.visivel .placa.tocada { animation: balancar-leve 1.8s cubic-bezier(.3, .6, .3, 1) both; }
   .endereco.visivel .placa.aberta .placa-txt { animation: neon 1.3s linear .5s both; }
 }
+@keyframes chamar { 0%, 100% { box-shadow: none; } 30% { box-shadow: inset 0 0 0 2px var(--ouro-claro); } }
+@keyframes pronto { 0% { transform: scale(.97); } 60% { transform: scale(1.02); } 100% { transform: none; } }
 @keyframes tela { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
 @keyframes tela-volta { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
 @keyframes correr { to { transform: translateX(-50%); } }
@@ -1602,14 +1534,16 @@ section {
   .papel { display: none; }
   .destaques { grid-row: auto; grid-template-columns: repeat(2, 1fr); row-gap: 1.2rem; margin: -2rem 0 0; }
   .destaques li:nth-child(3) { border-left: 0; }
-  .avaliacoes, .agendar, .cafe, .endereco { grid-template-columns: 1fr; }
-  /* no celular, o agendamento vem logo depois do título, antes das garantias */
-  .agendar-texto { display: contents; }
-  .agendar-texto .cabeca { order: 1; }
-  .agenda, .agendar-direto { order: 2; }
-  .garantias { order: 3; }
-  .agendar-lado { display: contents; }
-  .conversa { order: 4; margin: .4rem 0 0; transform: none; }
+  .avaliacoes, .cafe, .endereco { grid-template-columns: 1fr; }
+  .agendar-topo { grid-template-columns: 1fr; align-items: start; }
+  /* tablet e celular: uma coluna, na ordem em que o cliente decide, com o resumo no fim */
+  .agenda { grid-template-columns: minmax(0, 1fr); grid-template-areas: "servico" "dia" "hora" "resumo"; }
+  .agenda-bloco-servico { border-right: 0; }
+  .agenda-bloco-dia { border-top: 1px solid var(--linha); padding-top: 1.3rem; }
+  .agenda-bloco-hora { padding-bottom: 1.4rem; }
+  .agenda-resumo { border-left: 0; border-top: 1px solid var(--linha); }
+  .resumo-linhas { grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+  .agenda-dias { grid-auto-columns: calc((100% - 6 * .4rem) / 6.6); }
   .rodape-grade { grid-template-columns: 1fr 1fr; }
   .tesoura-antiga { opacity: .22; }
 }
@@ -1722,15 +1656,15 @@ section {
   .depo-destaque p { font-size: 1.1rem; }
   .depos li { flex-basis: 86%; padding: 1rem 1.1rem; border: 1px solid var(--linha); border-radius: 18px; background: rgba(10, 8, 6, .55); }
 
-  /* agendamento: garantias em três colunas curtas; o exemplo de conversa sai,
-     porque a última etapa já mostra a mensagem de verdade */
+  /* agendamento: a agenda logo depois do título; as garantias vão para depois dela */
+  .agendar-topo { display: contents; }
+  .garantias { order: 3; }
   .garantias { gap: 0; padding: .3rem 1.1rem; border: 1px solid var(--linha); border-radius: 22px; background: rgba(10, 8, 6, .5); }
   .garantias li { align-items: center; gap: .85rem; padding: .8rem 0; }
   .garantias li + li { border-top: 1px dotted rgba(201, 162, 74, .35); }
   .garantias .ic { width: 38px; height: 38px; padding: 9px; flex: none; }
   .garantias span { font-size: .9rem; line-height: 1.4; }
   .garantias strong { font-size: 1.02rem; }
-  .conversa { display: none; }
 
   /* café: botões lado a lado */
   .cafe-acoes { display: grid; grid-template-columns: 1fr auto; gap: .9rem; align-items: center; }
@@ -1748,13 +1682,6 @@ section {
 @media (max-width: 520px) {
   .porta { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .dia { width: 100%; }
-  .agenda { padding: 1.2rem 1rem 1.1rem; border-radius: 26px; }
-  .opcao { grid-template-columns: 1fr; grid-template-areas: "ic" "nome" "preco"; row-gap: .25rem; min-height: 0; padding: .8rem .85rem; }
-  .agenda-dias { gap: .25rem; }
-  .dia-opcao { min-height: 62px; }
-  .dia-num { font-size: 1.12rem; }
-  .agenda-trilha { gap: .35rem; font-size: .78rem; }
-  .agenda-trilha li:not(:last-child)::after { width: .8rem; }
   .marca-nome { font-size: 1.1rem; }
 }
 
