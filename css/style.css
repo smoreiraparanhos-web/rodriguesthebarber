@@ -279,24 +279,44 @@ section {
   backdrop-filter: blur(10px);
   border-bottom-color: var(--linha);
 }
-.marca { display: flex; align-items: center; gap: .7rem; margin-right: auto; text-decoration: none; }
+.marca { display: flex; align-items: center; gap: .75rem; flex: none; text-decoration: none; }
+/* selo: coroa dourada sobre um R em itálico */
+.marca-selo { position: relative; display: grid; justify-items: center; width: 46px; flex: none; }
+.marca-coroa { width: 24px; height: 15px; margin-bottom: -6px; fill: none; stroke: var(--ouro); stroke-width: 1.6; stroke-linejoin: round; }
 .marca-r {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  flex: none;
-  border: 1px solid var(--ouro);
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 3px var(--preto), inset 0 0 0 4px rgba(201, 162, 74, .5);
   font-family: var(--serif);
   font-style: italic;
   font-weight: 700;
-  font-size: 1.35rem;
-  color: var(--ouro-claro);
+  font-size: 2.4rem;
+  line-height: .95;
+  color: var(--creme);
 }
-.marca-nome { font-family: var(--serif); font-weight: 700; font-size: 1.15rem; white-space: nowrap; }
-.marca-nome em, .rodape-marca em {
+.marca-nome {
+  display: grid;
+  justify-items: center;
+  gap: .2rem;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.32rem;
+  line-height: 1;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--creme);
+  white-space: nowrap;
+}
+.marca-nome small {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: .5rem;
+  letter-spacing: .5em;
+  color: var(--cinza);
+  font-variation-settings: "wdth" 112;
+}
+.marca-nome small::before, .marca-nome small::after { content: ""; width: 1.2em; height: 1px; background: var(--ouro); }
+.rodape-marca em {
   font-family: var(--sans);
   font-style: normal;
   font-weight: 800;
@@ -304,29 +324,33 @@ section {
   font-variation-settings: "wdth" 125;
   color: var(--ouro);
 }
-.menu { display: flex; gap: 1.6rem; }
+.menu { display: flex; flex: 1; justify-content: center; gap: clamp(1.2rem, 3vw, 2.8rem); padding-left: 2rem; border-left: 1px solid var(--linha); }
 .menu a {
   position: relative;
-  padding: .5rem 0;
-  color: var(--cinza);
-  font-size: .95rem;
+  padding: .55rem .2rem;
+  color: var(--texto);
+  font-size: .98rem;
+  font-weight: 500;
   text-decoration: none;
   transition: color .2s;
 }
 .menu a::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: .2rem;
-  height: 1px;
+  left: -.35rem;
+  right: -.35rem;
+  bottom: -.1rem;
+  height: 2px;
+  border-radius: 2px;
   background: var(--ouro);
   transform: scaleX(0);
   transition: transform .3s var(--sair);
 }
-.menu a:hover, .menu a[aria-current] { color: var(--branco); }
+.menu a:hover { color: var(--branco); }
+.menu a[aria-current] { color: var(--ouro-claro); }
 .menu a:hover::after, .menu a[aria-current]::after { transform: scaleX(1); }
-.botao-topo { min-height: 42px; padding: .45rem 1.15rem; font-size: .92rem; }
+.botao-topo { min-height: 46px; padding: .5rem 1.25rem; font-size: .95rem; }
+.ic-diagonal { width: 1em; height: 1em; }
 .progresso {
   position: absolute;
   left: 0;
@@ -345,176 +369,145 @@ section {
 
 .abertura {
   display: grid;
-  grid-template-columns: 1.08fr .92fr;
-  align-items: center;
-  gap: clamp(1.5rem, 4vw, 3.5rem);
-  padding-top: clamp(6rem, 11vw, 7.5rem);
-  padding-bottom: 1.6rem;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  grid-template-rows: 1fr auto;
+  column-gap: 2rem;
+  min-height: min(100svh, 940px);
+  padding-top: clamp(7rem, 12vw, 8.5rem);
+  padding-bottom: 2.2rem;
 }
+/* parede escura da barbearia, com luz roxa atrás do retrato e luz quente à esquerda */
 .abertura::before {
   background:
-    radial-gradient(ellipse 34% 52% at 72% 44%, rgba(118, 42, 190, .06), transparent 70%),
-    radial-gradient(ellipse 45% 60% at 22% 30%, rgba(214, 172, 82, .05), transparent 70%),
-    linear-gradient(180deg, rgba(10, 8, 6, .55), var(--preto) 96%),
-    url("../img/estampa-ouro.webp") center / 460px auto repeat;
+    radial-gradient(ellipse 30% 55% at 78% 40%, rgba(118, 42, 190, .22), transparent 70%),
+    radial-gradient(ellipse 40% 50% at 18% 35%, rgba(214, 140, 50, .1), transparent 70%),
+    linear-gradient(180deg, rgba(10, 8, 6, .2), rgba(10, 8, 6, .05) 60%, var(--preto)),
+    url("../img/parede.webp") center / cover no-repeat;
 }
-.abertura-texto { display: grid; gap: 1.15rem; justify-items: start; }
+.abertura-texto { position: relative; z-index: 3; display: grid; gap: 1.35rem; align-content: center; justify-items: start; padding-bottom: 1.5rem; }
 .abertura-local {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: .45rem;
-  color: var(--ouro-claro);
-  font-size: .8rem;
-  font-weight: 700;
-  letter-spacing: .16em;
+  gap: .8rem;
+  color: var(--ouro);
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: .42em;
   text-transform: uppercase;
   font-variation-settings: "wdth" 112;
 }
-.letreiro { display: grid; gap: .3rem; line-height: .9; }
-.letreiro-1 {
+.abertura-local span { color: var(--creme); letter-spacing: .42em; }
+.abertura-local::after { content: ""; width: clamp(3rem, 8vw, 6.5rem); height: 1px; background: linear-gradient(90deg, var(--ouro), transparent); }
+.manchete {
+  position: relative;
+  display: grid;
   font-family: var(--serif);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 4.7vw, 4.6rem);
+  line-height: 1;
+  letter-spacing: -.035em;
+  color: var(--creme);
+  text-shadow: 0 6px 30px rgba(0, 0, 0, .55);
+}
+.manchete > span, .manchete em { white-space: nowrap; }
+.manchete em {
   font-style: italic;
-  font-weight: 600;
-  font-size: clamp(3.6rem, 10vw, 7.4rem);
-  letter-spacing: -.025em;
-  padding-bottom: .08em;
-  background: var(--folha);
-  background-size: 200% 100%;
+  font-weight: 700;
+  padding-bottom: .12em;
+  background: linear-gradient(100deg, #b8741f, #e6a443 35%, #f3c46d 55%, #d18a2c);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-.letreiro-2 {
-  font-family: var(--sans);
-  font-weight: 600;
-  font-size: clamp(1.05rem, 2.6vw, 1.7rem);
-  letter-spacing: .55em;
-  text-transform: uppercase;
-  color: var(--creme);
-  font-variation-settings: "wdth" 125;
-}
-.abertura-frase { font-family: var(--serif); font-style: italic; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.2; color: var(--creme); }
-.abertura-sub { max-width: 46ch; color: var(--texto); font-size: 1.1rem; line-height: 1.65; }
-.abertura-acoes { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: .4rem; }
-.ironia-abertura { margin-top: .2rem; }
-
-/* o retrato num espelho de barbearia em arco, moldura de latão, com o poste ao lado */
-.vitrine {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 1.1rem;
-  padding-left: clamp(2.5rem, 6vw, 4.5rem);
-}
-.espelho {
-  position: relative;
-  width: min(390px, 100%);
-  margin: 0;
-  padding: 12px;
-  border-radius: 999px 999px 26px 26px;
-  background: var(--folha);
-  background-size: 160% 100%;
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, .6),
-    0 0 0 9px #0d0a07,
-    0 0 0 10px rgba(201, 162, 74, .55),
-    0 40px 80px -30px #000,
-    0 0 90px -20px rgba(118, 42, 190, .45);
-}
-.espelho::before {
-  /* enfeite do alto do espelho: uma pequena tesoura num medalhão */
-  content: "";
+/* traço de pincel embaixo da última linha */
+.pincelada {
   position: absolute;
-  z-index: 1;
-  top: -22px;
-  left: 50%;
-  width: 44px;
-  height: 44px;
-  margin-left: -22px;
-  border: 1px solid var(--ouro);
+  left: 2.6em;
+  bottom: -.24em;
+  width: 3.2em;
+  height: .3em;
+  fill: none;
+  stroke: #d99437;
+  stroke-linecap: round;
+}
+.pincelada path:first-child { stroke-width: 3.2; }
+.pincelada path:last-child { stroke-width: 1.6; opacity: .7; }
+.abertura-sub { max-width: 44ch; color: var(--texto); font-size: clamp(1.02rem, 1.4vw, 1.2rem); line-height: 1.6; }
+.abertura-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.2rem; margin-top: .3rem; }
+.botao-grande { min-height: 62px; padding: .9rem 2rem; font-size: 1.12rem; box-shadow: 0 16px 36px -14px rgba(230, 164, 67, .75); }
+.conheca { display: inline-flex; align-items: center; gap: .9rem; color: var(--branco); font-size: .95rem; font-weight: 600; line-height: 1.25; text-decoration: none; }
+.conheca-circulo {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 1.5px solid var(--ouro);
   border-radius: 50%;
-  background: var(--tesoura) center / 22px no-repeat, radial-gradient(circle at 35% 30%, #2a2114, #0d0a07);
-}
-.espelho img {
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  object-position: 50% 20%;
-  border-radius: 999px 999px 16px 16px;
-}
-.espelho-placa {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  padding: .45rem 1.1rem;
-  border: 1px solid var(--ouro);
-  border-radius: 999px;
-  background: #0d0a07;
   color: var(--ouro-claro);
-  font-size: .78rem;
-  font-weight: 700;
-  letter-spacing: .2em;
-  text-transform: uppercase;
-  font-variation-settings: "wdth" 112;
+  transition: background-color .2s, color .2s, transform .2s var(--sair);
 }
-
-/* poste de barbearia: cúpula e base de latão, vidro com listras girando */
-.poste {
-  position: absolute;
-  left: 0;
-  top: 14%;
-  display: grid;
-  justify-items: center;
-  width: clamp(38px, 4vw, 50px);
-}
-.poste-topo, .poste-base {
-  width: 100%;
-  height: 22px;
-  background: var(--folha);
-  background-size: 160% 100%;
-  box-shadow: inset 0 -4px 6px rgba(0, 0, 0, .45);
-}
-.poste-topo { height: 30px; border-radius: 999px 999px 4px 4px; }
-.poste-base { border-radius: 4px 4px 10px 10px; }
-.poste-vidro {
-  position: relative;
-  width: 74%;
-  height: clamp(200px, 26vw, 290px);
-  overflow: hidden;
-  border-radius: 999px;
-  box-shadow: inset 6px 0 10px rgba(255, 255, 255, .25), inset -8px 0 12px rgba(0, 0, 0, .6);
-}
-.poste-listras {
-  position: absolute;
-  inset: -60px 0 0;
-  background: repeating-linear-gradient(-35deg, var(--ouro) 0 10px, var(--creme) 10px 20px, #0a0806 20px 30px, var(--creme) 30px 40px);
-}
-.poste-vidro::after {
-  /* brilho do vidro */
-  content: "";
-  position: absolute;
-  inset: 0 55% 0 18%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .35), rgba(255, 255, 255, .05));
-}
-
-/* faixa de informações rápidas no pé da abertura */
-.abertura-faixa {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: .7rem 2.2rem;
-  padding-top: 1.4rem;
-  border-top: 1px solid var(--linha);
-  color: var(--texto);
-  font-size: .95rem;
-}
-.abertura-faixa li, .abertura-faixa a { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; }
+.conheca:hover .conheca-circulo { background: var(--ouro); color: var(--preto); transform: translateY(2px); }
+.abertura-faixa { display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; color: var(--cinza); font-size: .9rem; }
+.abertura-faixa li, .abertura-faixa a { display: inline-flex; align-items: center; gap: .45rem; text-decoration: none; }
 .abertura-faixa .ic { color: var(--ouro); }
 .abertura-faixa strong { color: var(--ouro-claro); }
 .abertura-faixa a:hover { color: var(--branco); }
 .faixa-status.aberto-agora { color: var(--ouro-claro); }
+
+/* lado direito: a cena da barbearia (retrato, coroa grafitada, neon e tira de filme),
+   encostada na borda direita da tela e esfumada nas bordas para se fundir com a parede */
+.vitrine {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 50%;
+  width: min(58vw, 1120px);
+  margin-right: -50vw;
+  pointer-events: none;
+}
+.cena {
+  width: 100%;
+  height: auto;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%), linear-gradient(180deg, transparent 0, #000 9%, #000 84%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, #000 16%), linear-gradient(180deg, transparent 0, #000 9%, #000 84%, transparent);
+  mask-composite: intersect;
+}
+/* papel rasgado com a rua em preto e branco, no canto de baixo */
+.papel {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  bottom: 0;
+  width: clamp(220px, 22vw, 360px);
+  height: auto;
+  margin-left: -50vw;
+  -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, #000 70%, transparent);
+}
+/* faixa com os quatro destaques da casa */
+.destaques {
+  position: relative;
+  z-index: 4;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-left: clamp(0px, 9vw, 8.5rem);
+  padding: 1.5rem 0;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(20, 15, 11, .88), rgba(10, 8, 6, .94));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 30px 60px -30px #000, inset 0 -1px 0 rgba(230, 164, 67, .55);
+}
+.destaques li + li { border-left: 1px solid; border-image: linear-gradient(180deg, transparent, var(--ouro), transparent) 1; }
+.destaques a { display: flex; align-items: flex-start; gap: 1rem; height: 100%; padding: .3rem clamp(.9rem, 1.6vw, 1.6rem); color: var(--cinza); font-size: .88rem; line-height: 1.45; text-decoration: none; }
+.destaques .ic { width: 2.1rem; height: 2.1rem; color: #e6a443; stroke-width: 1.4; transition: transform .25s var(--sair); }
+.destaques strong { display: block; margin-bottom: .3rem; font-family: var(--serif); font-weight: 700; font-size: clamp(1rem, 1.25vw, 1.16rem); color: var(--creme); white-space: nowrap; }
+.destaques a:hover .ic { transform: rotate(-8deg) scale(1.08); }
+.destaques a:hover strong { color: var(--ouro-claro); }
 
 /* ---------- serviços e preços ---------- */
 
@@ -1357,7 +1350,7 @@ section {
 .legal-data { margin-top: -.5rem; color: var(--cinza); font-size: .92rem; }
 .legal-resumo { padding: 1.1rem 1.4rem; border: 1px solid rgba(201, 162, 74, .45); border-radius: 22px; background: var(--carvao); font-size: 1.08rem; }
 .pagina-legal .botao-topo { display: inline-flex; }
-@media (max-width: 520px) { .pagina-legal .marca-nome { display: none; } }
+@media (max-width: 520px) { .pagina-legal .marca-nome small { display: none; } }
 
 /* ---------- entrada e revelação (só com JavaScript; sem ele, tudo aparece) ---------- */
 
@@ -1378,7 +1371,7 @@ section {
   .agenda-tela { animation: tela .35s var(--sair); }
   .agenda.voltando .agenda-tela { animation-name: tela-volta; }
   /* o dourado do letreiro e do 5,0 corre devagar, como luz batendo no latão */
-  .letreiro-1, .nota-num { animation: brilho 9s ease-in-out infinite alternate; }
+  .nota-num { animation: brilho 9s ease-in-out infinite alternate; }
 
   .poste-listras { animation: girar 2.4s linear infinite; }
   .fita-poste { animation: deslizar 6s linear infinite; }
@@ -1425,9 +1418,14 @@ section {
 
 @media (max-width: 960px) {
   .menu { display: none; }
-  .abertura { grid-template-columns: 1fr; min-height: 0; }
-  .vitrine { order: -1; width: min(100%, 460px); justify-self: center; padding-left: 3.2rem; }
-  .espelho { width: min(330px, 100%); }
+  .marca { margin-right: auto; }
+  .abertura { grid-template-columns: 1fr; grid-template-rows: auto; min-height: 0; padding-bottom: 1.5rem; }
+  .abertura-texto { padding-bottom: 0; }
+  .vitrine { position: relative; right: auto; width: auto; margin: 0 calc(-1 * var(--gutter)); }
+  .cena { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 85%, transparent); mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 85%, transparent); }
+  .papel { display: none; }
+  .destaques { grid-row: auto; grid-template-columns: repeat(2, 1fr); row-gap: 1.2rem; margin: -2rem 0 0; }
+  .destaques li:nth-child(3) { border-left: 0; }
   .avaliacoes, .agendar, .cafe, .endereco { grid-template-columns: 1fr; }
   /* no celular, o agendamento vem logo depois do título, antes das garantias */
   .agendar-texto { display: contents; }
@@ -1441,11 +1439,11 @@ section {
   .botao-topo { display: none; }
   .barra-agendar { display: grid; }
   .rodape { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
-  .abertura { padding-top: 5.5rem; gap: 1.4rem; }
-  .espelho { width: min(280px, 100%); }
-  .poste-vidro { height: 190px; }
-  .abertura-acoes .botao { flex: 1 1 auto; }
-  .abertura-faixa { flex-direction: column; align-items: flex-start; gap: .6rem; }
+  .abertura { padding-top: 6.2rem; }
+  .abertura-local { letter-spacing: .3em; font-size: .74rem; }
+  .manchete { font-size: min(2.6rem, 10vw); }
+  .abertura-acoes .botao { flex: 1 1 100%; }
+  .abertura-faixa { flex-direction: column; gap: .5rem; }
   .tabela { columns: 1; }
   .ritual { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 1.2rem 1.2rem 1.5rem; border-radius: 36px; }
   .ritual-nome, .ritual-acao { justify-content: center; }
@@ -1476,7 +1474,12 @@ section {
   .dia-num { font-size: 1.12rem; }
   .agenda-trilha { gap: .35rem; font-size: .78rem; }
   .agenda-trilha li:not(:last-child)::after { width: .8rem; }
-  .letreiro-2 { letter-spacing: .4em; }
+  .marca-nome { font-size: 1.1rem; }
+  .destaques { grid-template-columns: 1fr; row-gap: 0; padding: .4rem 0; }
+  .destaques li + li { border-left: 0; border-top: 1px solid var(--linha); border-image: none; }
+  .destaques a { align-items: center; padding: .85rem 1.1rem; }
+  .destaques .ic { width: 1.8rem; height: 1.8rem; }
+  .destaques strong { margin-bottom: .1rem; white-space: normal; }
 }
 
 /* ---------- movimento reduzido ---------- */

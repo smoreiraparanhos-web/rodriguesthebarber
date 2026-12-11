@@ -74,7 +74,7 @@ faixa da abertura: atualize os dois quando mudarem no Google.
 ATUALIZAÇÕES E CACHE DO NAVEGADOR
 Sempre que mudar CSS ou JS, aumente o número ?v= em todos os lugares onde
 ele aparece (index.html, privacidade.html e os imports de js/main.js e
-js/agenda.js), por exemplo ?v=29 vira ?v=30.
+js/agenda.js), por exemplo ?v=30 vira ?v=31.
 
 FOTOS DO CAFÉ
 Provisórias, do banco gratuito Pexels (uso comercial liberado, sem crédito):
@@ -89,8 +89,13 @@ abertura porque são a informação que mais pesa na decisão de agendar.
 IDENTIDADE VISUAL
 Um tema só: a barbearia. Preto, ouro de latão e creme. O que se repete em
 todas as seções, e deve ser mantido em qualquer seção nova:
-  - espelho em arco: retrato, fotos dos trabalhos e café;
-  - poste de barbearia: na abertura e nas faixas listradas;
+  - abertura: manchete irônica à esquerda e, à direita, a cena da
+    barbearia (img/abertura-cena.webp) recortada da arte de referência
+    que o cliente aprovou, com o menu original apagado da imagem; o papel
+    rasgado do canto é img/abertura-papel.webp, da mesma arte. A parede
+    escura do fundo é img/parede.webp;
+  - espelho em arco: fotos dos trabalhos e café;
+  - poste de barbearia: nas faixas listradas;
   - ícones de ferramentas (tesoura, navalha, máquina, pente, cadeira...)
     num círculo dourado, todos no bloco <svg class="sprite"> do index.html;
   - cada título tem a tesoura embaixo e uma frase irônica curta,
