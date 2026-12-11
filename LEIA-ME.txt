@@ -94,7 +94,10 @@ todas as seções, e deve ser mantido em qualquer seção nova:
     que o cliente aprovou, com o menu original apagado da imagem; o papel
     rasgado do canto é img/abertura-papel.webp, da mesma arte. A parede
     escura do fundo é img/parede.webp;
-  - espelho em arco: fotos dos trabalhos e café;
+  - café: a cena da xícara (img/cafe-cena*.webp) vem da arte que o
+    cliente aprovou, com os textos originais apagados da imagem; título,
+    texto e botões são HTML por cima dela;
+  - espelho em arco: fotos dos trabalhos;
   - poste de barbearia: nas faixas listradas;
   - ícones de ferramentas (tesoura, navalha, máquina, pente, cadeira...)
     num círculo dourado, todos no bloco <svg class="sprite"> do index.html;
