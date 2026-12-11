@@ -205,6 +205,16 @@ section {
     var(--tesoura) center / 16px 16px no-repeat;
 }
 .cabeca-centro .titulo::after { margin-inline: auto; }
+/* a parte final do título em itálico laranja-dourado, como a manchete da abertura */
+.titulo em, .manchete em {
+  font-style: italic;
+  font-weight: 700;
+  background: linear-gradient(100deg, #b8741f, #e6a443 35%, #f3c46d 55%, #d18a2c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.titulo em { padding-right: .06em; }
 .cabeca-texto { color: var(--texto); font-size: 1.08rem; line-height: 1.7; }
 
 /* a frase irônica da casa: sempre em itálico dourado, sempre depois de um bigode */
@@ -262,6 +272,29 @@ section {
   background: repeating-linear-gradient(-45deg, var(--ouro) 0 9px, #0a0806 9px 18px, var(--creme) 18px 27px, #0a0806 27px 36px);
   box-shadow: inset 0 3px 4px rgba(0, 0, 0, .6), inset 0 -3px 4px rgba(0, 0, 0, .6);
 }
+
+/* letreiro com os serviços passando devagar, logo depois da abertura */
+.letreiro-servicos {
+  overflow: hidden;
+  padding: 1.05rem 0;
+  border-bottom: 1px solid var(--linha);
+  background: linear-gradient(180deg, #0e0b08, var(--preto));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.letreiro-trilho { display: flex; width: max-content; }
+.letreiro-trilho p { display: flex; flex: none; }
+.letreiro-trilho span {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  color: var(--creme);
+  white-space: nowrap;
+}
+.letreiro-trilho span::after { content: "✦"; margin: 0 1.6rem; font-style: normal; font-size: .7em; color: #e6a443; }
 
 /* ---------- topo ---------- */
 
@@ -413,15 +446,7 @@ section {
   text-shadow: 0 6px 30px rgba(0, 0, 0, .55);
 }
 .manchete > span, .manchete em { white-space: nowrap; }
-.manchete em {
-  font-style: italic;
-  font-weight: 700;
-  padding-bottom: .12em;
-  background: linear-gradient(100deg, #b8741f, #e6a443 35%, #f3c46d 55%, #d18a2c);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
+.manchete em { padding-bottom: .12em; }
 /* traço de pincel embaixo da última linha */
 .pincelada {
   position: absolute;
@@ -871,6 +896,48 @@ section {
 }
 .garantias span { display: grid; color: var(--texto); line-height: 1.45; }
 .garantias strong { font-family: var(--serif); font-weight: 800; color: var(--creme); font-size: 1.14rem; }
+
+/* coluna da direita: o agendamento e, embaixo, o exemplo da conversa */
+.agendar-lado { display: grid; align-content: start; }
+/* na última tela a mensagem de verdade já aparece: o exemplo sai para não repetir */
+.agendar-lado:has([data-tela="4"]:not([hidden])) .conversa { display: none; }
+
+/* exemplo da conversa no WhatsApp, com a mensagem no mesmo formato que o site monta */
+.conversa {
+  display: grid;
+  gap: .7rem;
+  max-width: 25rem;
+  position: relative;
+  z-index: 2;
+  width: min(23rem, 100%);
+  margin: 1.4rem 1.4rem 0 auto;
+  transform: rotate(1.8deg);
+  padding: 0 0 1rem;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: 22px;
+  background: linear-gradient(180deg, #14100c, #0c0a08);
+  box-shadow: 0 30px 60px -30px #000;
+}
+.conversa-topo { display: flex; align-items: center; gap: .7rem; padding: .8rem 1rem; background: rgba(201, 162, 74, .08); border-bottom: 1px solid var(--linha); }
+.conversa-topo span:last-child { display: grid; color: var(--cinza); font-size: .8rem; line-height: 1.2; }
+.conversa-topo strong { color: var(--creme); font-size: .95rem; }
+.conversa-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--folha);
+  color: var(--preto);
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 800;
+}
+.conversa-balao { max-width: 86%; padding: .65rem .85rem; border-radius: 14px; font-size: .9rem; line-height: 1.45; }
+.conversa-cliente { justify-self: end; margin-right: 1rem; border-bottom-right-radius: 4px; background: #1f5a44; color: #eef7f1; }
+.conversa-casa { justify-self: start; margin-left: 1rem; border-bottom-left-radius: 4px; background: #2a241c; color: var(--texto); }
+.conversa-nota { justify-self: end; margin-right: 1rem; color: var(--cinza); font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; }
 
 .agenda {
   position: relative;
@@ -1453,6 +1520,7 @@ section {
 
   .poste-listras { animation: girar 2.4s linear infinite; }
   .fita-poste { animation: deslizar 6s linear infinite; }
+  .letreiro-trilho { animation: correr 50s linear infinite; }
   .dia-agora { animation: pulsar 2.4s ease-in-out infinite; }
   .endereco.visivel .placa { animation: balancar 2.8s cubic-bezier(.3, .6, .3, 1) .2s both; }
   .endereco.visivel .placa.tocada { animation: balancar-leve 1.8s cubic-bezier(.3, .6, .3, 1) both; }
@@ -1460,6 +1528,7 @@ section {
 }
 @keyframes tela { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
 @keyframes tela-volta { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+@keyframes correr { to { transform: translateX(-50%); } }
 @keyframes rodar { to { transform: rotate(360deg); } }
 @keyframes vapor { 0% { opacity: 0; transform: translateY(14px) scaleY(.9); } 35% { opacity: .9; } 100% { opacity: 0; transform: translateY(-18px) scaleY(1.1); } }
 @keyframes brilho { from { background-position: 0 0; } to { background-position: 100% 0; } }
@@ -1512,6 +1581,8 @@ section {
   .agendar-texto .cabeca { order: 1; }
   .agenda, .agendar-direto { order: 2; }
   .garantias { order: 3; }
+  .agendar-lado { display: contents; }
+  .conversa { order: 4; margin: .4rem 0 0; transform: none; }
   .rodape-grade { grid-template-columns: 1fr 1fr; }
   .tesoura-antiga { opacity: .22; }
 }
