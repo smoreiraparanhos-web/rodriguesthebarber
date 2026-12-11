@@ -551,6 +551,7 @@ section {
 .selos li { display: inline-flex; align-items: center; gap: .45rem; }
 .selos .ic { color: var(--ouro); }
 
+.abas { display: none; }
 .tabela {
   columns: 2;
   column-gap: clamp(2.5rem, 6vw, 5rem);
@@ -1545,7 +1546,7 @@ section {
   .passos { grid-template-columns: 1fr; gap: 1.8rem; }
   .passos::before { display: none; }
   /* girada, a tesoura ocupa mais largura do que parece: fica afastada da borda */
-  .tesoura-antiga { top: 4.5rem; right: 2.6rem; width: 64px; }
+  .tesoura-antiga { display: none; }
   .depos { display: flex; gap: 1.4rem; columns: auto; padding-bottom: .6rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
   .depos li { flex: 0 0 82%; scroll-snap-align: start; }
   .cafe { min-height: 0; padding-bottom: 0; }
@@ -1557,9 +1558,99 @@ section {
   .seta { top: auto; bottom: 3.6rem; }
   .seta-ant { left: .5rem; }
   .seta-prox { right: .5rem; }
+
+  /* ===== celular: um único sistema de layout para todas as seções =====
+     cabeçalhos alinhados à esquerda, blocos em grade (2 colunas onde cabe),
+     menos fundo estampado atrás de texto e nada que repita o que já está na tela */
+  section { padding-block: clamp(3.2rem, 12vw, 4rem); }
+  .cabeca, .cabeca-centro { justify-items: start; text-align: left; margin-inline: 0; margin-bottom: 1.6rem; gap: .5rem; }
+  .cabeca-centro .titulo::after { margin-inline: 0; }
+  .titulo { font-size: clamp(2rem, 9vw, 2.5rem); }
+  .ironia { font-size: 1.02rem; }
+  .cabeca-texto { font-size: 1rem; line-height: 1.6; }
+  .textura::before {
+    background:
+      linear-gradient(180deg, var(--preto), rgba(10, 8, 6, .82) 12%, rgba(10, 8, 6, .82) 88%, var(--preto)),
+      url("../img/estampa-ouro.webp") center / 360px auto repeat;
+  }
+
+  /* abertura: botões lado a lado e destaques em grade 2x2, só com o título */
+  .abertura-acoes { display: grid; grid-template-columns: 1fr auto; gap: .9rem; align-items: center; }
+  .abertura-acoes .botao { flex: none; padding-inline: 1rem; }
+  .abertura-acoes .ic-diagonal { display: none; }
+  .abertura-acoes { gap: .75rem; }
+  .conheca { gap: .5rem; font-size: .86rem; line-height: 1.25; }
+  .conheca-circulo { width: 42px; height: 42px; }
+  .abertura-faixa { flex-direction: row; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .86rem; }
+  .destaques { grid-template-columns: 1fr 1fr; gap: 0; row-gap: 0; margin: -1.5rem 0 0; padding: 0; border-radius: 18px; overflow: hidden; }
+  .destaques li + li { border-left: 0; border-image: none; }
+  .destaques li:nth-child(even) { border-left: 1px solid var(--linha); }
+  .destaques li:nth-child(n+3) { border-top: 1px solid var(--linha); }
+  .destaques a { align-items: center; gap: .6rem; padding: .95rem .85rem; font-size: 0; }
+  .destaques .ic { width: 1.6rem; height: 1.6rem; flex: none; }
+  .destaques strong { margin: 0; font-size: .95rem; line-height: 1.2; white-space: normal; }
+
+  /* preços: selos em linha compacta e abas por grupo */
+  .selos { justify-content: flex-start; gap: .4rem; margin-top: .3rem; font-size: .78rem; }
+  .selos li { padding: .32rem .62rem; border: 1px solid var(--linha); border-radius: 999px; background: rgba(10, 8, 6, .6); }
+  .abas { display: flex; gap: .45rem; margin: 0 calc(-1 * var(--gutter)) 1.2rem; padding: 0 var(--gutter) .2rem; overflow-x: auto; scrollbar-width: none; }
+  .abas::-webkit-scrollbar { display: none; }
+  .aba { flex: none; min-height: 44px; padding: .55rem 1.05rem; border: 1px solid var(--linha); border-radius: 999px; background: rgba(10, 8, 6, .7); color: var(--texto); font: 600 .92rem/1 var(--sans); cursor: pointer; }
+  .aba[aria-pressed="true"] { border-color: transparent; background: var(--folha); background-size: 200% 100%; color: var(--preto); }
+  .tabela.com-abas .grupo { display: none; padding-bottom: 1.2rem; }
+  .tabela.com-abas .grupo.ativa { display: block; }
+  .tabela.com-abas .grupo h3 { display: none; }
+  .ritual { grid-template-columns: auto 1fr; justify-items: start; text-align: left; gap: 1rem; padding: 1.1rem; border-radius: 26px; }
+  .ritual-selo { transform: scale(.72); transform-origin: left center; margin-right: -1.6rem; }
+  .ritual-nome, .ritual-acao { justify-content: flex-start; }
+
+  /* trabalhos: rodapé da galeria centralizado */
+  .galeria-pe { justify-items: center; text-align: center; }
+
+  /* jeito da casa: passos em linhas compactas, ícone à esquerda */
+  .passos { gap: 1.2rem; }
+  .passos li { grid-template-columns: 52px 1fr; justify-items: start; column-gap: 1rem; row-gap: .25rem; text-align: left; }
+  .passo-ic { grid-row: span 2; width: 52px; height: 52px; font-size: 1.2rem; box-shadow: 0 0 0 4px var(--carvao), 0 0 0 5px rgba(201, 162, 74, .3); }
+  .passos h3 { font-size: 1.12rem; }
+  .passos p { font-size: .95rem; line-height: 1.55; }
+  .citacao { margin-top: 2rem; padding-left: 1.1rem; border-left: 2px solid var(--ouro); text-align: left; }
+  .citacao::before { display: none; }
+  .citacao p { font-size: 1.05rem; }
+
+  /* avaliações: nota em uma linha, citação menor */
+  .nota { grid-template-columns: auto 1fr; column-gap: 1rem; row-gap: .3rem; align-items: center; }
+  .nota > .etapa, .nota > .ironia, .nota > .link-ouro { grid-column: 1 / -1; }
+  .nota-num { grid-row: span 2; font-size: 4.2rem; }
+  .nota-estrelas { align-self: end; font-size: 1.15rem; }
+  .nota-txt { align-self: start; font-size: .95rem; line-height: 1.35; }
+  .depo-destaque blockquote { margin: 0; }
+  .depo-destaque p { font-size: 1.1rem; }
+  .depos li { flex-basis: 86%; padding: 1rem 1.1rem; border: 1px solid var(--linha); border-radius: 18px; background: rgba(10, 8, 6, .55); }
+
+  /* agendamento: garantias em três colunas curtas; o exemplo de conversa sai,
+     porque a última etapa já mostra a mensagem de verdade */
+  .garantias { gap: 0; padding: .3rem 1.1rem; border: 1px solid var(--linha); border-radius: 22px; background: rgba(10, 8, 6, .5); }
+  .garantias li { align-items: center; gap: .85rem; padding: .8rem 0; }
+  .garantias li + li { border-top: 1px dotted rgba(201, 162, 74, .35); }
+  .garantias .ic { width: 38px; height: 38px; padding: 9px; flex: none; }
+  .garantias span { font-size: .9rem; line-height: 1.4; }
+  .garantias strong { font-size: 1.02rem; }
+  .conversa { display: none; }
+
+  /* café: botões lado a lado */
+  .cafe-acoes { display: grid; grid-template-columns: 1fr auto; gap: .9rem; align-items: center; }
+  .cafe-acoes .botao { padding-inline: 1rem; }
+
+  /* endereço: dois botões dividindo a linha e mapa mais baixo */
+  .endereco-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .endereco-acoes .botao { justify-content: center; padding-inline: .7rem; font-size: .9rem; }
+  .mapa, .mapa iframe { min-height: 300px; }
+
+  /* rodapé: marca em cima, contato e endereço lado a lado */
+  .rodape-grade { grid-template-columns: 1fr 1fr; gap: 1.6rem 1.2rem; }
+  .rodape-col:first-child, .rodape-col:nth-child(2) { grid-column: 1 / -1; }
 }
 @media (max-width: 520px) {
-  .rodape-grade { grid-template-columns: 1fr; }
   .porta { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .dia { width: 100%; }
   .agenda { padding: 1.2rem 1rem 1.1rem; border-radius: 26px; }
@@ -1570,11 +1661,12 @@ section {
   .agenda-trilha { gap: .35rem; font-size: .78rem; }
   .agenda-trilha li:not(:last-child)::after { width: .8rem; }
   .marca-nome { font-size: 1.1rem; }
-  .destaques { grid-template-columns: 1fr; row-gap: 0; padding: .4rem 0; }
-  .destaques li + li { border-left: 0; border-top: 1px solid var(--linha); border-image: none; }
-  .destaques a { align-items: center; padding: .85rem 1.1rem; }
-  .destaques .ic { width: 1.8rem; height: 1.8rem; }
-  .destaques strong { margin-bottom: .1rem; white-space: normal; }
+}
+
+@media (max-width: 400px) {
+  .conheca-circulo { width: 38px; height: 38px; }
+  .abertura-acoes .botao, .cafe-acoes .botao { padding-inline: .8rem; font-size: .95rem; }
+  .endereco-acoes .botao { font-size: .84rem; gap: .4rem; }
 }
 
 /* ---------- movimento reduzido ---------- */
