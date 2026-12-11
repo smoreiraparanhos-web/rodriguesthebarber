@@ -74,7 +74,7 @@ faixa da abertura: atualize os dois quando mudarem no Google.
 ATUALIZAÇÕES E CACHE DO NAVEGADOR
 Sempre que mudar CSS ou JS, aumente o número ?v= em todos os lugares onde
 ele aparece (index.html, privacidade.html e os imports de js/main.js e
-js/agenda.js), por exemplo ?v=30 vira ?v=31.
+js/agenda.js), por exemplo ?v=32 vira ?v=33.
 
 FOTOS DO CAFÉ
 Provisórias, do banco gratuito Pexels (uso comercial liberado, sem crédito):
@@ -98,6 +98,8 @@ todas as seções, e deve ser mantido em qualquer seção nova:
   - poste de barbearia: nas faixas listradas;
   - ícones de ferramentas (tesoura, navalha, máquina, pente, cadeira...)
     num círculo dourado, todos no bloco <svg class="sprite"> do index.html;
+  - a parte final de cada título vai entre <em> e fica em itálico
+    laranja-dourado, como a manchete da abertura;
   - cada título tem a tesoura embaixo e uma frase irônica curta,
     em itálico dourado, depois de um bigode (classe "ironia");
   - formas arredondadas: botões em pílula, nada de caixa quadrada.

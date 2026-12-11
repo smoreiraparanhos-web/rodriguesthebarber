@@ -32,13 +32,13 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/abertura-cena.webp" imagesrcset="img/abertura-cena-480.webp 480w, img/abertura-cena.webp 940w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=31">
-  <link rel="modulepreload" href="js/whatsapp.js?v=31">
-  <link rel="modulepreload" href="js/horario.js?v=31">
-  <link rel="modulepreload" href="js/galeria.js?v=31">
-  <link rel="modulepreload" href="js/mapa.js?v=31">
-  <link rel="modulepreload" href="js/agenda.js?v=31">
-  <link rel="modulepreload" href="js/efeitos.js?v=31">
+  <link rel="stylesheet" href="css/style.css?v=32">
+  <link rel="modulepreload" href="js/whatsapp.js?v=32">
+  <link rel="modulepreload" href="js/horario.js?v=32">
+  <link rel="modulepreload" href="js/galeria.js?v=32">
+  <link rel="modulepreload" href="js/mapa.js?v=32">
+  <link rel="modulepreload" href="js/agenda.js?v=32">
+  <link rel="modulepreload" href="js/efeitos.js?v=32">
   <!-- marca que o JavaScript roda; se os módulos não confirmarem em 3 s (erro de rede, navegador antigo),
        tira a marca e todo o conteúdo aparece sem animação. Ao mudar, gere o novo sha256 (docs/SEGURANCA.md). -->
   <script>var h=document.documentElement;h.classList.add('js');setTimeout(function(){if(!h.hasAttribute('data-modulos'))h.classList.remove('js')},3000)</script>
@@ -161,12 +161,13 @@
     </section>
 
     <div class="fita-poste" aria-hidden="true"></div>
+    <div class="letreiro-servicos" aria-hidden="true"><div class="letreiro-trilho"><p><span>Degradê</span><span>Skin fade</span><span>Barba na navalha</span><span>Pigmentação</span><span>Luzes</span><span>Platinado</span><span>Freestyle</span><span>Corte infantil</span><span>Sobrancelha</span><span>Ritual Rodrigues</span></p><p><span>Degradê</span><span>Skin fade</span><span>Barba na navalha</span><span>Pigmentação</span><span>Luzes</span><span>Platinado</span><span>Freestyle</span><span>Corte infantil</span><span>Sobrancelha</span><span>Ritual Rodrigues</span></p></div></div>
 
     <!-- 1. Serviços e preços: tocar num serviço abre o WhatsApp com ele na mensagem -->
     <section class="precos textura" id="precos" aria-labelledby="precos-titulo">
       <header class="cabeca cabeca-centro">
         <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-pente"/></svg>Serviços e preços</p>
-        <h2 id="precos-titulo" class="titulo">Tabela da casa</h2>
+        <h2 id="precos-titulo" class="titulo">Tabela <em>da casa</em></h2>
         <p class="ironia">Preço na parede. Surpresa, só no espelho.</p>
         <ul class="selos">
           <li><svg class="ic" aria-hidden="true"><use href="#i-tesoura"/></svg>Visagismo incluso</li>
@@ -228,7 +229,7 @@
     <section class="trabalhos" id="trabalhos" aria-labelledby="trab-titulo">
       <header class="cabeca cabeca-centro">
         <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-espelho"/></svg>Trabalhos</p>
-        <h2 id="trab-titulo" class="titulo">Saiu da nossa cadeira</h2>
+        <h2 id="trab-titulo" class="titulo">Saiu da <em>nossa cadeira</em></h2>
         <p class="ironia">Nenhum boné foi necessário.</p>
         <p class="cabeca-texto">Degradê, freestyle, platinado, barba e corte infantil. Cada foto é um cliente de verdade, do jeito que levantou da cadeira.</p>
       </header>
@@ -322,7 +323,7 @@
       </svg>
       <header class="cabeca cabeca-centro">
         <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-cadeira"/></svg>Atendimento</p>
-        <h2 id="jeito-titulo" class="titulo">O jeito da casa</h2>
+        <h2 id="jeito-titulo" class="titulo">O jeito <em>da casa</em></h2>
         <p class="ironia">Pediu só as pontas? A gente conversa antes.</p>
         <p class="cabeca-texto">Do degradê clássico ao freestyle, da barba na toalha quente ao platinado, cada atendimento segue o mesmo cuidado, do primeiro cliente do dia ao último.</p>
       </header>
@@ -407,7 +408,7 @@
       <div class="agendar-texto">
         <header class="cabeca">
         <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendamento</p>
-        <h2 id="ag-titulo" class="titulo">Três toques e a cadeira é sua</h2>
+        <h2 id="ag-titulo" class="titulo">Três toques e a <em>cadeira é sua</em></h2>
         <p class="ironia">Marcar leva menos tempo do que adiar.</p>
         <p class="cabeca-texto">Escolha o serviço, o dia e o período. A mensagem sai pronta no WhatsApp e o horário é confirmado na conversa, sem cadastro e sem senha.</p>
       </header>
@@ -419,6 +420,7 @@
         <a class="botao botao-ouro agendar-direto" id="agendar-direto" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
       </div>
 
+      <div class="agendar-lado">
       <div class="agenda" id="agenda" hidden>
         <ol class="agenda-trilha" id="agenda-trilha">
           <li data-passo="1"><span>1</span>Serviço</li>
@@ -467,6 +469,13 @@
           <button type="button" class="agenda-recomecar" id="agenda-recomecar" hidden>Recomeçar</button>
         </div>
       </div>
+          <figure class="conversa">
+          <figcaption class="conversa-topo"><span class="conversa-avatar" aria-hidden="true">R</span><span><strong>Rodrigues TheBarber</strong>WhatsApp</span></figcaption>
+          <p class="conversa-balao conversa-cliente">Olá! 👋 Vim pelo site e quero agendar um horário.<br><br>💈 Serviço: Corte degradê (na 0 ou na 1)<br>💰 Valor: R$ 35<br>📅 Dia: sábado<br>🕐 Período: tarde<br><br>Quais horários estão livres?</p>
+          <p class="conversa-balao conversa-casa">Opa! Já te passo os horários livres de sábado à tarde. ✂️</p>
+          <p class="conversa-nota">Exemplo de conversa</p>
+        </figure>
+      </div>
     </section>
 
     <!-- 6. Café da casa -->
@@ -474,7 +483,7 @@
       <div class="cafe-texto">
         <header class="cabeca">
           <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-xicara"/></svg>Da casa</p>
-          <h2 id="cafe-titulo" class="titulo">Um café antes do corte</h2>
+          <h2 id="cafe-titulo" class="titulo">Um café <em>antes do corte</em></h2>
           <p class="ironia">Não resolve o cabelo, mas ajuda a esperar.</p>
         </header>
         <p class="cafe-desc">É assim que a gente recebe quem chega: sem pressa, com uma xícara na mão e conversa boa até a sua vez.</p>
@@ -501,7 +510,7 @@
       <div class="endereco-info">
         <header class="cabeca">
         <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-pino"/></svg>Endereço</p>
-        <h2 id="end-titulo" class="titulo">Onde fica</h2>
+        <h2 id="end-titulo" class="titulo">Onde <em>fica</em></h2>
         <p class="ironia">Fácil de achar. Difícil é sair igual.</p>
       </header>
         <address>
@@ -597,6 +606,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=31" type="module"></script>
+  <script src="js/main.js?v=32" type="module"></script>
 </body>
 </html>

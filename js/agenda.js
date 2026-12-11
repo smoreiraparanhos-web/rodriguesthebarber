@@ -3,8 +3,8 @@
 // Não pede dados pessoais, não envia nada ao site e não reserva horário: quem confirma é a barbearia.
 // Os serviços e preços são lidos da própria tabela de preços: um único lugar para manter.
 
-import { linkAgendamento, mensagemAgendamento, precoDoLink } from './whatsapp.js?v=31';
-import { proximosDias, feriado } from './horario.js?v=31';
+import { linkAgendamento, mensagemAgendamento, precoDoLink } from './whatsapp.js?v=32';
+import { proximosDias, feriado } from './horario.js?v=32';
 
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const DIAS_NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
