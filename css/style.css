@@ -132,7 +132,7 @@ section {
   padding: clamp(3.5rem, 7vw, 5.5rem) var(--gutter);
 }
 /* fundo de ponta a ponta atrás de uma seção (as seções têm largura máxima) */
-.textura::before, .jeito::before, .cafe::before, .agendar::before, .abertura::before {
+.textura::before, .jeito::before, .cafe::before, .agendar::before, .abertura::before, .trabalhos::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -747,9 +747,19 @@ section {
 /* ---------- o jeito da casa ---------- */
 
 .jeito::before {
+  /* estampa de ferramentas enviada pelo cliente (img/ferramentas-fundo.webp), bem apagada */
   background:
     radial-gradient(ellipse 50% 70% at 50% 0%, rgba(214, 172, 82, .14), transparent 70%),
-    linear-gradient(180deg, var(--preto), var(--carvao) 30%, var(--carvao) 70%, var(--preto));
+    linear-gradient(180deg, var(--preto), rgba(10, 8, 6, .86) 16%, rgba(10, 8, 6, .84) 50%, rgba(10, 8, 6, .86) 84%, var(--preto)),
+    url("../img/ferramentas-fundo.webp") center / cover no-repeat;
+}
+/* galeria: o salão da barbearia ao fundo (img/barbearia-fundo.webp), escurecido
+   para as fotos dos cortes continuarem sendo o destaque */
+.trabalhos::before {
+  background:
+    radial-gradient(ellipse 46% 34% at 50% 12%, rgba(10, 8, 6, .7), transparent 75%),
+    linear-gradient(180deg, var(--preto), rgba(10, 8, 6, .4) 12%, rgba(10, 8, 6, .4) 88%, var(--preto)),
+    url("../img/barbearia-fundo.webp") center / cover no-repeat;
 }
 .tesoura-antiga {
   position: absolute;
@@ -1604,6 +1614,16 @@ section {
   .cafe-cena { position: relative; z-index: 0; order: 2; left: auto; width: auto; margin: 1.5rem calc(-1 * var(--gutter)) 0; }
   .cafe-cena img { height: auto; -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent); }
   .cafe::before { background: linear-gradient(180deg, var(--preto), transparent 20%); }
+  .trabalhos::before {
+    background:
+      linear-gradient(180deg, var(--preto), rgba(10, 8, 6, .55) 8%, rgba(10, 8, 6, .5) 92%, var(--preto)),
+      url("../img/barbearia-fundo-960.webp") 30% 50% / cover no-repeat;
+  }
+  .jeito::before {
+    background:
+      linear-gradient(180deg, var(--preto), rgba(10, 8, 6, .86) 10%, rgba(10, 8, 6, .86) 90%, var(--preto)),
+      url("../img/ferramentas-fundo-600.webp") center / cover no-repeat;
+  }
   .porta { padding: 1.1rem 1.2rem 1.3rem; }
   .fechar { top: .5rem; right: .5rem; }
   .seta { top: auto; bottom: 3.6rem; }
