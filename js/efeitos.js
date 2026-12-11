@@ -7,7 +7,7 @@ const $ = (sel, raiz = document) => raiz.querySelector(sel);
 // A sequência de entrada só começa com a fonte e a foto prontas,
 // para o letreiro não trocar de fonte no meio da animação. Teto de 900 ms.
 function entradaDaAbertura() {
-  const retrato = $('.espelho img');
+  const retrato = $('.cena');
   Promise.race([
     Promise.all([document.fonts?.ready, retrato?.decode?.().catch(() => {})]),
     new Promise((r) => setTimeout(r, 900)),
