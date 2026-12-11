@@ -3,8 +3,8 @@
 // Não pede dados pessoais, não envia nada ao site e não reserva horário: quem confirma é a barbearia.
 // Os serviços e preços são lidos da própria tabela de preços: um único lugar para manter.
 
-import { linkAgendamento, mensagemAgendamento, precoDoLink } from './whatsapp.js?v=28';
-import { proximosDias } from './horario.js?v=28';
+import { linkAgendamento, mensagemAgendamento, precoDoLink } from './whatsapp.js?v=29';
+import { proximosDias, feriado } from './horario.js?v=29';
 
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const DIAS_NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -15,6 +15,12 @@ const PERIODOS = {
   tarde: { inicio: 12 * 60, fim: 18 * 60, frase: 'tarde, das 12h às 18h' },
   noite: { inicio: 18 * 60, fim: 20 * 60, frase: 'noite, das 18h às 20h' },
 };
+
+// o último serviço enviado fica só no aparelho de quem agendou (veja privacidade.html#ultimo-servico);
+// em janela anônima ou com o armazenamento bloqueado, o agendamento funciona igual, sem o atalho
+const CHAVE = 'rodrigues-ultimo-servico';
+const lerUltimo = () => { try { return localStorage.getItem(CHAVE) || ''; } catch { return ''; } };
+const guardarUltimo = (servico) => { try { localStorage.setItem(CHAVE, servico); } catch { /* sem armazenamento: segue sem o atalho */ } };
 
 const criar = (tag, classe, texto = '') => Object.assign(document.createElement(tag), { className: classe, textContent: texto });
 const icone = (nome) => {
@@ -80,6 +86,16 @@ export function iniciarAgenda() {
     for (const s of servicos) bloco.append(botaoServico(criar('button', 'opcao opcao-lista'), s));
     todos.append(bloco);
   }
+  // atalho para quem volta: o último serviço enviado, se ainda estiver na tabela
+  const ultimo = lerUltimo();
+  if (precos.has(ultimo)) {
+    const repetir = botaoServico(criar('button', 'opcao opcao-lista opcao-repetir'), { servico: ultimo, preco: precos.get(ultimo) });
+    const nome = repetir.querySelector('.opcao-nome');
+    nome.replaceChildren(icone('relogio'), criar('span', '', nomeCurto(ultimo)), criar('small', '', 'Repetir o último'));
+    repetir.setAttribute('aria-label', `Repetir o último serviço: ${ultimo}, ${precos.get(ultimo)}`);
+    rapidos.before(repetir);
+  }
+
   mais.addEventListener('click', () => {
     const abrir = todos.hidden;
     todos.hidden = !abrir;
@@ -103,6 +119,16 @@ export function iniciarAgenda() {
   });
   mes.textContent = [...new Set(dias.map((d) => MESES[Number(d.data.slice(5, 7)) - 1]))].join(' e ');
 
+  // aviso quando hoje não dá mais: feriado, folga ou já passou do horário
+  if (!dias[0].horas) {
+    const nomeFeriado = feriado(dias[0].data);
+    const aviso = criar('p', 'agenda-aviso');
+    aviso.append(icone('relogio'), document.createTextNode(nomeFeriado
+      ? `Hoje é feriado (${nomeFeriado}) e a casa está fechada. Escolha outro dia.`
+      : 'Hoje a casa já fechou. Escolha outro dia.'));
+    mes.after(aviso);
+  }
+
   const estado = { tela: 1, servico: '', dia: null, periodo: '' };
   const historico = [];
 
@@ -123,8 +149,9 @@ export function iniciarAgenda() {
     };
   }
 
-  function mostrar(n, { focar = true } = {}) {
+  function mostrar(n, { focar = true, voltando = false } = {}) {
     estado.tela = n;
+    agenda.classList.toggle('voltando', voltando);
     telas.forEach((t) => { t.hidden = Number(t.dataset.tela) !== n; });
     trilha.forEach((li) => {
       const p = Number(li.dataset.passo);
@@ -189,11 +216,12 @@ export function iniciarAgenda() {
     }
   });
 
-  voltar.addEventListener('click', () => mostrar(historico.pop() || 1));
+  voltar.addEventListener('click', () => mostrar(historico.pop() || 1, { voltando: true }));
+  enviar.addEventListener('click', () => guardarUltimo(estado.servico));
   recomecar.addEventListener('click', () => {
     Object.assign(estado, { servico: '', dia: null, periodo: '' });
     historico.length = 0;
-    mostrar(1);
+    mostrar(1, { voltando: true });
   });
 
   // com o agendamento na tela, o botão genérico ao lado seria repetido
