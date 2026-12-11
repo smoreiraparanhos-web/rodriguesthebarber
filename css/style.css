@@ -1391,6 +1391,28 @@ section {
 .rodape-col h2 .ic { color: var(--ouro); }
 .rodape-col a { width: fit-content; text-decoration: none; }
 .rodape-col a:hover { color: var(--ouro-claro); }
+/* redes como ícones redondos, igual aos sites profissionais; o nome fica no aria-label e no title */
+.redes { display: flex; gap: .7rem; }
+.rodape-col .rede {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(201, 162, 74, .55);
+  border-radius: 50%;
+  color: var(--ouro-claro);
+  background: rgba(0, 0, 0, .3);
+  transition: transform .16s var(--sair), background-color .2s, color .2s, border-color .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.rede .ic { width: 22px; height: 22px; }
+.rede:active { transform: scale(.94); }
+.rede:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .rodape-col .rede:hover { border-color: transparent; background: var(--folha); color: var(--preto); }
+}
+.link-insta { display: inline-flex; align-items: center; gap: .45rem; }
 .rodape-marca { justify-self: start; }
 .rodape-base {
   display: flex;
