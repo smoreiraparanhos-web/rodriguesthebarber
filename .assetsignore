@@ -5,6 +5,7 @@
 .assetsignore
 wrangler.jsonc
 node_modules
+tools
 docs
 LEIA-ME.txt
 README.md
