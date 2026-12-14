@@ -14,16 +14,26 @@ js/whatsapp.js           número do WhatsApp e mensagem de agendamento
 js/horario.js            horário de funcionamento, feriados e placa Aberto/Fechado
 js/galeria.js            galeria e foto ampliada
 js/mapa.js               mapa do Google carregado só quando a pessoa pede
-js/agenda.js             agenda: serviço, dia e horário (monta a mensagem do WhatsApp)
+js/agenda.js             agenda: serviço, dia e horário (WhatsApp ou reserva online)
+js/reserva.js            pedidos da reserva online ao banco
+js/config.js             endereço da agenda online (vazio = só WhatsApp)
+painel/                  painel do Tiago (agenda do dia, folgas, duração)
+supabase/                banco da agenda e função de aviso (não vai para o site)
+testes/                  testes automáticos (não vão para o site)
 js/efeitos.js            animações e detalhes visuais
 _headers                 cabeçalhos de segurança (só valem no Netlify/Cloudflare Pages)
 wrangler.jsonc           configuração da publicação no Cloudflare
 .assetsignore            o que não vai para o site público no Cloudflare
 docs/SEGURANCA.md        o que protege o site e o que depende de infraestrutura
 docs/DESATIVACAO-AGENDA.md  como desligar a agenda antiga e o banco (IMPORTANTE)
+docs/AGENDA.md           agenda online nova: como funciona e como ligar
 
 AGENDAMENTO
-Só pelo WhatsApp. O cliente toca num serviço da "Tabela da casa" (ou em
+Dois modos. Com js/config.js vazio (como está), só pelo WhatsApp, descrito
+abaixo. Com a agenda online ligada, o cliente reserva com nome e WhatsApp e
+o Tiago vê no painel: tudo em docs/AGENDA.md.
+
+Modo WhatsApp: O cliente toca num serviço da "Tabela da casa" (ou em
 "Agendar pelo WhatsApp") e o WhatsApp abre com a mensagem pronta.
 Na seção "Agendamento" (js/agenda.js) o cliente vê tudo numa tela só:
   1. Serviço: abas por grupo (Cortes, Barba, Pigmentação, Luzes, Ritual)
@@ -36,7 +46,7 @@ Na seção "Agendamento" (js/agenda.js) o cliente vê tudo numa tela só:
 Ao lado (no celular, embaixo) fica o resumo, com o botão que diz o que falta;
 tocado antes da hora, ele leva até o que falta. Quem já agendou encontra o
 último serviço marcado.
-O horário é combinado e confirmado na conversa. O site não guarda nada.
+No modo WhatsApp, o horário é combinado e confirmado na conversa e o site não guarda nada.
 
 A mensagem tem um ícone e uma informação por linha, com o preço da tabela.
 Cada linha só aparece se o cliente escolheu aquilo:

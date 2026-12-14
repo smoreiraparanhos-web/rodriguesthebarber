@@ -1,0 +1,155 @@
+# Agenda online e painel do Tiago
+
+O cliente escolhe serviço, dia e horário no site, deixa nome e WhatsApp e o horário fica reservado.
+O Tiago recebe um aviso (WhatsApp ou e-mail) e vê tudo no painel, em `/painel/`.
+
+Enquanto `js/config.js` estiver vazio, nada disso liga: o site funciona como antes, só pelo WhatsApp.
+Se o banco sair do ar, o site também volta sozinho para o WhatsApp. Isso é de propósito: a agenda
+online nunca pode ser o motivo de um cliente não conseguir marcar.
+
+## Como funciona
+
+```
+Cliente no site ──(1) agenda_publica──▶ Supabase: só os horários ocupados, sem nomes
+                └─(2) reservar────────▶ Supabase: confere tudo e grava a reserva
+                                            │
+                                            └─(3) webhook ──▶ função avisar-tiago ──▶ WhatsApp ou e-mail do Tiago
+Tiago no painel ──(4) login + consultas──▶ Supabase: só entra quem está na tabela admins
+```
+
+| Arquivo | O que faz |
+| --- | --- |
+| `supabase/agenda.sql` | Tabelas, permissões e funções do banco. Pode rodar de novo sem perder nada. |
+| `js/config.js` | Endereço do projeto e chave pública. Vazio = só WhatsApp. |
+| `js/reserva.js` | Os dois pedidos que o site faz ao banco. |
+| `js/agenda.js` | A tela de agendamento, nos dois modos. |
+| `painel/` | Painel do Tiago: agenda do dia, folgas e duração de cada serviço. |
+| `supabase/functions/avisar-tiago/` | Aviso de reserva nova. |
+| `testes/` | 38 testes: banco, site, painel e aviso. |
+
+## Por que foi feito assim
+
+**O banco decide, não o navegador.** Qualquer pessoa pode abrir o console do navegador e chamar o
+Supabase direto, com a chave pública. Por isso o site não escreve nas tabelas: ele só chama duas
+funções (`agenda_publica` e `reservar`), que rodam dentro do banco e conferem tudo de novo: horário de
+funcionamento, feriado, bloqueio, antecedência, limite por telefone. As tabelas em si ficam fechadas
+para visitantes.
+
+**Dois clientes no mesmo horário é impossível, não só improvável.** A tabela `agendamentos` tem uma
+restrição (`exclude using gist`) que proíbe duas reservas ativas se cruzarem no tempo. Se duas pessoas
+tocarem em "Reservar" no mesmo segundo, o próprio Postgres deixa uma passar e recusa a outra, que vê
+"Alguém acabou de marcar esse horário".
+
+**RLS (Row Level Security) para o painel.** O painel lê as tabelas direto, mas cada tabela tem uma
+regra: só passa quem está em `admins`. Uma conta qualquer que conseguisse entrar veria a agenda vazia.
+
+**Sem biblioteca do Supabase.** O site e o painel falam com o Supabase com `fetch`, em poucos pedidos
+HTTP. Assim a CSP continua só com scripts do próprio site, e não há código de terceiros para atualizar.
+
+**A CSP libera `https://*.supabase.co`.** O endereço exato do projeto só existe depois que ele for
+criado. Quando estiver no ar, troque `*.supabase.co` pelo endereço exato em `index.html`,
+`painel/index.html` e `_headers`: fica mais fechado.
+
+**Pedido repetido não duplica.** Cada tentativa de reserva leva um código único (`pedido`). Se a
+internet cair depois que o banco gravou e o cliente tocar de novo, o banco devolve a mesma reserva.
+
+## Como ligar (passos que precisam da conta do Samuel)
+
+Nada abaixo foi feito por mim: são contas e termos que só o dono pode aceitar.
+
+### 1. Projeto novo no Supabase
+
+Use um projeto novo, não o antigo (`ximxfdicxakxgmlswqly`), que está pausado e ainda guarda os pedidos
+da agenda anterior (veja `DESATIVACAO-AGENDA.md`).
+
+1. Em supabase.com, **New project**. Região: **South America (São Paulo)**. Guarde a senha do banco.
+2. **SQL Editor > New query**: cole todo o `supabase/agenda.sql` e clique em **Run**.
+3. **Authentication > Sign In / Providers**: deixe **Email** ligado e **desligue "Allow new users to sign up"**.
+   Ninguém precisa criar conta: só o Tiago entra, e a conta dele você cria no passo 4.
+4. **Authentication > Users > Add user > Create new user**: e-mail do Tiago e uma senha forte,
+   com **Auto Confirm User** marcado. Copie o **UID** que aparece na lista.
+5. No SQL Editor, rode (trocando o UID):
+   ```sql
+   insert into public.admins (user_id, nome) values ('COLE-O-UID-AQUI', 'Tiago');
+   ```
+6. **Project Settings > API Keys**: copie a **Project URL** e a chave **publishable** (ou `anon`).
+   Cole em `js/config.js`. Nunca use a chave **secret** ou `service_role`: ela passa por cima de todas
+   as regras e não pode ir para o site.
+
+Depois de publicar, teste: marque um horário pelo site, entre no painel com a conta do Tiago, confirme
+e cancele.
+
+### 2. Aviso por e-mail (o mais simples)
+
+1. Crie conta no Resend (resend.com), verifique o domínio do site e gere uma API key.
+2. Instale o Supabase CLI no computador e rode, na pasta do repositório:
+   ```
+   supabase login
+   supabase link --project-ref SEU-PROJETO
+   supabase secrets set AVISO_SEGREDO=UMA-SENHA-LONGA-E-ALEATORIA \
+     RESEND_API_KEY=... AVISO_EMAIL_DE=agenda@seudominio.com.br AVISO_EMAIL_PARA=email-do-tiago \
+     PAINEL_URL=https://seudominio.com.br/painel/
+   supabase functions deploy avisar-tiago --no-verify-jwt
+   ```
+   `--no-verify-jwt` porque quem chama a função é o próprio banco, que se identifica pelo
+   cabeçalho `x-aviso-segredo`, conferido dentro da função.
+3. **Database > Webhooks > Create a new hook**: tabela `agendamentos`, evento **Insert**, tipo
+   **Supabase Edge Functions**, função `avisar-tiago`, método POST. Em **HTTP Headers**, adicione
+   `x-aviso-segredo` com o mesmo valor de `AVISO_SEGREDO`.
+
+### 3. Aviso no WhatsApp do Tiago (oficial, da Meta)
+
+Precisa de um número que **ainda não esteja no WhatsApp** (um chip novo serve) e de uma conta
+empresarial na Meta no nome da barbearia. Custa centavos por aviso (cobrado pela Meta, em dólar).
+
+1. Em business.facebook.com, crie o portfólio empresarial da barbearia.
+2. Em developers.facebook.com, crie um app do tipo **Business** e adicione o produto **WhatsApp**.
+3. Cadastre e verifique o número novo. Anote o **Phone number ID**.
+4. Em **WhatsApp Manager > Modelos de mensagem**, crie o modelo:
+   - nome `nova_reserva`, categoria **Utilidade**, idioma **Português (BR)**;
+   - corpo: `Nova reserva pelo site: {{1}}, {{2}}, {{3}} às {{4}}. WhatsApp do cliente: {{5}}. Pedido nº {{6}}.`
+   - exemplos: `João Pedro`, `Corte do jaca`, `terça, 15/12`, `14h30`, `(51) 97777-1234`, `427`.
+5. Crie um **usuário do sistema** com acesso ao app e gere um **token permanente** com a permissão
+   `whatsapp_business_messaging`. Cadastre a forma de pagamento.
+6. Guarde os segredos e publique de novo:
+   ```
+   supabase secrets set WHATSAPP_TOKEN=... WHATSAPP_PHONE_ID=... TIAGO_WHATSAPP=5551994659011 \
+     WHATSAPP_TEMPLATE=nova_reserva WHATSAPP_API_VERSAO=v24.0
+   supabase functions deploy avisar-tiago --no-verify-jwt
+   ```
+   Confira em developers.facebook.com qual é a versão atual da Graph API e ajuste
+   `WHATSAPP_API_VERSAO` se precisar.
+
+Com os dois configurados, vai o WhatsApp; se ele falhar, vai o e-mail. Os registros ficam em
+**Edge Functions > avisar-tiago > Logs**.
+
+## Custos
+
+- Supabase grátis: 2 projetos, 500 MB. Projeto grátis **pausa depois de 7 dias sem uso**. Se pausar,
+  o site volta sozinho para o WhatsApp até alguém reativar no painel do Supabase. Para não pausar
+  nunca, o plano Pro custa US$ 25 por mês.
+- Resend: tem plano grátis para poucos e-mails por dia.
+- WhatsApp da Meta: cobrança por mensagem de utilidade, centavos de dólar cada.
+
+## Manutenção
+
+- **Horário de funcionamento:** muda em dois lugares, `js/horario.js` (o que o site mostra) e a tabela
+  `expediente` no banco (o que o banco aceita).
+- **Feriados:** também em dois lugares, `js/horario.js` e a função `eh_feriado` em `agenda.sql`.
+  O teste "feriados do banco batem com os de js/horario.js" avisa se ficarem diferentes.
+- **Serviços e preços:** continuam só no `index.html`. A duração de cada um o Tiago ajusta no painel,
+  aba **Duração** (o padrão é 30 minutos).
+- **Dados dos clientes:** reservas são apagadas 6 meses depois do horário, toda vez que o Tiago entra
+  no painel (`limpar_antigos`). Foi isso que a página de privacidade prometeu.
+
+## Testes
+
+```
+cd testes
+npm install
+npm test
+```
+
+Rodam no próprio Node, sem internet e sem conta: o banco num Postgres embutido (PGlite), o site e o
+painel num navegador simulado (jsdom), e o aviso com a Meta e o Resend imitados. Não substituem
+testar no celular de verdade depois de ligar.

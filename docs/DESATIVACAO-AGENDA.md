@@ -1,6 +1,7 @@
 # Desativação da agenda antiga
 
-O site é estático e agenda só pelo WhatsApp. Não tem formulário, painel, login nem banco de dados.
+Este documento é sobre a agenda **antiga**, removida em 1/12/2026. A agenda nova (dezembro de 2026)
+usa um projeto Supabase **novo** e está em `AGENDA.md`; nada aqui se aplica a ela.
 Este documento registra o que a agenda antiga usava, o que já foi desligado e o que ainda falta.
 Ele não vai para o site público (veja `_config.yml`).
 

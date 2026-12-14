@@ -3,8 +3,9 @@
 ## Como o site funciona
 
 O site é estático: HTML, CSS, JavaScript, fontes e fotos, todos servidos pelo GitHub Pages.
-Não há formulário, login, banco de dados, cookies ou ferramentas de rastreamento.
-O agendamento é feito no WhatsApp: os botões só abrem a conversa com uma mensagem pronta.
+Não há cookies nem ferramentas de rastreamento. Enquanto `js/config.js` estiver vazio, também não há
+formulário, login nem banco: o agendamento é feito no WhatsApp, com uma mensagem pronta.
+A agenda online (reserva pelo site e painel do Tiago) e o que a protege estão em `AGENDA.md`.
 
 Superfície de ataque que sobra:
 
