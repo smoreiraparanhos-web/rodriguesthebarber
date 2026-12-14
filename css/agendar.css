@@ -1,0 +1,70 @@
+/* Página só de agendamento (agendar.html), o link do QR code da placa.
+   Vem depois do style.css e não muda o visual da casa: só aumenta o que se toca e o que se lê,
+   para quem marca pelo celular, muitas vezes com uma mão só e sem óculos.
+   Alvos de toque de 48 px para cima (o mínimo recomendado é 44) e letra um pouco maior. */
+
+.pagina-agendar { padding-top: 4.6rem; }
+.pagina-agendar .botao-topo { display: inline-flex; }
+
+.pagina-agendar .agendar { padding-top: clamp(1.8rem, 4vw, 3rem); gap: clamp(1.3rem, 3vw, 2rem); }
+.pagina-agendar .cabeca { margin-bottom: 0; }
+.pagina-agendar .cabeca-texto { font-size: 1.12rem; }
+.pagina-agendar .agendar-direto { min-height: 64px; }
+
+/* ---------- agenda com alvos maiores ---------- */
+
+.pagina-agendar .agenda-titulo { font-size: 1.45rem; }
+.pagina-agendar .agenda-num { width: 32px; height: 32px; font-size: .95rem; }
+.pagina-agendar .agenda-filtro { min-height: 48px; font-size: clamp(.86rem, 3.8vw, .98rem); }
+.pagina-agendar .linha-servico { min-height: 62px; padding-block: .7rem; }
+.pagina-agendar .linha-nome { font-size: 1.08rem; }
+.pagina-agendar .linha-nome small { font-size: .86rem; }
+.pagina-agendar .linha-preco { font-size: 1.15rem; }
+.pagina-agendar .dia-opcao { min-height: 78px; }
+.pagina-agendar .dia-sem { font-size: .78rem; }
+.pagina-agendar .dia-num { font-size: 1.6rem; }
+.pagina-agendar .dia-fechado { font-size: .68rem; }
+.pagina-agendar .turno-nome { font-size: .8rem; }
+.pagina-agendar .turno-grade { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: .5rem; }
+.pagina-agendar .hora-opcao { min-height: 54px; font-size: 1.08rem; }
+.pagina-agendar .agenda-aviso { font-size: .95rem; }
+.pagina-agendar .resumo-linhas dd { font-size: 1.2rem; }
+.pagina-agendar .resumo-linhas dd.vazio { font-size: 1rem; }
+.pagina-agendar .agenda-enviar { min-height: 64px; font-size: 1.05rem; }
+.pagina-agendar .agenda-nota { font-size: .92rem; }
+.pagina-agendar .campo input { min-height: 54px; font-size: 1.05rem; }
+
+/* ---------- conversa e dados da casa ---------- */
+
+.agendar-conversa { display: flex; align-items: center; justify-content: center; gap: .55rem; color: var(--texto); font-size: 1.05rem; text-align: center; }
+.agendar-conversa .ic { width: 1.4rem; height: 1.4rem; color: var(--ouro); }
+.agendar-conversa .link-ouro { white-space: nowrap; }
+
+.agendar-casa {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--linha);
+}
+.agendar-casa li { display: flex; align-items: flex-start; gap: .8rem; color: var(--texto); line-height: 1.55; }
+.agendar-casa .ic { width: 1.5rem; height: 1.5rem; margin-top: .05rem; color: var(--ouro); }
+.agendar-casa .link-ouro { display: inline-block; margin-top: .3rem; }
+
+.agendar-rodape {
+  padding: 1.4rem var(--gutter) calc(1.8rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--linha);
+  color: var(--cinza);
+  font-size: .9rem;
+  text-align: center;
+}
+.agendar-rodape a { color: var(--ouro-claro); }
+
+@media (max-width: 760px) {
+  .pagina-agendar .agendar-direto { justify-self: stretch; }
+  .agendar-casa { grid-template-columns: minmax(0, 1fr); }
+  .agendar-casa .link-ouro { display: block; }
+}
+@media (max-width: 520px) {
+  .pagina-agendar .marca-nome small { display: none; }
+}
