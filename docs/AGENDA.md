@@ -24,9 +24,10 @@ Tiago no painel ──(4) login + consultas──▶ Supabase: só entra quem es
 | `js/reserva.js` | Os dois pedidos que o site faz ao banco. |
 | `js/agenda.js` | A tela de agendamento, nos dois modos. |
 | `agendar.html`, `js/agendar.js`, `css/agendar.css` | A página só de agendamento (`/agendar`), o link do QR code. |
-| `painel/` | Painel do Tiago: agenda do dia, folgas e duração de cada serviço. |
+| `painel/` | Painel do Tiago: pedidos para confirmar, a semana, o dia com horários livres, folgas e tempo de cada serviço. |
+| `.github/workflows/manter-agenda.yml` | Consulta diária que impede o Supabase grátis de pausar. |
 | `supabase/functions/avisar-tiago/` | Aviso de reserva nova. |
-| `testes/` | 51 testes: banco, site, página de agendamento, painel e aviso. |
+| `testes/` | 58 testes: banco, site, página de agendamento, painel e aviso. |
 
 ## Página só de agendamento: rodriguesthebarber.com.br/agendar
 
@@ -141,9 +142,12 @@ Com os dois configurados, vai o WhatsApp; se ele falhar, vai o e-mail. Os regist
 
 ## Custos
 
-- Supabase grátis: 2 projetos, 500 MB. Projeto grátis **pausa depois de 7 dias sem uso**. Se pausar,
-  o site volta sozinho para o WhatsApp até alguém reativar no painel do Supabase. Para não pausar
-  nunca, o plano Pro custa US$ 25 por mês.
+- Supabase grátis: 2 projetos, 500 MB. Projeto grátis **pausa depois de 7 dias sem uso**. A rotina
+  `manter-agenda.yml` faz uma consulta por dia para isso não acontecer, e se ela falhar o GitHub manda
+  e-mail ao dono do repositório. Atenção: o GitHub desliga rotinas agendadas de repositório público
+  depois de 60 dias sem nenhum commit; se chegar o e-mail avisando, é só religar na aba Actions.
+  Se mesmo assim pausar, o site volta sozinho para o WhatsApp até alguém reativar no Supabase.
+  Para não depender disso, o plano Pro custa US$ 25 por mês.
 - Resend: tem plano grátis para poucos e-mails por dia.
 - WhatsApp da Meta: cobrança por mensagem de utilidade, centavos de dólar cada.
 
@@ -153,8 +157,12 @@ Com os dois configurados, vai o WhatsApp; se ele falhar, vai o e-mail. Os regist
   `expediente` no banco (o que o banco aceita).
 - **Feriados:** também em dois lugares, `js/horario.js` e a função `eh_feriado` em `agenda.sql`.
   O teste "feriados do banco batem com os de js/horario.js" avisa se ficarem diferentes.
-- **Serviços e preços:** continuam só no `index.html`. A duração de cada um o Tiago ajusta no painel,
-  aba **Duração** (o padrão é 30 minutos).
+- **Serviços e preços:** continuam só no `index.html`. O tempo de cada um o Tiago ajusta no painel,
+  aba **Tempos** (o padrão é 30 minutos). O tempo fica ligado ao nome: se o nome de um serviço mudar na
+  tabela, o nome novo volta para 30 minutos e o painel marca a aba com um ponto vermelho, listando o
+  nome antigo para apagar.
+- **Feriados fora da lista** (Carnaval, vésperas de Natal e Ano-Novo, feriado da cidade): o Tiago
+  bloqueia na aba **Folgas**, que também mostra os próximos feriados em que o site já fecha sozinho.
 - **Dados dos clientes:** reservas são apagadas 6 meses depois do horário, toda vez que o Tiago entra
   no painel (`limpar_antigos`). Foi isso que a página de privacidade prometeu.
 

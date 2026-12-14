@@ -1,0 +1,34 @@
+name: Manter a agenda acordada
+
+# O plano grátis do Supabase pausa o projeto depois de 7 dias sem uso, e aí o site para de
+# mostrar horários. Esta rotina faz uma vez por dia a mesma consulta pública que o site faz
+# (horários ocupados, sem nome nem telefone de cliente), para isso não acontecer.
+# Se a consulta falhar, o GitHub manda e-mail ao dono do repositório: serve também de alarme.
+
+on:
+  schedule:
+    - cron: '17 11 * * *' # todo dia às 8h17 em Brasília
+  workflow_dispatch: # botão "Run workflow" na aba Actions, para testar na hora
+
+permissions:
+  contents: read
+
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: js/config.js
+          sparse-checkout-cone-mode: false
+      - name: Consultar os horários da agenda
+        run: |
+          # endereço e chave pública vêm do próprio site, então trocar o projeto não exige mexer aqui
+          url=$(grep -oP "url:\s*'\K[^']+" js/config.js)
+          chave=$(grep -oP "chave:\s*'\K[^']+" js/config.js)
+          if [ -z "$url" ] || [ -z "$chave" ]; then echo "js/config.js está sem endereço ou chave"; exit 1; fi
+          curl --fail-with-body -sS --retry 3 --retry-delay 30 --retry-all-errors \
+            -X POST "$url/rest/v1/rpc/agenda_publica" \
+            -H "apikey: $chave" -H "Content-Type: application/json" -d '{"p_dias":1}' \
+            -o /dev/null -w "A agenda respondeu com o código %{http_code}\n"
