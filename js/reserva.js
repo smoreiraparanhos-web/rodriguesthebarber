@@ -3,7 +3,7 @@
 //   reservar:       cria a reserva. O banco confere tudo de novo, porque qualquer um pode chamá-lo.
 // Sem biblioteca: são dois pedidos HTTP, e o site continua sem código de terceiros.
 
-import { SUPABASE } from './config.js?v=42';
+import { SUPABASE } from './config.js?v=47';
 
 const ESPERA = 8000; // ms: depois disso, o site desiste e oferece o WhatsApp
 

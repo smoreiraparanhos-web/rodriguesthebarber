@@ -1,7 +1,7 @@
 // Painel do Tiago: a agenda do dia, folgas e a duração de cada serviço.
 // Tudo o que vem do banco entra na tela como texto (textContent), nunca como HTML.
 
-import * as api from './api.js?v=42';
+import * as api from './api.js?v=47';
 import { feriado } from '../js/horario.js?v=42';
 
 const $ = (id) => document.getElementById(id);

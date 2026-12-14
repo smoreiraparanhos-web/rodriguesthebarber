@@ -9,6 +9,6 @@
 //        Ela é feita para ficar no navegador: quem protege os dados são as regras do banco
 //        (supabase/agenda.sql). Nunca coloque aqui a chave "secret" ou "service_role".
 export const SUPABASE = {
-  url: '',
-  chave: '',
+  url: 'https://bxajdvsbfnysuqbhroso.supabase.co',
+  chave: 'sb_publishable_FEC9-VIl4NX_EV3gahnaDA_kVQ2B5Pi',
 };

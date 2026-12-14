@@ -7,7 +7,7 @@
 // Quem protege os dados não é este arquivo: é o banco (RLS em supabase/agenda.sql).
 // Mesmo que alguém mexa aqui pelo navegador, sem ser admin o banco não devolve nada.
 
-import { SUPABASE } from '../js/config.js?v=42';
+import { SUPABASE } from '../js/config.js?v=47';
 
 const CHAVE = 'rodrigues-painel-sessao';
 const ESPERA = 10000;
