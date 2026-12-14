@@ -23,9 +23,25 @@ Tiago no painel ──(4) login + consultas──▶ Supabase: só entra quem es
 | `js/config.js` | Endereço do projeto e chave pública. Vazio = só WhatsApp. |
 | `js/reserva.js` | Os dois pedidos que o site faz ao banco. |
 | `js/agenda.js` | A tela de agendamento, nos dois modos. |
+| `agendar.html`, `js/agendar.js`, `css/agendar.css` | A página só de agendamento (`/agendar`), o link do QR code. |
 | `painel/` | Painel do Tiago: agenda do dia, folgas e duração de cada serviço. |
 | `supabase/functions/avisar-tiago/` | Aviso de reserva nova. |
-| `testes/` | 38 testes: banco, site, painel e aviso. |
+| `testes/` | 46 testes: banco, site, página de agendamento, painel e aviso. |
+
+## Página só de agendamento: rodriguesthebarber.com.br/agendar
+
+É o link para pôr no QR code da placa, na mensagem automática do WhatsApp, no perfil do Google e na
+bio do Instagram. Abre direto na escolha de serviço, dia e horário, com os botões maiores que os da
+página inicial, para quem marca pelo celular sem óculos.
+
+Hoje (sem `js/config.js`) ela termina no WhatsApp: a mensagem sai pronta com serviço, valor, dia e
+horário, e o Tiago confirma na conversa. Quando a agenda for ligada, a mesma página passa a reservar
+de verdade, com nome e WhatsApp, sem mudar nada nela.
+
+**Ela não repete nada.** A página busca o `index.html` e reaproveita de lá a agenda e a tabela de
+preços. Mudou um preço ou um serviço no `index.html`, a página de agendamento já mostra o novo. Se o
+`index.html` não chegar, fica o botão grande "Agendar pelo WhatsApp", que funciona até sem JavaScript.
+Os testes conferem que o horário e o endereço escritos nela batem com os do `index.html`.
 
 ## Por que foi feito assim
 

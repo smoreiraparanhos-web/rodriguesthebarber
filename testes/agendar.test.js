@@ -1,0 +1,148 @@
+// Testes da página só de agendamento (agendar.html, js/agendar.js) num navegador simulado (jsdom).
+// Conferem que ela monta a agenda a partir do index.html, sem repetir serviços nem preços,
+// e que, se o index.html não chegar, fica o botão do WhatsApp.
+// Rodar: cd testes && npm install && npm test
+
+import { test, beforeEach, afterEach, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { JSDOM } from 'jsdom';
+import { SUPABASE } from '../js/config.js?v=42';
+
+const ler = (arquivo) => readFile(new URL(`../${arquivo}`, import.meta.url), 'utf8');
+const PAGINA = await ler('agendar.html');
+const SITE = await ler('index.html');
+const AGORA = Date.parse('2026-12-14T13:00:00Z'); // segunda, 10h em Brasília
+const ENDERECO = 'https://rodriguesthebarber.com.br/agendar';
+
+let buscas; // endereços que a página pediu
+let responderSite; // () => { status, texto } | Error
+let carregamento = 0;
+
+async function abrirPagina() {
+  const dom = new JSDOM(PAGINA, { url: ENDERECO, pretendToBeVisual: true });
+  const w = dom.window;
+  w.HTMLElement.prototype.scrollIntoView = () => {};
+  w.matchMedia = () => ({ matches: true });
+  Object.assign(globalThis, {
+    window: w, document: w.document, localStorage: w.localStorage, location: w.location,
+    DOMParser: w.DOMParser, innerHeight: 800, matchMedia: w.matchMedia,
+  });
+  // cada teste carrega o módulo de novo, como um visitante novo abrindo a página
+  const { pronta } = await import(`../js/agendar.js?teste=${++carregamento}`);
+  await pronta;
+  return w.document;
+}
+
+beforeEach(() => {
+  mock.timers.enable({ apis: ['Date'], now: AGORA });
+  mock.method(console, 'error', () => {});
+  buscas = [];
+  responderSite = () => ({ status: 200, texto: SITE });
+  globalThis.fetch = async (url) => {
+    buscas.push(String(url));
+    const r = responderSite();
+    if (r instanceof Error) throw r;
+    return { ok: r.status < 300, status: r.status, text: async () => r.texto };
+  };
+  SUPABASE.url = '';
+  SUPABASE.chave = '';
+});
+afterEach(() => { mock.timers.reset(); mock.restoreAll(); });
+
+const $ = (id) => document.getElementById(id);
+const clicar = (el) => el.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+const servicosDoSite = [...new JSDOM(SITE).window.document.querySelectorAll('#precos [data-servico]')].map((a) => a.dataset.servico);
+
+test('monta a agenda com os serviços e preços do index.html, sem repetir nada', async () => {
+  await abrirPagina();
+  assert.deepEqual(buscas, ['https://rodriguesthebarber.com.br/']);
+  assert.ok(!$('agenda').hidden, 'a agenda aparece');
+  assert.ok($('agendar-direto').hidden, 'o botão de reserva sai quando a agenda aparece');
+  assert.ok(!$('agendar-conversa').hidden, 'o link para só conversar aparece');
+  const servicos = [...document.querySelectorAll('.linha-servico')].map((b) => b.dataset.servico);
+  assert.deepEqual(servicos, servicosDoSite);
+  // o HTML da página não traz nenhum serviço nem preço escrito à mão
+  assert.doesNotMatch(PAGINA, /data-servico|R\$/);
+});
+
+test('escolha completa: a mensagem sai pronta no WhatsApp com serviço, valor, dia e horário', async () => {
+  await abrirPagina();
+  clicar(document.querySelector('.linha-servico[data-servico="Skin fade navalhado"]'));
+  clicar(document.querySelector('.dia-opcao[data-data="2026-12-15"]'));
+  clicar([...document.querySelectorAll('.hora-opcao')].find((b) => b.dataset.min === String(14 * 60)));
+  const link = new URL($('agenda-enviar').href);
+  assert.equal(link.origin + link.pathname, 'https://api.whatsapp.com/send');
+  assert.equal(link.searchParams.get('phone'), '5551994659011');
+  const texto = link.searchParams.get('text');
+  assert.match(texto, /Serviço: Skin fade navalhado/);
+  assert.match(texto, /Valor: R\$ 40/);
+  assert.match(texto, /Dia: amanhã, terça, 15\/12/);
+  assert.match(texto, /Horário: 14h/);
+  assert.equal($('agenda-enviar').getAttribute('aria-disabled'), 'false');
+});
+
+test('ícones da agenda chegam do index.html, sem repetir os que a página já tem', async () => {
+  await abrirPagina();
+  const usados = new Set([...document.querySelectorAll('use')].map((u) => u.getAttribute('href').slice(1)));
+  for (const id of usados) assert.ok(document.getElementById(id), `falta o ícone ${id}`);
+  const ids = [...document.querySelectorAll('.sprite symbol')].map((s) => s.id);
+  assert.equal(new Set(ids).size, ids.length, 'nenhum ícone repetido');
+});
+
+test('index.html fora do ar: fica o botão do WhatsApp com a mensagem pronta', async () => {
+  responderSite = () => ({ status: 503, texto: '' });
+  await abrirPagina();
+  assert.equal($('agenda'), null);
+  assert.ok(!$('agendar-direto').hidden);
+  assert.match($('agendar-direto').href, /^https:\/\/api\.whatsapp\.com\/send\?phone=5551994659011&text=/);
+  assert.ok($('agendar-conversa').hidden);
+});
+
+test('sem rede: também fica o botão do WhatsApp', async () => {
+  responderSite = () => new TypeError('Failed to fetch');
+  await abrirPagina();
+  assert.equal($('agenda'), null);
+  assert.ok(!$('agendar-direto').hidden);
+});
+
+test('com a agenda ligada ao banco, a página reserva como a página inicial', async () => {
+  SUPABASE.url = 'https://abcdefgh.supabase.co';
+  SUPABASE.chave = 'chave-publica-de-teste-bem-comprida';
+  globalThis.fetch = async (url) => {
+    buscas.push(String(url));
+    if (String(url).includes('/rpc/agenda_publica')) return { ok: true, status: 200, json: async () => ({ ocupados: [], duracoes: {}, expediente: {} }) };
+    return { ok: true, status: 200, text: async () => SITE };
+  };
+  await abrirPagina();
+  assert.ok(!$('agenda-form').hidden, 'aparece o formulário de reserva');
+  assert.ok($('agenda-enviar').hidden, 'some o botão do WhatsApp da agenda');
+  assert.match($('ag-texto').textContent, /reservado na hora/);
+});
+
+test('o HTML da página segue as regras do site', () => {
+  const doc = new JSDOM(PAGINA).window.document;
+  // nenhum script na própria página: a CSP só aceita arquivos do site
+  assert.equal(doc.querySelectorAll('script:not([src])').length, 0);
+  const csp = doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
+  assert.match(csp, /script-src 'self';/);
+  assert.match(csp, /connect-src 'self' https:\/\/\*\.supabase\.co/);
+  assert.equal(doc.querySelector('link[rel="canonical"]').href, ENDERECO);
+  // sem JavaScript, os ícones da página existem
+  for (const u of doc.querySelectorAll('use')) assert.ok(doc.getElementById(u.getAttribute('href').slice(1)), u.getAttribute('href'));
+  // o mesmo ?v= do CSS e do módulo da agenda na página inicial e nesta: quem aumentar lá aumenta aqui
+  for (const arquivo of ['css/style.css', 'js/agenda.js']) {
+    const versao = (html) => html.match(new RegExp(`${arquivo.replace(/[./]/g, '\\$&')}\\?v=(\\d+)`))[1];
+    assert.equal(versao(PAGINA), versao(SITE), arquivo);
+  }
+});
+
+test('horário e endereço da página batem com os do index.html', () => {
+  const ld = JSON.parse(new JSDOM(SITE).window.document.querySelector('script[type="application/ld+json"]').textContent);
+  const semana = ld.openingHoursSpecification.find((h) => Array.isArray(h.dayOfWeek));
+  const domingo = ld.openingHoursSpecification.find((h) => h.dayOfWeek === 'Sunday');
+  const h = (hhmm) => `${Number(hhmm.slice(0, 2))}h`;
+  assert.match(PAGINA, new RegExp(`Segunda a sábado, das ${h(semana.opens)} às ${h(semana.closes)}`));
+  assert.match(PAGINA, new RegExp(`Domingo, das ${h(domingo.opens)} às ${h(domingo.closes)}`));
+  assert.ok(PAGINA.includes(ld.address.streetAddress.split(' - ')[0]), 'mesma rua e número');
+});

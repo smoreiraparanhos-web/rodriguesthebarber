@@ -58,12 +58,14 @@ const detalhe = (servico) => (servico.match(/\(([^)]*)\)\s*$/) || [])[1] || '';
 const nomeFiltro = (grupo) => ({ 'Barba e alinhamento': 'Barba', 'Luzes e cor': 'Luzes', Completo: 'Ritual' }[grupo] || grupo);
 
 // serviços da tabela, por grupo: [{ grupo, servicos: [{ servico, preco }] }]
-function servicosDaTabela() {
-  const grupos = [...document.querySelectorAll('#precos .grupo')].map((g) => ({
+// fonte: o documento que tem a tabela de preços (#precos). Na página inicial é ela mesma;
+// a página de agendamento (agendar.html) passa o index.html que acabou de buscar.
+function servicosDaTabela(fonte) {
+  const grupos = [...fonte.querySelectorAll('#precos .grupo')].map((g) => ({
     grupo: g.querySelector('h3').textContent.trim(),
     servicos: [...g.querySelectorAll('a[data-servico]')].map((a) => ({ servico: a.dataset.servico, preco: precoDoLink(a) })),
   }));
-  const ritual = document.querySelector('#precos .ritual[data-servico]');
+  const ritual = fonte.querySelector('#precos .ritual[data-servico]');
   if (ritual) grupos.push({ grupo: 'Completo', servicos: [{ servico: ritual.dataset.servico, preco: precoDoLink(ritual) }] });
   return grupos.filter((g) => g.servicos.length);
 }
@@ -81,7 +83,7 @@ function linhaServico({ servico, preco }) {
   return b;
 }
 
-export async function iniciarAgenda() {
+export async function iniciarAgenda({ fonte = document } = {}) {
   const agenda = document.getElementById('agenda');
   if (!agenda) return;
   const $ = (id) => document.getElementById(id);
@@ -100,7 +102,7 @@ export async function iniciarAgenda() {
   const duracao = () => (online.ativo && online.duracoes[estado.servico]) || INTERVALO;
 
   // ---------- 1. serviço: abas por grupo e, em cada uma, as linhas do cardápio ----------
-  const grupos = servicosDaTabela();
+  const grupos = servicosDaTabela(fonte);
   const precos = new Map(grupos.flatMap((g) => g.servicos.map((s) => [s.servico, s.preco])));
   const grupoDe = new Map(grupos.flatMap((g, i) => g.servicos.map((s) => [s.servico, i])));
   const paineis = grupos.map(({ grupo, servicos }, i) => {
