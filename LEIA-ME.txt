@@ -17,6 +17,8 @@ js/mapa.js               mapa do Google carregado só quando a pessoa pede
 js/agenda.js             agenda: serviço, dia e horário (monta a mensagem do WhatsApp)
 js/efeitos.js            animações e detalhes visuais
 _headers                 cabeçalhos de segurança (só valem no Netlify/Cloudflare Pages)
+wrangler.jsonc           configuração da publicação no Cloudflare
+.assetsignore            o que não vai para o site público no Cloudflare
 docs/SEGURANCA.md        o que protege o site e o que depende de infraestrutura
 docs/DESATIVACAO-AGENDA.md  como desligar a agenda antiga e o banco (IMPORTANTE)
 
