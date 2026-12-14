@@ -95,28 +95,32 @@ Avaliações > Agendamento > Café > Onde fica. Os preços vêm logo depois da
 abertura porque são a informação que mais pesa na decisão de agendar.
 
 IDENTIDADE VISUAL
-Um tema só: a barbearia. Preto, ouro de latão e creme. O que se repete em
+Um tema só: barbearia de bairro, com cara de oficina e não de salão.
+Preto, latão, creme e o vermelho do poste. O público é quem trabalha
+pesado, então o visual é reto, firme e sem enfeite. O que se repete em
 todas as seções, e deve ser mantido em qualquer seção nova:
-  - abertura: manchete irônica à esquerda e, à direita, a cena da
-    barbearia (img/abertura-cena.webp) recortada da arte de referência
-    que o cliente aprovou, com o menu original apagado da imagem; o papel
-    rasgado do canto é img/abertura-papel.webp, da mesma arte. A parede
+  - letra de placa: títulos em Archivo estreita, grossa e em caixa alta
+    (fonts/), sem itálico. O texto corrido usa a mesma Archivo, na largura normal;
+  - abertura: manchete irônica à esquerda e, à direita, a foto da
+    barbearia (img/abertura-cena.webp) em preto e branco pelo CSS. A foto
+    real do Tiago entra no mesmo nome: veja docs/FOTOS.md. A parede
     escura do fundo é img/parede.webp;
   - café: a cena da xícara (img/cafe-cena*.webp) vem da arte que o
     cliente aprovou, com os textos originais apagados da imagem; título,
     texto e botões são HTML por cima dela;
-  - espelho em arco: fotos dos trabalhos. Atrás da galeria, o salão
+  - moldura reta e escura: fotos dos trabalhos. Atrás da galeria, o salão
     ilustrado img/barbearia-fundo*.webp; atrás de "O jeito da casa", a
     estampa img/ferramentas-fundo*.webp. As duas imagens foram enviadas
     pelo cliente e ficam escurecidas no CSS para não competir com o texto;
   - poste de barbearia: nas faixas listradas;
   - ícones de ferramentas (tesoura, navalha, máquina, pente, cadeira...)
     num círculo dourado, todos no bloco <svg class="sprite"> do index.html;
-  - a parte final de cada título vai entre <em> e fica em itálico
-    laranja-dourado, como a manchete da abertura;
-  - cada título tem a tesoura embaixo e uma frase irônica curta,
-    em itálico dourado, depois de um bigode (classe "ironia");
-  - formas arredondadas: botões em pílula, nada de caixa quadrada.
+  - a parte final de cada título vai entre <em> e fica em latão,
+    como a manchete da abertura;
+  - cada título tem embaixo uma faixa curta com as listras do poste e
+    uma frase irônica curta, depois de um bigode (classe "ironia");
+  - cantos retos (variável --raio, 3px): botão, placa e moldura,
+    nada de pílula nem arco.
 A estampa de ferramentas do fundo é img/estampa-ouro.webp: a mesma
 img/estampa-barbeiro.webp já tingida de dourado escuro e menor (35 KB em
 vez de 116 KB), para o site abrir mais rápido. Se trocar a estampa, gere

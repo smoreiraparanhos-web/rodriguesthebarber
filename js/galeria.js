@@ -13,6 +13,8 @@ export function iniciarGaleria() {
 
   // no celular a galeria começa com 6 fotos; o botão mostra as outras
   const verTodas = document.getElementById('galeria-toda');
+  // o total vem das fotos que estão no HTML: entrou foto nova, o botão já conta certo
+  if (verTodas) verTodas.textContent = `Ver todas as ${botoes.length} fotos`;
   verTodas?.addEventListener('click', () => {
     galeria.classList.remove('recolhida');
     verTodas.setAttribute('aria-expanded', 'true');
