@@ -894,6 +894,47 @@ section {
 .garantias strong { font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 800; color: var(--creme); font-size: 1.1rem; }
 .agendar-direto { justify-self: start; }
 
+/* recado do Tiago: placa de metal com a faixa do poste à esquerda e a assinatura com o bigode */
+.recado {
+  position: relative;
+  justify-self: start;
+  max-width: 46rem;
+  margin: 0;
+  padding: 1.15rem 1.4rem 1.15rem calc(10px + 1.3rem);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: rgba(10, 8, 6, .55);
+  overflow: hidden;
+}
+.recado::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 10px;
+  background: var(--listras);
+}
+.recado p {
+  --estreito: 70;
+  margin: 0;
+  font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78);
+  font-weight: 800;
+  font-size: clamp(1.45rem, 3.2vw, 2.15rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--creme);
+}
+.recado p em { font-style: normal; color: var(--ouro); }
+.recado footer { margin-top: .7rem; color: var(--ouro-claro); font-size: .95rem; font-weight: 600; }
+.recado footer::before {
+  content: "";
+  display: inline-block;
+  width: 1.7em;
+  height: .75em;
+  margin-right: .5em;
+  vertical-align: .05em;
+  background: var(--bigode) center / contain no-repeat;
+}
+
 /* ---------- a agenda: serviço | dia e horário | resumo ---------- */
 .agenda {
   display: grid;
@@ -1591,6 +1632,9 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
   .tesoura-antiga { opacity: .22; }
 }
 @media (max-width: 760px) {
+  .recado { padding: 1rem 1.1rem 1rem calc(8px + 1.05rem); }
+  .recado::before { width: 8px; }
+  .recado p { font-size: clamp(1.3rem, 6.4vw, 1.6rem); }
   .botao-topo { display: none; }
   .barra-agendar { display: grid; }
   .rodape { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
