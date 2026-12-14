@@ -1,3 +1,3 @@
 # rodriguesthebarber
 
-Site da barbearia Rodrigues TheBarber: https://smoreiraparanhos-web.github.io/rodriguesthebarber/
+Site da barbearia Rodrigues TheBarber: https://rodriguesthebarber.com.br/

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://smoreiraparanhos-web.github.io/rodriguesthebarber/sitemap.xml
+Sitemap: https://rodriguesthebarber.com.br/sitemap.xml
