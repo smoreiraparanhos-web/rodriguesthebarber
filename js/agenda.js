@@ -19,7 +19,7 @@
 
 import { linkAgendamento, linkReservado, precoDoLink } from './whatsapp.js?v=42';
 import { proximosDias, feriado } from './horario.js?v=42';
-import { agendaOnline, carregarAgenda, criarReserva } from './reserva.js?v=42';
+import { agendaOnline, carregarAgenda, criarReserva } from './reserva.js?v=47';
 
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const DIAS_NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];

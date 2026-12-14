@@ -5,7 +5,7 @@
   <!-- Página só de agendamento: o link único para o QR code da placa, o WhatsApp, o Google e o Instagram
        (rodriguesthebarber.com.br/agendar). Mesma política de segurança do index.html, sem script na página:
        só os módulos do próprio site, que buscam o index.html para montar a agenda (connect-src 'self'). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://bxajdvsbfnysuqbhroso.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Agendar horário | Rodrigues TheBarber</title>
@@ -33,7 +33,7 @@
   <!-- o index.html traz a tabela de preços e a agenda: começa a baixar junto com o CSS -->
   <link rel="preload" as="fetch" href="./" crossorigin="anonymous">
   <link rel="modulepreload" href="js/agenda.js?v=45">
-  <script type="module" src="js/agendar.js?v=45"></script>
+  <script type="module" src="js/agendar.js?v=47"></script>
 </head>
 <body class="pagina-agendar">
   <a class="skip" href="#conteudo">Pular para o agendamento</a>

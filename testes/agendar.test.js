@@ -7,7 +7,7 @@ import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
-import { SUPABASE } from '../js/config.js?v=42';
+import { SUPABASE } from '../js/config.js?v=47';
 
 const ler = (arquivo) => readFile(new URL(`../${arquivo}`, import.meta.url), 'utf8');
 const PAGINA = await ler('agendar.html');
@@ -126,7 +126,7 @@ test('o HTML da página segue as regras do site', () => {
   assert.equal(doc.querySelectorAll('script:not([src])').length, 0);
   const csp = doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
   assert.match(csp, /script-src 'self';/);
-  assert.match(csp, /connect-src 'self' https:\/\/\*\.supabase\.co/);
+  assert.match(csp, /connect-src 'self' https:\/\/[a-z0-9]+\.supabase\.co;/);
   assert.equal(doc.querySelector('link[rel="canonical"]').href, ENDERECO);
   // sem JavaScript, os ícones da página existem
   for (const u of doc.querySelectorAll('use')) assert.ok(doc.getElementById(u.getAttribute('href').slice(1)), u.getAttribute('href'));

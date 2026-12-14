@@ -26,7 +26,7 @@ Tiago no painel ──(4) login + consultas──▶ Supabase: só entra quem es
 | `agendar.html`, `js/agendar.js`, `css/agendar.css` | A página só de agendamento (`/agendar`), o link do QR code. |
 | `painel/` | Painel do Tiago: agenda do dia, folgas e duração de cada serviço. |
 | `supabase/functions/avisar-tiago/` | Aviso de reserva nova. |
-| `testes/` | 46 testes: banco, site, página de agendamento, painel e aviso. |
+| `testes/` | 51 testes: banco, site, página de agendamento, painel e aviso. |
 
 ## Página só de agendamento: rodriguesthebarber.com.br/agendar
 
@@ -62,9 +62,9 @@ regra: só passa quem está em `admins`. Uma conta qualquer que conseguisse entr
 **Sem biblioteca do Supabase.** O site e o painel falam com o Supabase com `fetch`, em poucos pedidos
 HTTP. Assim a CSP continua só com scripts do próprio site, e não há código de terceiros para atualizar.
 
-**A CSP libera `https://*.supabase.co`.** O endereço exato do projeto só existe depois que ele for
-criado. Quando estiver no ar, troque `*.supabase.co` pelo endereço exato em `index.html`,
-`painel/index.html` e `_headers`: fica mais fechado.
+**A CSP libera só o endereço exato do projeto** (`https://bxajdvsbfnysuqbhroso.supabase.co`), em
+`index.html`, `agendar.html`, `painel/index.html` e `_headers`. Se um dia trocar de projeto, troque
+nesses quatro lugares e em `js/config.js`; o teste `testes/config.test.js` falha se algum ficar para trás.
 
 **Pedido repetido não duplica.** Cada tentativa de reserva leva um código único (`pedido`). Se a
 internet cair depois que o banco gravou e o cliente tocar de novo, o banco devolve a mesma reserva.
