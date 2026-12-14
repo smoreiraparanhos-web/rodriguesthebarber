@@ -894,37 +894,87 @@ section {
 .garantias strong { font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 800; color: var(--creme); font-size: 1.1rem; }
 .agendar-direto { justify-self: start; }
 
-/* recado do Tiago: placa de metal com a faixa do poste à esquerda e a assinatura com o bigode */
+/* Recado do Tiago: sem caixa. Um poste de barbeiro girando ao lado da fala,
+   "socorro" em vermelho de poste e "na régua" numa etiqueta de latão torta,
+   com uma régua de verdade riscada embaixo (o trocadilho da frase). */
 .recado {
-  position: relative;
-  justify-self: start;
-  max-width: 46rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 1.8rem);
+  max-width: 44rem;
   margin: 0;
-  padding: 1.15rem 1.4rem 1.15rem calc(10px + 1.3rem);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-  background: rgba(10, 8, 6, .55);
-  overflow: hidden;
 }
-.recado::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 10px;
+/* poste: listras correndo, tampas de latão e sombra de cilindro */
+.recado-poste {
+  width: 22px;
+  border-block: 7px solid var(--ouro);
+  border-radius: 11px;
   background: var(--listras);
+  box-shadow: inset -6px 0 8px rgba(0, 0, 0, .5), inset 4px 0 6px rgba(255, 255, 255, .28), 0 0 0 1px #7a5a26;
+  animation: recado-poste 2.6s linear infinite;
 }
-.recado p {
-  --estreito: 70;
+/* 45,25px = período das listras (32px) na diagonal: o fim emenda no começo */
+@keyframes recado-poste { to { background-position: 0 45.25px; } }
+.recado-fala { padding-block: .2rem .4rem; }
+.recado-grito {
   margin: 0;
-  font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78);
+  font-family: var(--display); font-variation-settings: "wdth" 64;
   font-weight: 800;
-  font-size: clamp(1.45rem, 3.2vw, 2.15rem);
-  line-height: 1.05;
+  font-size: clamp(1.9rem, 5vw, 3.1rem);
+  line-height: .98;
   text-transform: uppercase;
   color: var(--creme);
 }
-.recado p em { font-style: normal; color: var(--ouro); }
-.recado footer { margin-top: .7rem; color: var(--ouro-claro); font-size: .95rem; font-weight: 600; }
+.recado-socorro { color: #e0473c; }
+.recado-convite {
+  margin: 1rem 0 0;
+  font-family: var(--display); font-variation-settings: "wdth" 82;
+  font-weight: 700;
+  font-size: clamp(1.1rem, 2.3vw, 1.45rem);
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--texto);
+}
+/* etiqueta de latão torta; a régua fica pendurada nela */
+.recado-regua {
+  position: relative;
+  display: inline-block;
+  margin-left: .15em;
+  padding: .05em .5em;
+  border-radius: var(--raio);
+  background: var(--folha);
+  color: var(--preto);
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25), 0 8px 16px -10px #000;
+  transform: rotate(-3deg);
+  transition: transform .4s var(--sair);
+}
+.recado-regua::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  height: 10px;
+  border-top: 1px solid var(--ouro-claro);
+  background:
+    repeating-linear-gradient(90deg, var(--ouro-claro) 0 1px, transparent 1px 25%) 0 0 / 100% 10px no-repeat,
+    repeating-linear-gradient(90deg, var(--ouro) 0 1px, transparent 1px 5px) 0 0 / 100% 5px no-repeat;
+}
+@media (hover: hover) {
+  .recado:hover .recado-regua { transform: rotate(0deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recado-poste { animation: none; }
+  .recado-regua { transition: none; }
+}
+.recado footer {
+  margin-top: 1.5rem;
+  color: var(--ouro-claro);
+  font-size: .95rem;
+  font-weight: 600;
+}
 .recado footer::before {
   content: "";
   display: inline-block;
@@ -1632,9 +1682,9 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
   .tesoura-antiga { opacity: .22; }
 }
 @media (max-width: 760px) {
-  .recado { padding: 1rem 1.1rem 1rem calc(8px + 1.05rem); }
-  .recado::before { width: 8px; }
-  .recado p { font-size: clamp(1.3rem, 6.4vw, 1.6rem); }
+  .recado-poste { width: 14px; border-block-width: 5px; }
+  .recado-grito { font-size: clamp(1.65rem, 8.4vw, 2.2rem); }
+  .recado-convite { font-size: clamp(1rem, 4.6vw, 1.2rem); }
   .botao-topo { display: none; }
   .barra-agendar { display: grid; }
   .rodape { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }

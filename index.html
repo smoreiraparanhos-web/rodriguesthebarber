@@ -31,7 +31,7 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/abertura-cena.webp" imagesrcset="img/abertura-cena-480.webp 480w, img/abertura-cena.webp 940w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=43">
+  <link rel="stylesheet" href="css/style.css?v=44">
   <link rel="modulepreload" href="js/whatsapp.js?v=42">
   <link rel="modulepreload" href="js/horario.js?v=42">
   <link rel="modulepreload" href="js/galeria.js?v=42">
@@ -418,8 +418,12 @@
       </div>
       <!-- Recado do Tiago: placa com a frase dele, logo antes do botão de agendar. -->
       <blockquote class="recado">
-        <p>Essa crina tá pedindo socorro. <em>Chega mais que aqui é na régua.</em></p>
-        <footer>Tiago, o barbeiro</footer>
+        <span class="recado-poste" aria-hidden="true"></span>
+        <div class="recado-fala">
+          <p class="recado-grito">Essa crina tá pedindo <span class="recado-socorro">socorro</span>.</p>
+          <p class="recado-convite">Chega mais que aqui é <span class="recado-regua">na régua</span>.</p>
+          <footer>Tiago, o barbeiro</footer>
+        </div>
       </blockquote>
       <a class="botao botao-ouro agendar-direto" id="agendar-direto" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
 
