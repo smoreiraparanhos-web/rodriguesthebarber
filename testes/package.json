@@ -1,0 +1,13 @@
+{
+  "name": "agenda-testes",
+  "private": true,
+  "type": "module",
+  "description": "Testes da agenda: o banco num Postgres que roda dentro do Node (PGlite) e o site num navegador simulado (jsdom). Não vai para o site.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.15",
+    "jsdom": "^26.1.0"
+  }
+}

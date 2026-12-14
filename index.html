@@ -6,7 +6,7 @@
        Só scripts, estilos, fontes e imagens do próprio site; o único site de fora é o mapa do Google,
        carregado quando a pessoa pede. A meta não aceita frame-ancestors (veja docs/SEGURANCA.md).
        Ao mudar o script pequeno logo abaixo, gere o novo sha256 (comando em docs/SEGURANCA.md). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5bQyKfRGejrFDYdUE4cIVnwUvpP7eEXoW67so6WFe2g='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5bQyKfRGejrFDYdUE4cIVnwUvpP7eEXoW67so6WFe2g='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; frame-src https://www.google.com https://maps.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Rodrigues TheBarber | Barbearia em Eldorado do Sul</title>
@@ -32,13 +32,13 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/abertura-cena.webp" imagesrcset="img/abertura-cena-480.webp 480w, img/abertura-cena.webp 940w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=41">
-  <link rel="modulepreload" href="js/whatsapp.js?v=41">
-  <link rel="modulepreload" href="js/horario.js?v=41">
-  <link rel="modulepreload" href="js/galeria.js?v=41">
-  <link rel="modulepreload" href="js/mapa.js?v=41">
-  <link rel="modulepreload" href="js/agenda.js?v=41">
-  <link rel="modulepreload" href="js/efeitos.js?v=41">
+  <link rel="stylesheet" href="css/style.css?v=42">
+  <link rel="modulepreload" href="js/whatsapp.js?v=42">
+  <link rel="modulepreload" href="js/horario.js?v=42">
+  <link rel="modulepreload" href="js/galeria.js?v=42">
+  <link rel="modulepreload" href="js/mapa.js?v=42">
+  <link rel="modulepreload" href="js/agenda.js?v=42">
+  <link rel="modulepreload" href="js/efeitos.js?v=42">
   <!-- marca que o JavaScript roda; se os módulos não confirmarem em 3 s (erro de rede, navegador antigo),
        tira a marca e todo o conteúdo aparece sem animação. Ao mudar, gere o novo sha256 (docs/SEGURANCA.md). -->
   <script>var h=document.documentElement;h.classList.add('js');setTimeout(function(){if(!h.hasAttribute('data-modulos'))h.classList.remove('js')},3000)</script>
@@ -401,16 +401,17 @@
       </ul>
     </section>
 
-    <!-- 5. Agendamento: uma pergunta por vez; a mensagem sai pronta no WhatsApp.
-         Não pede dados pessoais, não envia nada ao site e não reserva horário:
-         quem confirma é a barbearia, na conversa. Sem JavaScript, vale o botão do WhatsApp. -->
+    <!-- 5. Agendamento. Dois modos, escolhidos por js/config.js (veja docs/AGENDA.md):
+         - agenda ligada ao banco: mostra só os horários livres e reserva com nome e WhatsApp;
+         - sem banco (ou se ele não responder): a mensagem sai pronta no WhatsApp e a barbearia
+           confirma na conversa. Sem JavaScript, vale o botão do WhatsApp. -->
     <section class="agendar" id="agendar" aria-labelledby="ag-titulo">
       <div class="agendar-topo">
         <header class="cabeca">
           <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendamento</p>
           <h2 id="ag-titulo" class="titulo">Marque seu <em>horário</em></h2>
           <p class="ironia">Marcar leva menos tempo do que adiar.</p>
-          <p class="cabeca-texto">Escolha o serviço, o dia e o horário. A mensagem sai pronta no WhatsApp e a barbearia confirma na conversa, sem cadastro e sem senha.</p>
+          <p class="cabeca-texto" id="ag-texto" data-online="Escolha o serviço, o dia e o horário livre. Com seu nome e WhatsApp, o horário fica reservado na hora, sem cadastro e sem senha.">Escolha o serviço, o dia e o horário. A mensagem sai pronta no WhatsApp e a barbearia confirma na conversa, sem cadastro e sem senha.</p>
         </header>
         <ul class="garantias">
           <li><svg class="ic" aria-hidden="true"><use href="#i-cadeira"/></svg><span><strong>Um cliente por vez</strong>A cadeira é sua do começo ao fim.</span></li>
@@ -421,8 +422,8 @@
       <a class="botao botao-ouro agendar-direto" id="agendar-direto" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
 
       <!-- Agenda: serviço, dia e horário na mesma tela, com um resumo que mostra o que falta.
-           Não pede dados pessoais, não envia nada ao site e não reserva o horário: a barbearia
-           confirma na conversa. Os serviços e preços vêm da tabela de preços. Sem JavaScript, vale o botão acima. -->
+           Os serviços e preços vêm da tabela de preços. O formulário de reserva só aparece com
+           o banco ligado; sem ele, o botão do WhatsApp leva a escolha pronta. -->
       <div class="agenda" id="agenda" hidden>
         <div class="agenda-bloco agenda-bloco-servico" id="bloco-servico">
           <h3 class="agenda-titulo"><span class="agenda-num" aria-hidden="true">1</span>Serviço</h3>
@@ -445,7 +446,22 @@
             <div class="resumo-valor"><dt>Valor</dt><dd id="res-valor">—</dd></div>
           </dl>
           <a class="botao botao-ouro agenda-enviar" id="agenda-enviar" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" aria-disabled="true"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg><span id="agenda-enviar-txt">Escolha o serviço</span></a>
-          <p class="agenda-nota">A barbearia confirma o horário na conversa.</p>
+          <form class="agenda-form" id="agenda-form" novalidate hidden>
+            <label class="campo"><span>Seu nome</span><input id="ag-nome" name="nome" type="text" autocomplete="name" minlength="2" maxlength="60" required></label>
+            <label class="campo"><span>WhatsApp com DDD</span><input id="ag-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(51) 99999-9999" maxlength="20" required></label>
+            <!-- campo-isca: invisível para pessoas; robôs costumam preencher todos os campos -->
+            <label class="isca" aria-hidden="true">Site<input name="site" type="text" tabindex="-1" autocomplete="off"></label>
+            <p class="agenda-erro" id="agenda-erro" role="alert" hidden></p>
+            <button class="botao botao-ouro agenda-enviar" id="agenda-reservar" type="submit" aria-disabled="true"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg><span id="agenda-reservar-txt">Escolha o serviço</span></button>
+          </form>
+          <div class="agenda-feito" id="agenda-feito" tabindex="-1" hidden>
+            <p class="feito-titulo"><svg class="ic" aria-hidden="true"><use href="#i-cadeira"/></svg>Horário reservado</p>
+            <p class="feito-texto" id="feito-texto"></p>
+            <a class="botao botao-linha agenda-enviar" id="feito-whats" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Avisar no WhatsApp</a>
+            <button class="feito-outro" id="feito-outro" type="button">Marcar outro horário</button>
+          </div>
+          <p class="agenda-nota" id="agenda-nota">A barbearia confirma o horário na conversa.</p>
+          <p class="agenda-nota" id="agenda-nota-online" hidden>Seu nome e WhatsApp servem só para a barbearia falar com você sobre este horário. <a class="link-ouro" href="privacidade.html#agenda">Privacidade</a></p>
         </div>
       </div>
     </section>
@@ -572,6 +588,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=41" type="module"></script>
+  <script src="js/main.js?v=42" type="module"></script>
 </body>
 </html>

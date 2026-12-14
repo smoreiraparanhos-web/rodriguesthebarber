@@ -1,6 +1,12 @@
 // Agenda da barbearia: serviço, dia e horário na mesma tela, com um resumo que diz o que falta.
-// Não pede dados pessoais, não envia nada ao site e não reserva horário: quem confirma é a barbearia,
-// na conversa do WhatsApp. Os serviços e preços são lidos da tabela de preços: um único lugar para manter.
+// Os serviços e preços são lidos da tabela de preços: um único lugar para manter.
+//
+// Dois modos:
+//  - WHATSAPP (padrão, ou se o banco não responder): não pede dados pessoais nem reserva nada;
+//    a escolha vai pronta na mensagem e a barbearia confirma na conversa;
+//  - ONLINE (js/config.js preenchido e banco respondendo): só aparecem horários livres para a
+//    duração do serviço escolhido, e o cliente reserva com nome e WhatsApp. Quem decide se o
+//    horário está mesmo livre é o banco (supabase/agenda.sql), nunca este arquivo.
 //
 // O que a agenda já resolve sozinha, para o cliente não esbarrar em nada:
 //  - o dia já vem marcado: o primeiro dia aberto (hoje, se ainda dá tempo);
@@ -11,8 +17,9 @@
 //  - o botão de enviar diz o que falta e, tocado antes da hora, leva até o que falta;
 //  - quem já agendou encontra o último serviço marcado no topo.
 
-import { linkAgendamento, precoDoLink } from './whatsapp.js?v=41';
-import { proximosDias, feriado } from './horario.js?v=41';
+import { linkAgendamento, linkReservado, precoDoLink } from './whatsapp.js?v=42';
+import { proximosDias, feriado } from './horario.js?v=42';
+import { agendaOnline, carregarAgenda, criarReserva } from './reserva.js?v=42';
 
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const DIAS_NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -74,7 +81,7 @@ function linhaServico({ servico, preco }) {
   return b;
 }
 
-export function iniciarAgenda() {
+export async function iniciarAgenda() {
   const agenda = document.getElementById('agenda');
   if (!agenda) return;
   const $ = (id) => document.getElementById(id);
@@ -88,6 +95,9 @@ export function iniciarAgenda() {
   const res = { servico: $('res-servico'), dia: $('res-dia'), hora: $('res-hora'), valor: $('res-valor') };
 
   const estado = { servico: '', dia: null, hora: null };
+  // modo online: ocupados por dia ({ 'AAAA-MM-DD': [[início, fim], ...] } em minutos) e duração de cada serviço
+  const online = { ativo: false, ocupados: {}, duracoes: {} };
+  const duracao = () => (online.ativo && online.duracoes[estado.servico]) || INTERVALO;
 
   // ---------- 1. serviço: abas por grupo e, em cada uma, as linhas do cardápio ----------
   const grupos = servicosDaTabela();
@@ -166,12 +176,19 @@ export function iniciarAgenda() {
   avisoHora.hidden = true;
   caixaHoras.before(avisoHora);
 
-  // horários livres de um dia: dentro do funcionamento, com o último começando 30 min antes de fechar
+  // horários livres de um dia: dentro do funcionamento, terminando até a hora de fechar e,
+  // no modo online, sem cruzar com nada ocupado (o serviço inteiro precisa caber)
   function horasDoDia(d) {
     if (!d?.horas) return new Set();
-    const inicio = d.hoje ? Math.ceil((d.horas.abre + (d.horas.abre > 9 * 60 ? ANTECEDENCIA : 0)) / INTERVALO) * INTERVALO : d.horas.abre;
+    // online, a antecedência vale sempre (o banco exige 30 min); no WhatsApp, antes de abrir já dá para pedir as 9h
+    const folga = online.ativo || d.horas.abre > 9 * 60 ? ANTECEDENCIA : 0;
+    const inicio = d.hoje ? Math.ceil((d.horas.abre + folga) / INTERVALO) * INTERVALO : d.horas.abre;
+    const dur = duracao();
+    const ocupados = online.ativo ? online.ocupados[d.data] || [] : [];
     const livres = new Set();
-    for (let min = inicio; min <= d.horas.fecha - INTERVALO; min += INTERVALO) livres.add(min);
+    for (let min = inicio; min + dur <= d.horas.fecha; min += INTERVALO) {
+      if (!ocupados.some(([a, b]) => min < b && min + dur > a)) livres.add(min);
+    }
     return livres;
   }
   // primeiro dia que ainda tem horário (hoje pode ter "aberto" mas sem tempo para mais um corte)
@@ -192,6 +209,7 @@ export function iniciarAgenda() {
     mes.textContent = MESES[m - 1];
     // avisos que explicam por que o dia tem menos horários
     const avisos = [];
+    if (online.ativo && d.horas && !livres.size) avisos.push(estado.servico && duracao() > INTERVALO ? 'Neste dia não cabe mais esse serviço. Escolha outro dia.' : 'Este dia já está lotado. Escolha outro.');
     if (d.hoje && livres.size) avisos.push(`Hoje, a partir das ${horaTexto(Math.min(...livres))}.`);
     if (d.semana === 0) avisos.push('Domingo a casa abre só de manhã.');
     avisoHora.replaceChildren();
@@ -238,6 +256,9 @@ export function iniciarAgenda() {
     enviarTxt.textContent = { servico: 'Escolha o serviço', dia: 'Escolha o dia', hora: 'Escolha o horário', '': 'Agendar pelo WhatsApp' }[faltando];
     enviar.setAttribute('aria-disabled', String(!!faltando));
     enviar.classList.toggle('pronto', !faltando);
+    reservarTxt.textContent = { servico: 'Escolha o serviço', dia: 'Escolha o dia', hora: 'Escolha o horário', '': 'Reservar horário' }[faltando];
+    reservarBtn.setAttribute('aria-disabled', String(!!faltando));
+    reservarBtn.classList.toggle('pronto', !faltando);
     enviar.href = linkAgendamento({
       servico: estado.servico,
       preco: precos.get(estado.servico) || '',
@@ -261,11 +282,19 @@ export function iniciarAgenda() {
 
   agenda.addEventListener('click', (e) => {
     const s = e.target.closest('.linha-servico');
-    if (s) { estado.servico = s.dataset.servico; atualizar(); if (estado.hora == null) irPara('bloco-hora'); return; }
+    if (s) {
+      estado.servico = s.dataset.servico;
+      // online, cada serviço tem sua duração: os horários livres mudam junto
+      if (online.ativo && estado.dia) escolherDia(estado.dia);
+      novaTentativa();
+      atualizar();
+      if (estado.hora == null) irPara('bloco-hora');
+      return;
+    }
     const d = e.target.closest('.dia-opcao');
-    if (d && !d.disabled) { escolherDia(dias.find((x) => x.data === d.dataset.data)); atualizar(); return; }
+    if (d && !d.disabled) { escolherDia(dias.find((x) => x.data === d.dataset.data)); novaTentativa(); atualizar(); return; }
     const h = e.target.closest('.hora-opcao');
-    if (h && !h.disabled) { estado.hora = Number(h.dataset.min); atualizar(); if (!falta()) irPara('agenda-resumo'); }
+    if (h && !h.disabled) { estado.hora = Number(h.dataset.min); novaTentativa(); atualizar(); if (!falta()) irPara('agenda-resumo'); }
   });
 
   enviar.addEventListener('click', (e) => {
@@ -280,8 +309,121 @@ export function iniciarAgenda() {
     guardarUltimo(estado.servico);
   });
 
+  // ---------- reserva online ----------
+  const form = $('agenda-form');
+  const reservarBtn = $('agenda-reservar');
+  const reservarTxt = $('agenda-reservar-txt');
+  const erro = $('agenda-erro');
+  const feito = $('agenda-feito');
+  let tentativa = null; // uma por escolha: tocar de novo depois de uma falha de rede não duplica a reserva
+  function novaTentativa() { tentativa = null; mostrarErro(''); }
+  function mostrarErro(texto) { erro.textContent = texto; erro.hidden = !texto; }
+
+  function irParaFalta(faltando) {
+    const id = { servico: 'bloco-servico', dia: 'bloco-dia', hora: 'bloco-hora' }[faltando];
+    $(id).scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' });
+    destacar(id);
+  }
+
+  async function recarregarAgenda() {
+    try { Object.assign(online, await carregarAgenda()); } catch { /* mantém o que já tinha */ }
+    if (estado.dia) escolherDia(estado.dia);
+    atualizar();
+  }
+
+  // sem banco, ou banco fora do ar: volta ao modo WhatsApp e explica
+  function voltarAoWhatsapp(mensagem) {
+    online.ativo = false;
+    form.hidden = true;
+    enviar.hidden = false;
+    $('agenda-nota').hidden = false;
+    $('agenda-nota-online').hidden = true;
+    if (estado.dia) escolherDia(estado.dia);
+    atualizar();
+    if (mensagem) {
+      const aviso = criar('p', 'agenda-erro', mensagem);
+      aviso.setAttribute('role', 'alert');
+      enviar.before(aviso);
+    }
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (form.classList.contains('enviando')) return;
+    const faltando = falta();
+    if (faltando) { irParaFalta(faltando); return; }
+    const nome = form.elements.nome;
+    const tel = form.elements.telefone;
+    const digitos = tel.value.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+    if (nome.value.trim().length < 2) { mostrarErro('Escreva seu nome.'); nome.focus(); return; }
+    if (!/^[1-9]\d\d{8,9}$/.test(digitos)) { mostrarErro('Confira o WhatsApp, com DDD. Por exemplo: (51) 99999-9999.'); tel.focus(); return; }
+
+    mostrarErro('');
+    form.classList.add('enviando');
+    reservarTxt.textContent = 'Reservando...';
+    tentativa ||= criarReserva();
+    const pedido = { servico: estado.servico, dia: estado.dia, hora: estado.hora };
+    try {
+      const r = await tentativa({ nome: nome.value.trim(), telefone: digitos, servico: pedido.servico, data: pedido.dia.data, min: pedido.hora, isca: form.elements.site.value });
+      guardarUltimo(pedido.servico);
+      const dia = diaNaMensagem(pedido.dia);
+      const horario = horaTexto(pedido.hora);
+      $('feito-texto').textContent = `${nomeCurto(pedido.servico)}, ${dia}, às ${horario}. Pedido nº ${r.codigo}.`;
+      $('feito-whats').href = linkReservado({ codigo: r.codigo, servico: pedido.servico, dia, horario, nome: nome.value });
+      form.hidden = true;
+      feito.hidden = false;
+      feito.focus();
+      tentativa = null;
+      recarregarAgenda();
+    } catch (falha) {
+      if (falha.paraCliente) {
+        // horário tomado ou dado recusado pelo banco: a mensagem dele já foi escrita para o cliente
+        mostrarErro(falha.message);
+        if (/horário|marcar|livre|passou/i.test(falha.message)) { tentativa = null; await recarregarAgenda(); }
+      } else {
+        mostrarErro('Não conseguimos falar com a agenda agora. Tente de novo ou agende pelo WhatsApp.');
+        enviar.hidden = false;
+      }
+    } finally {
+      form.classList.remove('enviando');
+      atualizar();
+    }
+  });
+
+  $('feito-outro').addEventListener('click', () => {
+    feito.hidden = true;
+    form.hidden = false;
+    estado.hora = null;
+    novaTentativa();
+    atualizar();
+    irPara('bloco-hora');
+  });
+
   if (primeiroDia) escolherDia(primeiroDia, { manterHora: false });
   agenda.hidden = false;
   $('agendar-direto')?.setAttribute('hidden', '');
+  atualizar();
+
+  // Liga o modo online só depois que a agenda do banco chegou. Até lá (ou se não chegar),
+  // tudo funciona como antes, pelo WhatsApp.
+  if (!agendaOnline()) return;
+  try {
+    Object.assign(online, await carregarAgenda(), { ativo: true });
+  } catch {
+    voltarAoWhatsapp('A agenda online não respondeu agora. Você ainda pode agendar pelo WhatsApp.');
+    return;
+  }
+  enviar.hidden = true;
+  form.hidden = false;
+  $('agenda-nota').hidden = true;
+  $('agenda-nota-online').hidden = false;
+  const texto = $('ag-texto');
+  if (texto?.dataset.online) texto.textContent = texto.dataset.online;
+  if (estado.dia) escolherDia(estado.dia);
+  // se o dia marcado ficou sem horário (lotado), marca o próximo que tem
+  if (!horasDoDia(estado.dia).size) {
+    const outro = dias.find((d) => horasDoDia(d).size);
+    if (outro) escolherDia(outro, { manterHora: false });
+  }
   atualizar();
 }

@@ -1117,6 +1117,40 @@ section {
 }
 
 .agenda-nota { margin-top: -.4rem; color: var(--cinza); font-size: .82rem; text-align: center; }
+.agenda-nota .link-ouro { white-space: nowrap; }
+
+/* reserva online (só aparece com o banco ligado, veja js/config.js) */
+.agenda-form { display: grid; gap: .8rem; }
+.agenda-form[hidden], .agenda-feito[hidden], .agenda-enviar[hidden] { display: none; }
+.campo { display: grid; gap: .35rem; }
+.campo > span { color: var(--ouro); font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.campo input {
+  width: 100%;
+  min-height: 48px;
+  padding: .7rem 1rem;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .45);
+  color: var(--creme);
+  font: 500 1rem/1.2 var(--sans); /* 16px: o iPhone não dá zoom ao tocar no campo */
+  transition: border-color .16s var(--sair);
+}
+.campo input::placeholder { color: rgba(173, 164, 146, .6); }
+.campo input:hover { border-color: rgba(201, 162, 74, .55); }
+.campo input:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 2px; border-color: var(--ouro); }
+.isca { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.agenda-erro { display: flex; gap: .45rem; margin: 0; padding: .65rem .9rem; border: 1px solid rgba(236, 208, 138, .45); border-radius: 14px; background: rgba(125, 93, 34, .22); color: var(--ouro-claro); font-size: .88rem; line-height: 1.35; }
+.agenda-erro[hidden] { display: none; }
+.agenda-form.enviando .agenda-enviar { cursor: progress; filter: saturate(.5) brightness(.8); }
+button.agenda-enviar { font-family: inherit; cursor: pointer; }
+.agenda-feito { display: grid; gap: .8rem; text-align: center; outline: none; }
+.feito-titulo { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: 0; font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 1.45rem; color: var(--ouro-claro); }
+.feito-texto { margin: 0; color: var(--creme); line-height: 1.45; }
+.feito-outro { justify-self: center; padding: .4rem .6rem; border: 0; background: none; color: var(--cinza); font: 500 .88rem var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.feito-outro:hover { color: var(--ouro-claro); }
+@media (prefers-reduced-motion: no-preference) {
+  .agenda-feito:not([hidden]) { animation: pronto .6s var(--sair); }
+}
 
 /* ---------- café ---------- */
 
