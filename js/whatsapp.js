@@ -54,6 +54,27 @@ export function linkAgendamento(dados) {
   return `https://api.whatsapp.com/send?phone=${NUMERO_WHATSAPP}&text=${encodeURIComponent(mensagemAgendamento(dados))}`;
 }
 
+// Mensagem depois de reservar pelo site: o horário já está na agenda, então ela avisa, não pergunta.
+//   Olá! 👋 Reservei pelo site.
+//
+//   🔖 Pedido nº 427
+//   💈 Serviço: Platinado
+//   📅 Dia: sábado, 5/12
+//   🕐 Horário: 14h30
+//   🙋 Nome: João
+export function linkReservado({ codigo, servico = '', dia = '', horario = '', nome = '' }) {
+  if (!/^\d{12,13}$/.test(NUMERO_WHATSAPP)) throw new Error('Número do WhatsApp inválido.');
+  const linhas = [
+    codigo && `🔖 Pedido nº ${Number(codigo)}`,
+    limpar(servico) && `💈 Serviço: ${limpar(servico)}`,
+    limpar(dia) && `📅 Dia: ${limpar(dia)}`,
+    limpar(horario) && `🕐 Horário: ${limpar(horario)}`,
+    limpar(nome) && `🙋 Nome: ${limpar(nome)}`,
+  ].filter(Boolean);
+  const texto = `Olá! 👋 Reservei pelo site.\n\n${linhas.join('\n')}`;
+  return `https://api.whatsapp.com/send?phone=${NUMERO_WHATSAPP}&text=${encodeURIComponent(texto)}`;
+}
+
 export function prepararLinksAgendamento(raiz = document) {
   for (const link of raiz.querySelectorAll('a[data-agendar]')) {
     const servico = link.dataset.servico;

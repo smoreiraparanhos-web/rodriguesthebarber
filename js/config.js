@@ -1,0 +1,14 @@
+// Ligação com o banco da agenda (Supabase). Veja docs/AGENDA.md.
+//
+// Vazio = o site funciona como antes: o cliente escolhe serviço, dia e horário e a mensagem
+// sai pronta no WhatsApp, sem reservar nada. Preenchido = o site mostra só os horários livres
+// e reserva de verdade.
+//
+// url:   Project Settings > Data API > Project URL (ex.: https://abcdefgh.supabase.co)
+// chave: Project Settings > API Keys > a chave pública ("publishable" ou "anon").
+//        Ela é feita para ficar no navegador: quem protege os dados são as regras do banco
+//        (supabase/agenda.sql). Nunca coloque aqui a chave "secret" ou "service_role".
+export const SUPABASE = {
+  url: '',
+  chave: '',
+};

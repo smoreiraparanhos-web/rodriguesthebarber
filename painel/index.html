@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <!-- Painel da barbearia. Só scripts do próprio site; o único site de fora é a agenda no Supabase. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0806">
+  <title>Painel · Rodrigues TheBarber</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="painel.css?v=42">
+  <script type="module" src="painel.js?v=42"></script>
+</head>
+<body>
+  <header class="topo">
+    <p class="marca">Rodrigues <span>TheBarber</span></p>
+    <button class="sair" id="sair" type="button" hidden>Sair</button>
+  </header>
+
+  <!-- aviso quando o site ainda não tem o endereço da agenda (js/config.js vazio) -->
+  <main class="tela" id="sem-config" hidden>
+    <h1>Painel da agenda</h1>
+    <p class="explica">A agenda online ainda não foi ligada. O passo a passo está em docs/AGENDA.md, no repositório do site.</p>
+  </main>
+
+  <main class="tela" id="tela-entrar" hidden>
+    <h1>Painel da agenda</h1>
+    <form class="cartao" id="form-entrar" novalidate>
+      <label class="campo"><span>E-mail</span><input name="email" type="email" autocomplete="username" required></label>
+      <label class="campo"><span>Senha</span><input name="senha" type="password" autocomplete="current-password" required></label>
+      <p class="erro" id="erro-entrar" role="alert" hidden></p>
+      <button class="botao" type="submit">Entrar</button>
+    </form>
+  </main>
+
+  <main class="tela" id="tela-painel" hidden>
+    <nav class="abas" aria-label="Seções do painel">
+      <button type="button" class="aba" data-aba="agenda" aria-pressed="true">Agenda</button>
+      <button type="button" class="aba" data-aba="bloqueios" aria-pressed="false">Folgas</button>
+      <button type="button" class="aba" data-aba="servicos" aria-pressed="false">Duração</button>
+    </nav>
+    <p class="erro" id="erro-geral" role="alert" hidden></p>
+
+    <!-- agenda de um dia -->
+    <section class="secao" id="aba-agenda" aria-labelledby="titulo-dia">
+      <div class="dia-nav">
+        <button type="button" class="seta" id="dia-antes" aria-label="Dia anterior">‹</button>
+        <div class="dia-titulo">
+          <h1 id="titulo-dia" aria-live="polite"></h1>
+          <p id="resumo-dia"></p>
+        </div>
+        <button type="button" class="seta" id="dia-depois" aria-label="Próximo dia">›</button>
+      </div>
+      <div class="acoes-dia">
+        <button type="button" class="botao-linha" id="ir-hoje">Hoje</button>
+        <button type="button" class="botao-linha" id="abrir-marcar">Marcar cliente</button>
+      </div>
+
+      <form class="cartao" id="form-marcar" novalidate hidden>
+        <h2>Marcar cliente neste dia</h2>
+        <label class="campo"><span>Nome</span><input name="nome" autocomplete="off" maxlength="60" required></label>
+        <label class="campo"><span>WhatsApp com DDD</span><input name="telefone" type="tel" inputmode="tel" autocomplete="off" maxlength="20" required></label>
+        <label class="campo"><span>Serviço</span><select name="servico" required></select></label>
+        <label class="campo"><span>Horário</span><select name="hora" required></select></label>
+        <p class="erro" role="alert" hidden></p>
+        <div class="linha-botoes">
+          <button class="botao" type="submit">Marcar</button>
+          <button class="botao-linha" type="button" data-fechar>Fechar</button>
+        </div>
+      </form>
+
+      <ol class="lista" id="lista-dia"></ol>
+    </section>
+
+    <!-- folgas, feriados extras, horário de almoço -->
+    <section class="secao" id="aba-bloqueios" aria-labelledby="titulo-bloqueios" hidden>
+      <h1 id="titulo-bloqueios">Folgas e bloqueios</h1>
+      <p class="explica">O site não oferece horários dentro de um bloqueio. Reservas que já existem continuam marcadas.</p>
+      <form class="cartao" id="form-bloquear" novalidate>
+        <label class="campo"><span>Dia</span><input name="dia" type="date" required></label>
+        <label class="marcar"><input name="inteiro" type="checkbox" checked> Dia inteiro</label>
+        <div class="linha-campos" id="horas-bloqueio" hidden>
+          <label class="campo"><span>Das</span><input name="de" type="time" step="1800" value="12:00"></label>
+          <label class="campo"><span>Até</span><input name="ate" type="time" step="1800" value="13:00"></label>
+        </div>
+        <label class="campo"><span>Motivo (só você vê)</span><input name="motivo" maxlength="120" autocomplete="off" placeholder="Folga, curso, almoço…"></label>
+        <p class="erro" role="alert" hidden></p>
+        <button class="botao" type="submit">Bloquear</button>
+      </form>
+      <h2>Próximos bloqueios</h2>
+      <ol class="lista" id="lista-bloqueios"></ol>
+    </section>
+
+    <!-- duração de cada serviço -->
+    <section class="secao" id="aba-servicos" aria-labelledby="titulo-servicos" hidden>
+      <h1 id="titulo-servicos">Duração dos serviços</h1>
+      <p class="explica">O site só oferece um horário quando o serviço inteiro cabe antes do próximo cliente. Muda na hora, para as próximas reservas.</p>
+      <ol class="lista" id="lista-servicos"></ol>
+    </section>
+  </main>
+
+  <template id="modelo-reserva">
+    <li class="item">
+      <div class="item-hora"><strong></strong><small></small></div>
+      <div class="item-corpo">
+        <p class="item-nome"></p>
+        <p class="item-servico"></p>
+        <p class="item-selos"></p>
+      </div>
+      <div class="item-acoes">
+        <a class="botao-linha pequeno" data-acao="whats" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <button class="botao-linha pequeno" type="button" data-acao="confirmar">Confirmar</button>
+        <button class="botao-linha pequeno perigo" type="button" data-acao="cancelar">Cancelar</button>
+      </div>
+    </li>
+  </template>
+</body>
+</html>

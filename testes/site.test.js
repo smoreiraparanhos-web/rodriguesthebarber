@@ -1,0 +1,195 @@
+// Testes da agenda do site (js/agenda.js) num navegador simulado (jsdom), com o banco imitado.
+// Conferem o caminho do cliente nos dois modos: só WhatsApp (sem js/config.js) e reserva online.
+// Rodar: cd testes && npm install && npm test
+
+import { test, beforeEach, afterEach, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { JSDOM } from 'jsdom';
+import { SUPABASE } from '../js/config.js?v=42';
+import { iniciarAgenda } from '../js/agenda.js?v=42';
+
+const HTML = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const AGORA = Date.parse('2026-12-14T13:00:00Z'); // segunda, 10h em Brasília
+const HOJE = '2026-12-14';
+
+let chamadas; // pedidos que o site fez ao "banco"
+let responder; // (funcao, corpo) => { status, json } | Error
+
+function abrirPagina() {
+  const dom = new JSDOM(HTML, { url: 'https://rodriguesthebarber.com.br/', pretendToBeVisual: true });
+  const w = dom.window;
+  w.HTMLElement.prototype.scrollIntoView = () => {};
+  w.matchMedia = () => ({ matches: true });
+  Object.assign(globalThis, {
+    window: w, document: w.document, localStorage: w.localStorage, innerHeight: 800,
+    matchMedia: w.matchMedia,
+  });
+  return w.document;
+}
+
+beforeEach(() => {
+  mock.timers.enable({ apis: ['Date'], now: AGORA });
+  chamadas = [];
+  responder = (funcao) => funcao === 'agenda_publica'
+    ? { status: 200, json: { ocupados: [], duracoes: {}, expediente: {} } }
+    : { status: 200, json: { codigo: 4321 } };
+  globalThis.fetch = async (url, opcoes) => {
+    const funcao = url.split('/rpc/')[1];
+    const corpo = JSON.parse(opcoes.body);
+    chamadas.push({ url, funcao, corpo, headers: opcoes.headers });
+    const r = responder(funcao, corpo);
+    if (r instanceof Error) throw r;
+    return { ok: r.status < 300, status: r.status, json: async () => r.json };
+  };
+  SUPABASE.url = 'https://abcdefgh.supabase.co';
+  SUPABASE.chave = 'chave-publica-de-teste-bem-comprida';
+});
+afterEach(() => mock.timers.reset());
+
+const $ = (id) => document.getElementById(id);
+const visivel = (el) => !el.hidden;
+const clicar = (el) => el.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+// horários como 'HH:MM', lidos do data-min de cada botão (o texto na tela é '14h', '14h30')
+const hhmm = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+const horasVisiveis = () => [...document.querySelectorAll('.hora-opcao:not([hidden])')].map((b) => hhmm(Number(b.dataset.min)));
+const servico = (nome) => document.querySelector(`.linha-servico[data-servico="${nome}"]`);
+const dia = (data) => document.querySelector(`.dia-opcao[data-data="${data}"]`);
+const hora = (texto) => [...document.querySelectorAll('.hora-opcao')].find((b) => hhmm(Number(b.dataset.min)) === texto);
+async function enviarFormulario({ nome = 'João da Silva', tel = '(51) 97777-1234' } = {}) {
+  const form = $('agenda-form');
+  form.elements.nome.value = nome;
+  form.elements.telefone.value = tel;
+  form.dispatchEvent(new window.Event('submit', { cancelable: true }));
+  await new Promise((r) => setImmediate(r));
+  await new Promise((r) => setImmediate(r));
+}
+
+test('sem config, a agenda é só WhatsApp e não chama banco nenhum', async () => {
+  SUPABASE.url = '';
+  abrirPagina();
+  await iniciarAgenda();
+  assert.equal(chamadas.length, 0);
+  assert.ok(visivel($('agenda-enviar')));
+  assert.ok($('agenda-form').hidden);
+  assert.ok(visivel($('agenda-nota')));
+});
+
+test('online: some o botão do WhatsApp, aparece o formulário e só horários livres', async () => {
+  responder = (f) => f === 'agenda_publica' && { status: 200, json: {
+    ocupados: [{ inicio: `${HOJE}T10:30:00`, fim: `${HOJE}T11:00:00` }], duracoes: {}, expediente: {},
+  } };
+  abrirPagina();
+  await iniciarAgenda();
+  assert.equal(chamadas[0].funcao, 'agenda_publica');
+  assert.equal(chamadas[0].headers.apikey, SUPABASE.chave);
+  assert.ok($('agenda-enviar').hidden);
+  assert.ok(visivel($('agenda-form')));
+  assert.ok(visivel($('agenda-nota-online')));
+  const horas = horasVisiveis();
+  assert.equal(horas[0], '11:00'); // 10:30 está ocupado; antes disso, falta a antecedência
+  assert.ok(!horas.includes('10:30'));
+});
+
+test('serviço mais longo só aparece onde cabe inteiro', async () => {
+  const longo = 'Skin fade navalhado';
+  responder = (f) => f === 'agenda_publica' && { status: 200, json: {
+    ocupados: [{ inicio: `${HOJE}T12:00:00`, fim: `${HOJE}T12:30:00` }], duracoes: { [longo]: 90 }, expediente: {},
+  } };
+  abrirPagina();
+  await iniciarAgenda();
+  assert.ok(horasVisiveis().includes('11:00')); // com 30 min, 11h cabe
+  clicar(servico(longo));
+  const horas = horasVisiveis();
+  assert.ok(horas.includes('10:30')); // 10h30 às 12h: termina antes do ocupado
+  assert.ok(!horas.includes('11:00') && !horas.includes('11:30') && !horas.includes('12:00')); // cruzariam com 12h
+  assert.ok(horas.includes('12:30'));
+  assert.ok(!horas.includes('19:00') && horas.includes('18:30')); // termina até as 20h
+});
+
+test('reserva: manda o pedido certo, mostra a confirmação e o aviso pelo WhatsApp', async () => {
+  abrirPagina();
+  await iniciarAgenda();
+  clicar(servico('Corte do jaca'));
+  clicar(dia('2026-12-15'));
+  clicar(hora('14:00'));
+  assert.equal($('agenda-reservar').getAttribute('aria-disabled'), 'false');
+  await enviarFormulario();
+  const r = chamadas.find((c) => c.funcao === 'reservar');
+  assert.equal(r.corpo.p_inicio, '2026-12-15T14:00:00');
+  assert.equal(r.corpo.p_telefone, '51977771234');
+  assert.equal(r.corpo.p_servico, 'Corte do jaca');
+  assert.equal(r.corpo.p_nome, 'João da Silva');
+  assert.equal(r.corpo.p_isca, '');
+  assert.match(r.corpo.p_pedido, /^[0-9a-f-]{36}$/);
+  assert.ok(visivel($('agenda-feito')) && $('agenda-form').hidden);
+  assert.match($('feito-texto').textContent, /Corte do jaca, amanhã, terça, 15\/12, às 14h\. Pedido nº 4321\./);
+  assert.match(decodeURIComponent($('feito-whats').href), /Pedido nº 4321/);
+  assert.equal(chamadas.filter((c) => c.funcao === 'agenda_publica').length, 2); // recarregou a agenda
+});
+
+test('dados errados não chegam ao banco', async () => {
+  abrirPagina();
+  await iniciarAgenda();
+  clicar(servico('Corte do jaca'));
+  clicar(hora('14:00'));
+  await enviarFormulario({ tel: '9999' });
+  assert.match($('agenda-erro').textContent, /Confira o WhatsApp/);
+  await enviarFormulario({ nome: ' ' });
+  assert.match($('agenda-erro').textContent, /Escreva seu nome/);
+  assert.ok(!chamadas.some((c) => c.funcao === 'reservar'));
+});
+
+test('horário tomado por outra pessoa: mostra a mensagem do banco e atualiza os horários', async () => {
+  let tomado = false;
+  responder = (f) => f === 'agenda_publica'
+    ? { status: 200, json: { ocupados: tomado ? [{ inicio: '2026-12-15T14:00:00', fim: '2026-12-15T14:30:00' }] : [], duracoes: {}, expediente: {} } }
+    : (tomado = true, { status: 400, json: { code: 'P0001', message: 'Alguém acabou de marcar esse horário. Escolha outro.' } });
+  abrirPagina();
+  await iniciarAgenda();
+  clicar(servico('Corte do jaca'));
+  clicar(dia('2026-12-15'));
+  clicar(hora('14:00'));
+  await enviarFormulario();
+  assert.match($('agenda-erro').textContent, /Alguém acabou de marcar/);
+  assert.ok(hora('14:00').hidden);
+  assert.equal($('agenda-reservar').getAttribute('aria-disabled'), 'true'); // pede outro horário
+});
+
+test('rede caiu na hora de reservar: tentar de novo usa o mesmo pedido', async () => {
+  let falhar = true;
+  responder = (f) => f === 'agenda_publica'
+    ? { status: 200, json: { ocupados: [], duracoes: {}, expediente: {} } }
+    : falhar ? new TypeError('Failed to fetch') : { status: 200, json: { codigo: 7 } };
+  abrirPagina();
+  await iniciarAgenda();
+  clicar(servico('Corte do jaca'));
+  clicar(hora('14:00'));
+  await enviarFormulario();
+  assert.match($('agenda-erro').textContent, /Não conseguimos falar com a agenda/);
+  assert.ok(visivel($('agenda-enviar'))); // o WhatsApp volta como saída
+  falhar = false;
+  await enviarFormulario();
+  const pedidos = chamadas.filter((c) => c.funcao === 'reservar').map((c) => c.corpo.p_pedido);
+  assert.equal(pedidos.length, 2);
+  assert.equal(pedidos[0], pedidos[1]);
+  assert.ok(visivel($('agenda-feito')));
+});
+
+test('banco fora do ar ao abrir: a página segue pelo WhatsApp e explica', async () => {
+  responder = () => new TypeError('Failed to fetch');
+  abrirPagina();
+  await iniciarAgenda();
+  assert.ok(visivel($('agenda-enviar')));
+  assert.ok($('agenda-form').hidden);
+  assert.match(document.querySelector('#agenda .agenda-erro[role="alert"]').textContent, /não respondeu/);
+});
+
+test('dia lotado: a agenda já marca o próximo dia com horário', async () => {
+  responder = (f) => f === 'agenda_publica' && { status: 200, json: {
+    ocupados: [{ inicio: `${HOJE}T09:00:00`, fim: `${HOJE}T20:00:00` }], duracoes: {}, expediente: {},
+  } };
+  abrirPagina();
+  await iniciarAgenda();
+  assert.equal(document.querySelector('.dia-opcao[aria-pressed="true"]').dataset.data, '2026-12-15');
+});
