@@ -130,9 +130,11 @@ test('o HTML da página segue as regras do site', () => {
   assert.equal(doc.querySelector('link[rel="canonical"]').href, ENDERECO);
   // sem JavaScript, os ícones da página existem
   for (const u of doc.querySelectorAll('use')) assert.ok(doc.getElementById(u.getAttribute('href').slice(1)), u.getAttribute('href'));
-  // o mesmo ?v= do módulo da agenda na página inicial e nesta
-  const versao = (html) => html.match(/js\/agenda\.js\?v=(\d+)/)[1];
-  assert.equal(versao(PAGINA), versao(SITE));
+  // o mesmo ?v= do CSS e do módulo da agenda na página inicial e nesta: quem aumentar lá aumenta aqui
+  for (const arquivo of ['css/style.css', 'js/agenda.js']) {
+    const versao = (html) => html.match(new RegExp(`${arquivo.replace(/[./]/g, '\\$&')}\\?v=(\\d+)`))[1];
+    assert.equal(versao(PAGINA), versao(SITE), arquivo);
+  }
 });
 
 test('horário e endereço da página batem com os do index.html', () => {
