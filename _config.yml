@@ -3,3 +3,4 @@ exclude:
   - docs
   - LEIA-ME.txt
   - README.md
+  - wrangler.jsonc

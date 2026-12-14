@@ -1,0 +1,10 @@
+// Configuração do Cloudflare Workers: publica a raiz deste repositório como site estático.
+// O Cloudflare lê este arquivo a cada push na main e publica sozinho.
+// O que NÃO deve ir para o site público está em .assetsignore.
+{
+  "name": "rodriguesthebarber",
+  "compatibility_date": "2026-12-14",
+  "assets": {
+    "directory": "./"
+  }
+}

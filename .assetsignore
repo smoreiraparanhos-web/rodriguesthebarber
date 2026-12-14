@@ -1,0 +1,11 @@
+# Arquivos que ficam no repositório mas não vão para o site público no Cloudflare.
+# Mesmo formato do .gitignore. É o equivalente do "exclude" do _config.yml (que só o GitHub Pages lê).
+.git
+.github
+.assetsignore
+wrangler.jsonc
+node_modules
+docs
+LEIA-ME.txt
+README.md
+_config.yml
