@@ -11,8 +11,8 @@
   <title>Painel · Rodrigues TheBarber</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-  <link rel="stylesheet" href="painel.css?v=42">
-  <script type="module" src="painel.js?v=47"></script>
+  <link rel="stylesheet" href="painel.css?v=48">
+  <script type="module" src="painel.js?v=48"></script>
 </head>
 <body>
   <header class="topo">
@@ -40,12 +40,30 @@
     <nav class="abas" aria-label="Seções do painel">
       <button type="button" class="aba" data-aba="agenda" aria-pressed="true">Agenda</button>
       <button type="button" class="aba" data-aba="bloqueios" aria-pressed="false">Folgas</button>
-      <button type="button" class="aba" data-aba="servicos" aria-pressed="false">Duração</button>
+      <button type="button" class="aba" data-aba="servicos" aria-pressed="false">Tempos</button>
     </nav>
     <p class="erro" id="erro-geral" role="alert" hidden></p>
 
     <!-- agenda de um dia -->
     <section class="secao" id="aba-agenda" aria-labelledby="titulo-dia">
+      <!-- depois de confirmar ou cancelar: um toque avisa o cliente -->
+      <div class="cartao avisar" id="avisar" role="status" hidden>
+        <p id="avisar-texto"></p>
+        <div class="linha-botoes">
+          <a class="botao" id="avisar-link" target="_blank" rel="noopener noreferrer">Avisar no WhatsApp</a>
+          <button class="botao-linha" type="button" id="avisar-fechar">Agora não</button>
+        </div>
+      </div>
+
+      <!-- pedidos do site que esperam o Tiago, de qualquer dia -->
+      <div class="pendentes" id="pendentes" hidden>
+        <h2 id="titulo-pendentes"></h2>
+        <ol class="lista" id="lista-pendentes"></ol>
+      </div>
+
+      <h2 class="rotulo-semana">Clientes nos próximos dias</h2>
+      <nav class="semana" id="semana" aria-label="Clientes nos próximos 7 dias"></nav>
+
       <div class="dia-nav">
         <button type="button" class="seta" id="dia-antes" aria-label="Dia anterior">‹</button>
         <div class="dia-titulo">
@@ -92,12 +110,20 @@
       </form>
       <h2>Próximos bloqueios</h2>
       <ol class="lista" id="lista-bloqueios"></ol>
+      <h2>Feriados em que o site já fecha sozinho</h2>
+      <p class="explica">Não precisa bloquear estes. Carnaval, vésperas de Natal e Ano-Novo e feriados da cidade não estão na lista: se for fechar, bloqueie acima.</p>
+      <ol class="lista feriados" id="lista-feriados"></ol>
     </section>
 
     <!-- duração de cada serviço -->
     <section class="secao" id="aba-servicos" aria-labelledby="titulo-servicos" hidden>
-      <h1 id="titulo-servicos">Duração dos serviços</h1>
-      <p class="explica">O site só oferece um horário quando o serviço inteiro cabe antes do próximo cliente. Muda na hora, para as próximas reservas.</p>
+      <h1 id="titulo-servicos">Tempo de cada corte</h1>
+      <p class="explica">Quanto tempo cada serviço ocupa na agenda. O site só oferece um horário quando o serviço inteiro cabe antes do próximo cliente. Vale na hora, para as próximas reservas.</p>
+      <div class="cartao aviso" id="sem-tabela" hidden>
+        <h2>Serviço que saiu da tabela de preços</h2>
+        <p>Estes nomes têm tempo salvo, mas não estão mais na tabela do site. Se você mudou o nome de um serviço, escolha o tempo de novo no nome novo e apague o antigo aqui.</p>
+        <ol class="lista" id="lista-sem-tabela"></ol>
+      </div>
       <ol class="lista" id="lista-servicos"></ol>
     </section>
   </main>

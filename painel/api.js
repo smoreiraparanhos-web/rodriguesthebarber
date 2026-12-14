@@ -102,6 +102,14 @@ export const limparAntigos = () => rpc('limpar_antigos');
 export function reservasDoDia(data, dataSeguinte) {
   return rest(`agendamentos?select=id,codigo,nome,telefone,servico,inicio,fim,status,origem,criado_em&inicio=gte.${data}T00:00:00&inicio=lt.${dataSeguinte}T00:00:00&order=inicio`);
 }
+// pedidos do site que ainda esperam o Tiago confirmar, de hoje em diante, de qualquer dia
+export function pendentes(desde) {
+  return rest(`agendamentos?select=id,codigo,nome,telefone,servico,inicio,fim,status,origem,criado_em&status=eq.reservado&inicio=gte.${desde}T00:00:00&order=inicio`);
+}
+// só o início das reservas ativas num período, para contar clientes por dia
+export function iniciosEntre(de, ate) {
+  return rest(`agendamentos?select=inicio&status=neq.cancelado&inicio=gte.${de}T00:00:00&inicio=lt.${ate}T00:00:00`);
+}
 export function bloqueiosEntre(de, ate) {
   return rest(`bloqueios?select=id,inicio,fim,motivo&inicio=lt.${ate}T00:00:00&fim=gt.${de}T00:00:00&order=inicio`);
 }

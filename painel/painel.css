@@ -146,3 +146,43 @@ button, input, select { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .botao, .botao-linha { transition: none; }
 }
+
+/* ---------- aviso ao cliente depois de confirmar ou cancelar ---------- */
+.avisar { margin-top: 0; border-color: var(--ouro); }
+.avisar p { color: #f5f1e8; }
+.avisar .botao { text-align: center; }
+
+/* ---------- pedidos esperando confirmação ---------- */
+.pendentes { margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--linha); }
+.pendentes h2 { margin-top: 0; }
+.pendentes .item { border-color: var(--ouro); }
+
+/* ---------- próximos 7 dias ---------- */
+.rotulo-semana { font-family: var(--sans); font-style: normal; font-size: .85rem; font-weight: 600; color: var(--cinza); margin: 0 0 .5rem; }
+.semana { display: grid; grid-template-columns: repeat(7, minmax(2.6rem, 1fr)); gap: .3rem; margin-bottom: 1.25rem; }
+.semana-dia {
+  display: grid; justify-items: center; gap: .1rem;
+  min-height: 64px; padding: .4rem .1rem;
+  background: var(--carvao); border: 1px solid var(--linha); border-radius: 12px; cursor: pointer;
+}
+.semana-nome { font-size: .7rem; color: var(--cinza); text-transform: capitalize; }
+.semana-num { font-family: var(--serif); font-style: italic; font-size: 1.15rem; line-height: 1.1; color: var(--texto); }
+.semana-nota { font-size: .72rem; color: var(--cinza); }
+.semana-dia.tem .semana-nota { color: var(--ouro-claro); font-weight: 700; }
+.semana-dia.fechado { opacity: .6; }
+.semana-dia[aria-current="date"] { background: var(--carvao-claro); border-color: var(--ouro); box-shadow: inset 0 0 0 1px var(--ouro); }
+.semana-dia[aria-current="date"] .semana-num { color: var(--ouro-claro); }
+
+/* ---------- horário livre no dia ---------- */
+.item.livre { background: transparent; border-style: dashed; border-color: rgba(143, 199, 154, .45); }
+.item.livre .item-hora strong { color: var(--verde); font-size: 1.15rem; }
+.item.livre .item-nome { color: var(--verde); font-weight: 600; }
+
+/* ---------- feriados e avisos ---------- */
+.lista.feriados { gap: .35rem; }
+.lista.feriados li { color: var(--cinza); padding: .5rem .9rem; border: 1px solid var(--linha); border-radius: 10px; }
+.aviso { border-color: var(--vermelho); }
+.aviso h2 { color: var(--vermelho); font-size: 1.05rem; }
+.servico-linha .botao-linha { justify-self: end; }
+.aba.alerta { position: relative; }
+.aba.alerta::after { content: ""; position: absolute; top: .55rem; right: .9rem; width: .5rem; height: .5rem; border-radius: 50%; background: var(--vermelho); }
