@@ -894,45 +894,91 @@ section {
 .garantias strong { font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 800; color: var(--creme); font-size: 1.1rem; }
 .agendar-direto { justify-self: start; }
 
-/* recado do Tiago: placa de metal com a faixa do poste à esquerda e a assinatura com o bigode */
+/* Recado do Tiago: placa de metal esmaltado, das barbearias antigas.
+   Chapa creme com borda vermelha de poste, filete creme por dentro, quatro
+   parafusos nos cantos, dois lascados no esmalte e um brilho de metal.
+   Fica pendurada um pouco torta e endireita quando o mouse passa. */
 .recado {
-  position: relative;
   justify-self: start;
-  max-width: 46rem;
+  max-width: 38rem;
   margin: 0;
-  padding: 1.15rem 1.4rem 1.15rem calc(10px + 1.3rem);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-  background: rgba(10, 8, 6, .55);
-  overflow: hidden;
+  padding: 12px;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #2a2622, #0f0d0b);
+  box-shadow: 0 26px 40px -26px #000;
+  transform: rotate(-1.2deg);
+  transition: transform .5s var(--sair);
 }
-.recado::before {
+.recado-chapa {
+  position: relative;
+  padding: clamp(1.4rem, 4vw, 2.1rem) clamp(1.4rem, 4vw, 2.4rem) clamp(1.3rem, 3.5vw, 1.9rem);
+  border: 4px solid var(--poste);
+  outline: 2px solid #f2ead8;
+  outline-offset: -10px;
+  border-radius: 4px;
+  color: #151210;
+  background:
+    radial-gradient(circle at 3% 96%, #1a1714 0 9px, #6d5b45 10px 11px, transparent 12px),
+    radial-gradient(circle at 98% 4%, #1a1714 0 6px, #6d5b45 7px 8px, transparent 9px),
+    radial-gradient(ellipse 30% 18% at 88% 92%, rgba(120, 80, 40, .28), transparent 70%),
+    linear-gradient(100deg, rgba(255, 255, 255, .35) 0 8%, transparent 30% 70%, rgba(0, 0, 0, .08) 100%),
+    #ece3cf;
+}
+/* parafusos nos quatro cantos */
+.recado-chapa::before {
   content: "";
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 10px;
-  background: var(--listras);
+  inset: 8px;
+  pointer-events: none;
+  --parafuso: radial-gradient(circle, #8d8a85 0 1.8px, #3b3936 2px 3.6px, transparent 3.9px);
+  background:
+    var(--parafuso) 0 0 / 10px 10px no-repeat,
+    var(--parafuso) 100% 0 / 10px 10px no-repeat,
+    var(--parafuso) 0 100% / 10px 10px no-repeat,
+    var(--parafuso) 100% 100% / 10px 10px no-repeat;
 }
-.recado p {
-  --estreito: 70;
-  margin: 0;
-  font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78);
+.recado-faixa {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  margin: 0 0 .9rem;
+  color: var(--poste);
   font-weight: 800;
-  font-size: clamp(1.45rem, 3.2vw, 2.15rem);
-  line-height: 1.05;
+  font-size: .8rem;
+  letter-spacing: .18em;
   text-transform: uppercase;
-  color: var(--creme);
 }
-.recado p em { font-style: normal; color: var(--ouro); }
-.recado footer { margin-top: .7rem; color: var(--ouro-claro); font-size: .95rem; font-weight: 600; }
-.recado footer::before {
-  content: "";
-  display: inline-block;
-  width: 1.7em;
-  height: .75em;
-  margin-right: .5em;
-  vertical-align: .05em;
-  background: var(--bigode) center / contain no-repeat;
+.recado-faixa::before,
+.recado-faixa::after { content: ""; flex: 1; height: 2px; background: var(--poste); }
+.recado-grito {
+  margin: 0;
+  font-family: var(--display); font-variation-settings: "wdth" 70;
+  font-weight: 900;
+  font-size: clamp(2rem, 6.4vw, 3.4rem);
+  line-height: .92;
+  text-transform: uppercase;
+}
+.recado-grito em { font-style: normal; color: var(--poste); }
+.recado-convite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .8rem;
+  margin: 1rem 0 0;
+  padding-top: .9rem;
+  border-top: 2px solid #151210;
+  font-family: var(--display); font-variation-settings: "wdth" 88;
+  font-weight: 800;
+  font-size: clamp(.95rem, 2.2vw, 1.15rem);
+  text-transform: uppercase;
+}
+.recado-regua { padding: .15em .55em; background: #151210; color: #ece3cf; white-space: nowrap; }
+.recado footer { margin-top: .9rem; color: #5a4a36; font-size: .9rem; font-weight: 700; }
+@media (hover: hover) {
+  .recado:hover { transform: rotate(0deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recado { transition: none; }
 }
 
 /* ---------- a agenda: serviço | dia e horário | resumo ---------- */
@@ -1632,9 +1678,8 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
   .tesoura-antiga { opacity: .22; }
 }
 @media (max-width: 760px) {
-  .recado { padding: 1rem 1.1rem 1rem calc(8px + 1.05rem); }
-  .recado::before { width: 8px; }
-  .recado p { font-size: clamp(1.3rem, 6.4vw, 1.6rem); }
+  .recado { justify-self: stretch; transform: rotate(-.6deg); }
+  .recado-grito { font-size: clamp(1.8rem, 9.6vw, 2.6rem); }
   .botao-topo { display: none; }
   .barra-agendar { display: grid; }
   .rodape { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
