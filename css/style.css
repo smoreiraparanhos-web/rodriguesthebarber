@@ -316,13 +316,15 @@ section {
 
 /* ---------- topo ---------- */
 
+/* logo no centro; menu à esquerda e o botão de reservar à direita */
 .topo {
   position: fixed;
   inset: 0 0 auto;
   z-index: 40;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 2rem;
+  column-gap: 2rem;
   padding: .7rem var(--gutter);
   border-bottom: 1px solid transparent;
   transition: background-color .3s, border-color .3s;
@@ -334,6 +336,7 @@ section {
   border-bottom-color: var(--linha);
 }
 .marca { display: flex; align-items: center; gap: .75rem; flex: none; text-decoration: none; }
+.topo .marca { grid-column: 2; grid-row: 1; }
 /* selo: coroa de latão sobre o R */
 .marca-selo { position: relative; display: grid; justify-items: center; width: 46px; flex: none; }
 .marca-coroa { width: 24px; height: 15px; margin-bottom: -6px; fill: none; stroke: var(--ouro); stroke-width: 1.6; stroke-linejoin: round; }
@@ -377,7 +380,7 @@ section {
   font-variation-settings: "wdth" 125;
   color: var(--ouro);
 }
-.menu { display: flex; flex: 1; justify-content: center; gap: clamp(1.2rem, 3vw, 2.8rem); padding-left: 2rem; border-left: 1px solid var(--linha); }
+.menu { grid-column: 1; grid-row: 1; display: flex; justify-content: flex-start; gap: clamp(.8rem, 1.4vw, 2rem); }
 .menu a {
   position: relative;
   padding: .55rem .2rem;
@@ -402,7 +405,7 @@ section {
 .menu a:hover { color: var(--branco); }
 .menu a[aria-current] { color: var(--ouro-claro); }
 .menu a:hover::after, .menu a[aria-current]::after { transform: scaleX(1); }
-.botao-topo { min-height: 46px; padding: .5rem 1.25rem; font-size: .95rem; }
+.botao-topo { grid-column: 3; grid-row: 1; justify-self: end; min-height: 46px; padding: .5rem 1.25rem; font-size: .95rem; }
 .ic-diagonal { width: 1em; height: 1em; }
 .progresso {
   position: absolute;
@@ -439,8 +442,9 @@ section {
 .abertura-texto { position: relative; z-index: 3; display: grid; gap: 1.35rem; align-content: center; justify-items: start; padding-bottom: 1.5rem; }
 .abertura-local {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: .8rem;
+  gap: .45rem;
   color: var(--creme);
   font-size: .82rem;
   font-weight: 600;
@@ -448,15 +452,15 @@ section {
   text-transform: uppercase;
   font-variation-settings: "wdth" 112;
 }
-/* "Barbearia" numa plaquinha vermelha: responde de cara se é barbearia ou salão */
+/* "Barbearia" e "Eldorado do Sul" em plaquinhas vermelhas embaixo da manchete:
+   responde de cara se é barbearia ou salão, e onde fica */
 .abertura-local strong { padding: .3rem .5rem .3rem .62rem; background: var(--poste); color: var(--branco); font-weight: 800; letter-spacing: .32em; }
-.abertura-local span { color: var(--ouro); letter-spacing: .42em; }
 .manchete {
   position: relative;
   display: grid;
   font-family: var(--placa);
   font-weight: 400;
-  font-size: clamp(2.3rem, 5.6vw, 4.9rem);
+  font-size: clamp(2.3rem, 4.6vw, 4.3rem);
   line-height: 1;
   letter-spacing: .01em;
   text-transform: uppercase;
@@ -1679,7 +1683,8 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 
 @media (max-width: 960px) {
   .menu { display: none; }
-  .marca { margin-right: auto; }
+  /* sem o menu, o logo fica no meio e o botão encurta para não encostar nele */
+  .botao-topo .topo-extra, .botao-topo .ic-diagonal { display: none; }
   .abertura { grid-template-columns: 1fr; grid-template-rows: auto; min-height: 0; padding-bottom: 1.5rem; }
   .abertura-texto { padding-bottom: 0; }
   .abertura > * { min-width: 0; }
@@ -1708,7 +1713,7 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
   .rodape { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
   .abertura { padding-top: 6.2rem; }
   .abertura-local { letter-spacing: .3em; font-size: .74rem; }
-  .manchete { font-size: min(2.5rem, 9.6vw); }
+  .manchete { font-size: min(2.5rem, 8.9vw); }
   .abertura-acoes .botao { flex: 1 1 100%; }
   .abertura-faixa { flex-direction: column; gap: .5rem; }
   .tabela { columns: 1; }
