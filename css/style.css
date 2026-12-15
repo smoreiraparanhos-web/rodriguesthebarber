@@ -261,8 +261,7 @@ section {
   border-radius: var(--raio);
   font-weight: 800;
   font-size: .95rem;
-  font-variation-settings: "wdth" 92;
-  letter-spacing: .06em;
+  letter-spacing: .04em; /* a serifa reta é mais larga que a letra estreita de antes */
   text-transform: uppercase;
   white-space: nowrap;
   text-decoration: none;
