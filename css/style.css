@@ -661,9 +661,7 @@ section {
   color: var(--ouro-claro);
 }
 .ritual-preco span { font-family: var(--sans); font-size: .4em; font-weight: 700; margin: .2em .12em 0 0; }
-.ritual-texto { display: grid; justify-items: start; gap: .35rem; }
-/* diz em palavras simples o que é o Ritual, antes do nome da casa */
-.ritual-chamada { padding: .2rem .5rem; border-radius: 2px; background: var(--poste); color: var(--branco); font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.ritual-texto { display: grid; gap: .35rem; }
 .ritual-nome { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--placa); font-weight: 400; text-transform: uppercase; font-size: clamp(1.3rem, 2.6vw, 1.75rem); line-height: 1.1; }
 .ritual-desc { max-width: 60ch; font-size: .98rem; line-height: 1.5; }
 .ritual-acao { display: inline-flex; align-items: center; gap: .45rem; font-weight: 800; font-size: .92rem; text-decoration: underline; text-underline-offset: .2em; }
@@ -1685,6 +1683,8 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 
 @media (max-width: 960px) {
   .menu { display: none; }
+  /* sem o menu, o logo fica no meio e o botão encurta para não encostar nele */
+  .botao-topo .topo-extra, .botao-topo .ic-diagonal { display: none; }
   .abertura { grid-template-columns: 1fr; grid-template-rows: auto; min-height: 0; padding-bottom: 1.5rem; }
   .abertura-texto { padding-bottom: 0; }
   .abertura > * { min-width: 0; }

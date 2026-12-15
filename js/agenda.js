@@ -55,7 +55,7 @@ const horaTexto = (min) => `${Math.floor(min / 60)}h${min % 60 ? String(min % 60
 // "Corte degradê (na 0 ou na 1)" vira nome "Corte degradê" e detalhe "na 0 ou na 1"
 const nomeCurto = (servico) => servico.replace(/\s*\(.*\)\s*$/, '');
 const detalhe = (servico) => (servico.match(/\(([^)]*)\)\s*$/) || [])[1] || '';
-const nomeFiltro = (grupo) => ({ 'Barba e alinhamento': 'Barba', 'Luzes e cor': 'Luzes', Completo: 'Completo' }[grupo] || grupo);
+const nomeFiltro = (grupo) => ({ 'Barba e alinhamento': 'Barba', 'Luzes e cor': 'Luzes', Completo: 'Ritual' }[grupo] || grupo);
 
 // serviços da tabela, por grupo: [{ grupo, servicos: [{ servico, preco }] }]
 // fonte: o documento que tem a tabela de preços (#precos). Na página inicial é ela mesma;

@@ -37,7 +37,7 @@
   <link rel="modulepreload" href="js/horario.js?v=42">
   <link rel="modulepreload" href="js/galeria.js?v=42">
   <link rel="modulepreload" href="js/mapa.js?v=42">
-  <link rel="modulepreload" href="js/agenda.js?v=49">
+  <link rel="modulepreload" href="js/agenda.js?v=48">
   <link rel="modulepreload" href="js/efeitos.js?v=42">
   <!-- marca que o JavaScript roda; se os módulos não confirmarem em 3 s (erro de rede, navegador antigo),
        tira a marca e todo o conteúdo aparece sem animação. Ao mudar, gere o novo sha256 (docs/SEGURANCA.md). -->
@@ -117,7 +117,7 @@
       <a href="#sobre">Sobre</a>
       <a href="#endereco">Contato</a>
     </nav>
-    <a class="botao botao-linha botao-topo" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar horário<svg class="ic ic-diagonal" aria-hidden="true"><use href="#i-diagonal"/></svg><span class="sr"> pelo WhatsApp (abre o WhatsApp)</span></a>
+    <a class="botao botao-linha botao-topo" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar<span class="topo-extra"> horário</span><svg class="ic ic-diagonal" aria-hidden="true"><use href="#i-diagonal"/></svg><span class="sr"> pelo WhatsApp (abre o WhatsApp)</span></a>
     <span class="progresso" id="progresso" aria-hidden="true"></span>
   </header>
 
@@ -215,9 +215,8 @@
       <a class="ritual" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Ritual Rodrigues">
         <span class="ritual-selo"><span class="ritual-preco"><span>R$</span>100</span></span>
         <span class="ritual-texto">
-          <span class="ritual-chamada">Pacote completo</span>
           <span class="ritual-nome"><svg class="ic" aria-hidden="true"><use href="#i-navalha"/></svg>Ritual Rodrigues</span>
-          <span class="ritual-desc">Tudo num horário só: corte no estilo que você quiser, pigmentação no cabelo, barba feita na navalha e sobrancelha.</span>
+          <span class="ritual-desc">Corte em qualquer estilo, pigmentação completa no cabelo, barba feita e sobrancelha. O alinhamento completo, de uma vez só.</span>
           <span class="ritual-acao"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg><span data-online="Reservar o Ritual">Agendar o Ritual pelo WhatsApp</span></span>
         </span>
       </a>
@@ -595,6 +594,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=49" type="module"></script>
+  <script src="js/main.js?v=48" type="module"></script>
 </body>
 </html>
