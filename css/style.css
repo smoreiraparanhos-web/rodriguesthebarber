@@ -2,7 +2,9 @@
    Um único tema: a barbearia de bairro, de oficina. Preto da cadeira, latão das ferramentas,
    vermelho do poste e o branco da toalha.
    Os elementos se repetem em todas as seções para o site falar uma língua só:
-   - letra de placa: Archivo estreita e pesada, em caixa alta, nos títulos (sem itálico);
+   - letra de placa: Big Shoulders pesada, em caixa alta, nos títulos e nos preços;
+   - letreiro pintado à mão: Yellowtail, só nas frases da casa, depois do bigode;
+   - texto corrido em Archivo, grande o bastante para quem lê sem óculos;
    - o poste de barbearia, em vermelho, branco e preto (abertura, divisórias e sob cada título);
    - ícones de ferramentas num círculo de latão (grupos de preço, passos);
    - o bigode antes de cada frase irônica;
@@ -16,6 +18,22 @@
   font-stretch: 62% 125%;
   font-display: swap;
   src: url("../fonts/archivo-latin.woff2") format("woff2");
+}
+/* letra de placa de oficina: Big Shoulders, desenhada a partir das placas industriais de Chicago */
+@font-face {
+  font-family: "Big Shoulders Display";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/big-shoulders-display-latin.woff2") format("woff2");
+}
+/* letreiro pintado à mão: só nas frases da casa (.ironia) */
+@font-face {
+  font-family: "Yellowtail";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/yellowtail-latin.woff2") format("woff2");
 }
 
 :root {
@@ -38,9 +56,10 @@
   --listras: repeating-linear-gradient(-45deg, var(--poste) 0 8px, var(--creme) 8px 16px, var(--preto) 16px 24px, var(--creme) 24px 32px);
   --bigode: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.5 7.5 21 9'%3E%3Cpath fill='%23c49a4c' d='M12 11c-1.4-1.9-4-2.4-5.5-1.1C5 11.3 4 13.3 2 12.2c.8 2.9 4.4 4.1 7 3.1 1.4-.5 2.4-1.5 3-2.5.6 1 1.6 2 3 2.5 2.6 1 6.2-.2 7-3.1-2 1.1-3-.9-4.5-2.3C16 8.6 13.4 9.1 12 11z'/%3E%3C/svg%3E");
 
-  /* títulos: a mesma Archivo do texto, estreitada pelo eixo de largura (wdth).
-     Cada título escolhe o quanto estreita em --estreito; o padrão é 78. */
-  --display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  /* títulos: Big Shoulders, letra de placa já estreita. O eixo "wdth" que ainda aparece
+     nas regras vale só para a Archivo de reserva, se a Big Shoulders não carregar. */
+  --display: "Big Shoulders Display", "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --pincel: "Yellowtail", "Brush Script MT", cursive;
   --serif: var(--display); /* nome antigo, mantido para regras que ainda o usam */
   --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --raio: 3px;
@@ -66,9 +85,9 @@ body {
   background: var(--preto);
   color: var(--branco);
   font-family: var(--sans);
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   font-weight: 450;
-  line-height: 1.6;
+  line-height: 1.65;
   font-variation-settings: "wdth" 100;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -161,9 +180,9 @@ section {
   align-items: center;
   gap: .6rem;
   color: var(--ouro-claro);
-  font-size: .78rem;
+  font-size: .84rem;
   font-weight: 700;
-  letter-spacing: .18em;
+  letter-spacing: .16em;
   text-transform: uppercase;
   font-variation-settings: "wdth" 112;
 }
@@ -185,9 +204,9 @@ section {
   --estreito: 64;
   font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78);
   font-weight: 800;
-  font-size: clamp(2.4rem, 5.4vw, 4rem);
-  line-height: .96;
-  letter-spacing: -.005em;
+  font-size: clamp(2.6rem, 5.8vw, 4.4rem);
+  line-height: .95;
+  letter-spacing: .01em;
   text-transform: uppercase;
   color: var(--creme);
 }
@@ -203,15 +222,14 @@ section {
 .cabeca-centro .titulo::after { margin-inline: auto; }
 /* a parte final do título em latão, como a manchete da abertura */
 .titulo em, .manchete em, .cafe-titulo em { font-style: normal; color: var(--ouro); }
-.cabeca-texto { color: var(--texto); font-size: 1.08rem; line-height: 1.7; }
+.cabeca-texto { color: var(--texto); font-size: 1.15rem; line-height: 1.7; }
 
 /* a frase irônica da casa: sempre em latão, sempre depois de um bigode */
 .ironia {
-  --estreito: 82;
-  font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78);
-  font-weight: 700;
-  font-size: clamp(1.1rem, 1.8vw, 1.3rem);
-  line-height: 1.35;
+  font-family: var(--pincel);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.6vw, 1.85rem);
+  line-height: 1.3;
   color: var(--ouro-claro);
 }
 .ironia::before {
@@ -433,9 +451,9 @@ section {
   display: grid;
   font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78);
   font-weight: 800;
-  font-size: clamp(3rem, 6.2vw, 6rem);
-  line-height: .92;
-  letter-spacing: -.005em;
+  font-size: clamp(3.3rem, 6.8vw, 6.6rem);
+  line-height: .9;
+  letter-spacing: .01em;
   text-transform: uppercase;
   color: var(--creme);
   text-shadow: 0 6px 30px rgba(0, 0, 0, .55);
@@ -578,8 +596,8 @@ section {
   text-decoration: none;
   transition: color .2s, padding .25s var(--sair);
 }
-.servico-nome { font-size: 1.02rem; }
-.servico-nome small { margin-left: .3rem; color: var(--cinza); font-size: .8rem; }
+.servico-nome { font-size: 1.08rem; }
+.servico-nome small { margin-left: .3rem; color: var(--cinza); font-size: .88rem; }
 .servico-linha { flex: 1; min-width: 1rem; border-bottom: 1px dotted rgba(201, 162, 74, .5); transform: translateY(-.25em); }
 .servico-preco { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--branco); }
 .servico-preco.combinar { font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 700; color: var(--ouro-claro); }
@@ -847,7 +865,7 @@ section {
   padding: 1.2rem 0;
   border-top: 1px solid rgba(201, 162, 74, .2);
 }
-.depos p { font-family: var(--sans); font-weight: 500; font-size: 1.05rem; line-height: 1.55; color: var(--texto); }
+.depos p { font-family: var(--sans); font-weight: 500; font-size: 1.1rem; line-height: 1.55; color: var(--texto); }
 .depo-autor { display: flex; align-items: center; gap: .6rem; font-size: .9rem; }
 .depo-autor cite { font-style: normal; font-weight: 700; color: var(--branco); }
 .depo-inicial {
@@ -1077,7 +1095,7 @@ section {
 
 .linha-marca { width: 20px; height: 20px; border: 1.5px solid rgba(201, 162, 74, .6); border-radius: 50%; transition: border-color .2s, box-shadow .2s; }
 .linha-nome { font-weight: 600; font-size: .98rem; line-height: 1.25; }
-.linha-nome small { display: block; color: var(--cinza); font-size: .78rem; font-weight: 500; }
+.linha-nome small { display: block; color: var(--cinza); font-size: .85rem; font-weight: 500; }
 .linha-pontos { align-self: end; margin-bottom: .45rem; border-bottom: 1px dotted rgba(201, 162, 74, .45); }
 .linha-preco { font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 700; color: var(--ouro-claro); white-space: nowrap; }
 .linha-servico[aria-pressed="true"] { background: linear-gradient(90deg, rgba(201, 162, 74, .16), rgba(201, 162, 74, .03)); }
@@ -1114,9 +1132,9 @@ section {
   scroll-snap-align: start;
   transition: border-color .2s, background-color .2s;
 }
-.dia-sem { color: var(--ouro); font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.dia-sem { color: var(--ouro); font-size: .76rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
 .dia-num { font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 800; font-size: 1.3rem; font-variant-numeric: lining-nums tabular-nums; }
-.dia-fechado { color: var(--cinza); font-size: .6rem; }
+.dia-fechado { color: var(--cinza); font-size: .7rem; }
 
 .dia-opcao[aria-pressed="true"] { border-color: transparent; background: var(--folha); background-size: 200% 100%; color: var(--preto); }
 .dia-opcao[aria-pressed="true"] .dia-sem { color: var(--preto); }
@@ -1125,9 +1143,9 @@ section {
 
 /* horários por turno */
 .agenda-horas { display: grid; gap: .8rem; }
-.turno-nome { display: flex; align-items: baseline; gap: .6rem; margin-bottom: .35rem; color: var(--ouro); font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.turno-nome { display: flex; align-items: baseline; gap: .6rem; margin-bottom: .35rem; color: var(--ouro); font-size: .8rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
 .turno-nome::after { content: ""; flex: 1; order: 1; height: 1px; background: linear-gradient(90deg, rgba(201, 162, 74, .35), transparent); }
-.turno-conta { order: 2; color: var(--cinza); font-size: .66rem; font-weight: 600; letter-spacing: .08em; text-transform: none; }
+.turno-conta { order: 2; color: var(--cinza); font-size: .74rem; font-weight: 600; letter-spacing: .08em; text-transform: none; }
 .turno[hidden], .hora-opcao[hidden] { display: none; }
 .turno-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: .35rem; }
 .hora-opcao {
@@ -1161,7 +1179,7 @@ section {
 }
 .resumo-linhas { display: grid; }
 .resumo-linhas > div { display: grid; gap: .15rem; padding: .7rem 0; border-bottom: 1px dashed rgba(201, 162, 74, .3); }
-.resumo-linhas dt { display: flex; align-items: center; gap: .4rem; color: var(--ouro); font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.resumo-linhas dt { display: flex; align-items: center; gap: .4rem; color: var(--ouro); font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .resumo-linhas dt .ic { width: .95rem; height: .95rem; }
 .resumo-linhas dd { margin: 0; font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 700; font-size: 1.1rem; line-height: 1.25; color: var(--creme); }
 .resumo-linhas dd.vazio { color: var(--cinza); font-family: var(--sans); font-weight: 500; font-size: .92rem; }
@@ -1194,7 +1212,7 @@ section {
 .agenda-form { display: grid; gap: .8rem; }
 .agenda-form[hidden], .agenda-feito[hidden], .agenda-enviar[hidden] { display: none; }
 .campo { display: grid; gap: .35rem; }
-.campo > span { color: var(--ouro); font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.campo > span { color: var(--ouro); font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .campo input {
   width: 100%;
   min-height: 48px;

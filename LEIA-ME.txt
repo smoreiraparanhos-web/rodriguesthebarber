@@ -7,7 +7,7 @@ favicon.svg              ícone da aba do navegador
 apple-touch-icon.png     ícone quando o site é salvo na tela inicial do celular
 robots.txt, sitemap.xml  orientação para o Google indexar o site
 css/style.css            visual (cores, fontes, animações)
-fonts/                   fontes do site (licença livre SIL OFL, arquivos OFL-*.txt)
+fonts/                   fontes do site (licenças livres OFL e Apache, arquivos OFL-*.txt e LICENSE-*.txt)
 img/                     fotos otimizadas em WebP
 js/main.js               ponto de entrada: liga os módulos abaixo
 js/whatsapp.js           número do WhatsApp e mensagem de agendamento
@@ -109,8 +109,10 @@ Um tema só: barbearia de bairro, com cara de oficina e não de salão.
 Preto, latão, creme e o vermelho do poste. O público é quem trabalha
 pesado, então o visual é reto, firme e sem enfeite. O que se repete em
 todas as seções, e deve ser mantido em qualquer seção nova:
-  - letra de placa: títulos em Archivo estreita, grossa e em caixa alta
-    (fonts/), sem itálico. O texto corrido usa a mesma Archivo, na largura normal;
+  - letra de placa: títulos e preços em Big Shoulders grossa e em caixa alta
+    (fonts/), sem itálico. As frases da casa, depois do bigode, vão em
+    Yellowtail, como letreiro pintado à mão. O texto corrido usa Archivo,
+    em tamanho folgado para quem lê sem óculos;
   - abertura: manchete irônica à esquerda e, à direita, a foto da
     barbearia (img/abertura-cena.webp) em preto e branco pelo CSS. A foto
     real do Tiago entra no mesmo nome: veja docs/FOTOS.md. A parede
