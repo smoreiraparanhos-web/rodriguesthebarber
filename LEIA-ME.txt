@@ -7,7 +7,7 @@ favicon.svg              ícone da aba do navegador
 apple-touch-icon.png     ícone quando o site é salvo na tela inicial do celular
 robots.txt, sitemap.xml  orientação para o Google indexar o site
 css/style.css            visual (cores, fontes, animações)
-fonts/                   fontes do site (licença livre OFL, arquivos OFL-*.txt)
+fonts/                   fontes do site (licenças livres OFL e Apache, arquivos OFL-*.txt e LICENSE-*.txt)
 img/                     fotos otimizadas em WebP
 js/main.js               ponto de entrada: liga os módulos abaixo
 js/whatsapp.js           número do WhatsApp e mensagem de agendamento
@@ -110,10 +110,10 @@ Preto, latão, creme e o vermelho do poste. O público é quem trabalha
 pesado, então o visual é reto, firme e sem enfeite. O que se repete em
 todas as seções, e deve ser mantido em qualquer seção nova:
   - letra de placa: títulos e preços em Alfa Slab One (serifa grossa), em
-    caixa alta e com sombra dura vermelha e preta (fonts/). Rótulos pequenos
-    (agenda, horários, menus) em Archivo pesada e estreita. As frases da casa,
-    depois do bigode, vão em Kaushan Script, como letreiro pintado à mão.
-    O texto corrido usa Archivo,
+    caixa alta e com sombra dura vermelha e preta (fonts/). Todo o resto
+    (texto corrido, menus, botões, agenda e rótulos) usa Roboto Slab, da
+    mesma família de serifa reta. As frases da casa, depois do bigode, vão em
+    Kaushan Script, como letreiro pintado à mão. O texto corrido usa peso 500,
     em tamanho folgado para quem lê sem óculos;
   - abertura: manchete irônica à esquerda e, à direita, a foto da
     barbearia (img/abertura-cena.webp) em preto e branco pelo CSS. A foto
