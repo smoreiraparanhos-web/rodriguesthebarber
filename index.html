@@ -32,12 +32,12 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/alfa-slab-one-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/abertura-cena.webp" imagesrcset="img/abertura-cena-480.webp 480w, img/abertura-cena.webp 940w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=50">
+  <link rel="stylesheet" href="css/style.css?v=51">
   <link rel="modulepreload" href="js/whatsapp.js?v=42">
   <link rel="modulepreload" href="js/horario.js?v=42">
   <link rel="modulepreload" href="js/galeria.js?v=42">
   <link rel="modulepreload" href="js/mapa.js?v=42">
-  <link rel="modulepreload" href="js/agenda.js?v=48">
+  <link rel="modulepreload" href="js/agenda.js?v=49">
   <link rel="modulepreload" href="js/efeitos.js?v=42">
   <!-- marca que o JavaScript roda; se os módulos não confirmarem em 3 s (erro de rede, navegador antigo),
        tira a marca e todo o conteúdo aparece sem animação. Ao mudar, gere o novo sha256 (docs/SEGURANCA.md). -->
@@ -112,7 +112,6 @@
       <span class="marca-nome">Rodrigues<small>The Barber</small></span>
     </a>
     <nav class="menu" aria-label="Seções">
-      <a href="#inicio">Início</a>
       <a href="#precos">Serviços</a>
       <a href="#trabalhos">Evidências</a>
       <a href="#sobre">Sobre</a>
@@ -123,18 +122,18 @@
   </header>
 
   <main id="conteudo">
-    <!-- Abertura: manchete irônica à esquerda; à direita a cena da barbearia
+    <!-- Abertura: manchete à esquerda, com as plaquinhas vermelhas embaixo; à direita a cena da barbearia
          (img/abertura-cena.webp, em preto e branco pelo CSS). Para trocar pela foto real
          do Tiago, veja docs/FOTOS.md. -->
     <section class="abertura" id="inicio" aria-labelledby="titulo">
       <div class="abertura-texto">
-        <p class="abertura-local"><strong>Barbearia</strong> Eldorado do Sul <span>· RS</span></p>
         <h1 id="titulo" class="manchete">
-          <span>Pra homem</span>
-          <span>que sabe</span>
-          <em>o que quer.</em>
+          <span>Para homens</span>
+          <span>que sabem</span>
+          <em>o que querem.</em>
           <svg class="pincelada" viewBox="0 0 300 22" aria-hidden="true" preserveAspectRatio="none"><path d="M4 16C60 8 140 4 296 9"/><path d="M40 19c70-6 150-8 230-6"/></svg>
         </h1>
+        <p class="abertura-local"><strong>Barbearia</strong><strong>Eldorado do Sul</strong></p>
         <p class="abertura-sub">Corte, barba na navalha e pigmentação, com hora marcada e conversa reta.</p>
         <div class="abertura-acoes">
           <a class="botao botao-ouro botao-grande" href="#agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar horário<svg class="ic ic-diagonal" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
@@ -216,8 +215,9 @@
       <a class="ritual" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Ritual Rodrigues">
         <span class="ritual-selo"><span class="ritual-preco"><span>R$</span>100</span></span>
         <span class="ritual-texto">
+          <span class="ritual-chamada">Pacote completo</span>
           <span class="ritual-nome"><svg class="ic" aria-hidden="true"><use href="#i-navalha"/></svg>Ritual Rodrigues</span>
-          <span class="ritual-desc">Corte em qualquer estilo, pigmentação completa no cabelo, barba feita e sobrancelha. O alinhamento completo, de uma vez só.</span>
+          <span class="ritual-desc">Tudo num horário só: corte no estilo que você quiser, pigmentação no cabelo, barba feita na navalha e sobrancelha.</span>
           <span class="ritual-acao"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg><span data-online="Reservar o Ritual">Agendar o Ritual pelo WhatsApp</span></span>
         </span>
       </a>
@@ -595,6 +595,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=48" type="module"></script>
+  <script src="js/main.js?v=49" type="module"></script>
 </body>
 </html>

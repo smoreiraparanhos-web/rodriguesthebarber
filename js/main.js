@@ -5,7 +5,7 @@ import { prepararLinksAgendamento } from './whatsapp.js?v=42';
 import { iniciarHorario } from './horario.js?v=42';
 import { iniciarGaleria } from './galeria.js?v=42';
 import { iniciarMapa } from './mapa.js?v=42';
-import { iniciarAgenda } from './agenda.js?v=48';
+import { iniciarAgenda } from './agenda.js?v=49';
 import { iniciarEfeitos } from './efeitos.js?v=42';
 import { iniciarPrecos } from './precos.js?v=42';
 
