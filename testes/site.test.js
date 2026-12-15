@@ -193,3 +193,39 @@ test('dia lotado: a agenda já marca o próximo dia com horário', async () => {
   await iniciarAgenda();
   assert.equal(document.querySelector('.dia-opcao[aria-pressed="true"]').dataset.data, '2026-12-15');
 });
+
+test('online: o botão do topo, a tabela de preços e o Ritual levam à agenda com o serviço marcado', async () => {
+  abrirPagina();
+  await iniciarAgenda();
+  const linha = document.querySelector('#precos a[data-servico="Platinado"]');
+  assert.equal(linha.getAttribute('href'), '#agendar');
+  assert.equal(linha.getAttribute('target'), null);
+  assert.equal(linha.querySelector('use').getAttribute('href'), '#i-calendario');
+  clicar(linha);
+  assert.equal(servico('Platinado').getAttribute('aria-pressed'), 'true');
+  assert.equal($('res-servico').textContent, 'Platinado');
+  assert.equal(document.activeElement, $('bloco-hora'));
+
+  const topo = document.querySelector('.botao-topo');
+  assert.equal(topo.getAttribute('href'), '#agendar');
+  assert.equal(topo.querySelector('.ic-diagonal'), null);
+  assert.equal(topo.querySelector('.sr').textContent, '');
+
+  const ritual = document.querySelector('.ritual');
+  assert.equal(ritual.getAttribute('href'), '#agendar');
+  assert.equal(ritual.querySelector('[data-online]').textContent, 'Reservar o Ritual');
+  clicar(ritual);
+  assert.equal($('res-servico').textContent, 'Ritual Rodrigues');
+});
+
+test('sem banco, ou com o banco fora do ar, esses botões seguem no WhatsApp', async () => {
+  for (const preparar of [() => { SUPABASE.url = ''; }, () => { responder = () => new TypeError('Failed to fetch'); }]) {
+    preparar();
+    abrirPagina();
+    await iniciarAgenda();
+    for (const link of document.querySelectorAll('.botao-topo, #precos a[data-agendar], .ritual')) {
+      assert.match(link.getAttribute('href'), /^https:\/\/wa\.me\//);
+      assert.equal(link.getAttribute('target'), '_blank');
+    }
+  }
+});

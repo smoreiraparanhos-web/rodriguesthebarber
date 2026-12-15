@@ -9,12 +9,12 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Agendar horário | Rodrigues TheBarber</title>
-  <meta name="description" content="Agende seu corte ou barba na Rodrigues TheBarber, em Eldorado do Sul: escolha o serviço, o dia e o horário e a mensagem sai pronta no WhatsApp.">
+  <meta name="description" content="Agende seu corte ou barba na Rodrigues TheBarber, em Eldorado do Sul: escolha o serviço, o dia e um horário livre e reserve na hora, sem cadastro.">
   <meta name="theme-color" content="#000000">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Rodrigues TheBarber">
   <meta property="og:title" content="Agende seu horário na Rodrigues TheBarber">
-  <meta property="og:description" content="Escolha o serviço, o dia e o horário. A mensagem sai pronta no WhatsApp.">
+  <meta property="og:description" content="Escolha o serviço, o dia e um horário livre. A reserva sai na hora, sem cadastro.">
   <meta property="og:url" content="https://rodriguesthebarber.com.br/agendar">
   <meta property="og:image" content="https://rodriguesthebarber.com.br/img/compartilhar-2.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -29,12 +29,12 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/archivo-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="fonts/big-shoulders-display-latin.woff2" crossorigin>
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=47">
+  <link rel="stylesheet" href="css/style.css?v=48">
   <link rel="stylesheet" href="css/agendar.css?v=45">
   <!-- o index.html traz a tabela de preços e a agenda: começa a baixar junto com o CSS -->
   <link rel="preload" as="fetch" href="./" crossorigin="anonymous">
-  <link rel="modulepreload" href="js/agenda.js?v=45">
-  <script type="module" src="js/agendar.js?v=47"></script>
+  <link rel="modulepreload" href="js/agenda.js?v=48">
+  <script type="module" src="js/agendar.js?v=48"></script>
 </head>
 <body class="pagina-agendar">
   <a class="skip" href="#conteudo">Pular para o agendamento</a>
@@ -71,7 +71,7 @@
            data-fonte: de onde vem o index.html, relativo a esta página. -->
       <div id="agenda-lugar" data-fonte="./"></div>
 
-      <p class="agendar-conversa" id="agendar-conversa" hidden><svg class="ic" aria-hidden="true"><use href="#i-conversa"/></svg><span>Prefere só conversar? <a class="link-ouro" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer">Chame no WhatsApp<span class="sr"> (abre o WhatsApp)</span></a></span></p>
+      <p class="agendar-conversa" id="agendar-conversa" hidden><svg class="ic" aria-hidden="true"><use href="#i-conversa"/></svg><span>Prefere só conversar? <a class="link-ouro" href="https://wa.me/5551994659011" data-agendar data-conversa target="_blank" rel="noopener noreferrer">Chame no WhatsApp<span class="sr"> (abre o WhatsApp)</span></a></span></p>
 
       <ul class="agendar-casa" aria-label="A barbearia">
         <li><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg><span>Segunda a sábado, das 9h às 20h<br>Domingo, das 9h às 12h</span></li>

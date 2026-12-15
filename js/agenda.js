@@ -401,6 +401,42 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     irPara('bloco-hora');
   });
 
+  // ---------- atalhos do resto da página ----------
+  // Com a reserva online no ar, os botões de agendar fora da agenda (o do topo, cada linha da
+  // tabela de preços e o Ritual) trazem o cliente para cá, com o serviço já marcado, em vez de
+  // abrir o WhatsApp. Sem banco, ou com o banco fora do ar, eles seguem no WhatsApp.
+  // Link com data-conversa ("Chame no WhatsApp") fica sempre no WhatsApp.
+  function ligarAtalhos() {
+    for (const link of document.querySelectorAll('a[data-agendar]:not([data-conversa])')) {
+      if (agenda.contains(link) || link.id === 'agendar-direto') continue;
+      link.href = '#agendar';
+      link.removeAttribute('target');
+      link.removeAttribute('rel');
+      link.querySelector('use[href="#i-wpp"]')?.setAttribute('href', '#i-calendario');
+      link.querySelector('.ic-diagonal')?.remove(); // a seta de "abre outro app" não vale mais
+      for (const el of link.querySelectorAll('[data-online]')) el.textContent = el.dataset.online;
+      const sr = link.querySelector('.sr');
+      if (sr) sr.textContent = link.dataset.servico ? ', reservar horário' : '';
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const s = link.dataset.servico;
+        if (precos.has(s)) {
+          estado.servico = s;
+          abrirGrupo(grupoDe.get(s));
+          if (estado.dia) escolherDia(estado.dia);
+          novaTentativa();
+          atualizar();
+        }
+        // com o serviço marcado, o próximo passo é o horário (o dia já vem escolhido)
+        const alvo = $(estado.servico ? 'bloco-hora' : 'bloco-servico');
+        alvo.tabIndex = -1;
+        alvo.scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' });
+        alvo.focus({ preventScroll: true });
+        destacar(alvo.id);
+      });
+    }
+  }
+
   if (primeiroDia) escolherDia(primeiroDia, { manterHora: false });
   agenda.hidden = false;
   $('agendar-direto')?.setAttribute('hidden', '');
@@ -421,6 +457,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   $('agenda-nota-online').hidden = false;
   const texto = $('ag-texto');
   if (texto?.dataset.online) texto.textContent = texto.dataset.online;
+  ligarAtalhos();
   if (estado.dia) escolherDia(estado.dia);
   // se o dia marcado ficou sem horário (lotado), marca o próximo que tem
   if (!horasDoDia(estado.dia).size) {

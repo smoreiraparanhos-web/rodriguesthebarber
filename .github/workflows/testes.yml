@@ -1,0 +1,31 @@
+name: Testes do site
+
+# Roda os testes da pasta testes/ (agenda, página de agendar, painel, banco e página de erro)
+# a cada pull request e a cada mudança na main. O resultado aparece no pull request como
+# ✓ ou ✗, antes de alguém juntar a mudança. O Cloudflare publica a main de qualquer jeito:
+# o ✗ é o aviso para não juntar.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: testes
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: testes/package-lock.json
+      - run: npm ci
+      - run: npm test

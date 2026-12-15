@@ -5,6 +5,8 @@
   "name": "rodriguesthebarber",
   "compatibility_date": "2026-12-14",
   "assets": {
-    "directory": "./"
+    "directory": "./",
+    // endereço que não existe: mostra o 404.html (com status 404) em vez da tela em branco do Cloudflare
+    "not_found_handling": "404-page"
   }
 }

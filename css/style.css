@@ -1603,6 +1603,7 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 .legal p { color: var(--texto); }
 .legal-data { margin-top: -.5rem; color: var(--cinza); font-size: .92rem; }
 .legal-resumo { padding: 1.1rem 1.4rem; border: 1px solid rgba(201, 162, 74, .45); border-radius: var(--raio); background: var(--carvao); font-size: 1.08rem; }
+.erro-acoes { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: .6rem; }
 .pagina-legal .botao-topo { display: inline-flex; }
 @media (max-width: 520px) { .pagina-legal .marca-nome small { display: none; } }
 
