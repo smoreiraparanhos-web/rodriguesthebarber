@@ -70,7 +70,7 @@ alter table public.duracoes enable row level security;
 -- Espelho de FERIADOS_FIXOS e da Sexta-feira Santa em js/horario.js.
 -- Mudou lá, mude aqui (o teste em supabase/testes compara os dois).
 create or replace function public.pascoa(ano int) returns date
-language plpgsql immutable as $$
+language plpgsql immutable set search_path = public as $$
 declare a int; b int; c int; d int; e int; f int; g int; h int; i int; k int; l int; m int;
 begin
   a := ano % 19; b := ano / 100; c := ano % 100; d := b / 4; e := b % 4;
@@ -80,7 +80,7 @@ begin
 end $$;
 
 create or replace function public.eh_feriado(p_dia date) returns boolean
-language sql immutable as $$
+language sql immutable set search_path = public as $$
   select to_char(p_dia, 'MM-DD') in ('01-01', '04-21', '05-01', '09-07', '09-20', '10-12', '11-02', '11-15', '11-20', '12-25')
       or p_dia = public.pascoa(extract(year from p_dia)::int) - 2
 $$;
