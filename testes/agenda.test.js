@@ -58,6 +58,9 @@ test('visitante reserva um horário livre e recebe o código', async () => {
   const r = await reservar('2026-12-15 14:00');
   assert.ok(r.codigo > 0);
   assert.equal(r.fim, '2026-12-15T14:30:00');
+  // entra já confirmada (ninguém precisa confirmar de novo) e aparece como nova para o Tiago
+  const [linha] = (await db.query('select status, visto_em from agendamentos where codigo = $1', [r.codigo])).rows;
+  assert.deepEqual(linha, { status: 'confirmado', visto_em: null });
 });
 
 test('o mesmo horário não pode ser marcado duas vezes', async () => {
@@ -126,7 +129,7 @@ test('agenda pública mostra o ocupado, sem nomes nem telefones', async () => {
 });
 
 test('visitante não lê nem grava nenhuma tabela', async () => {
-  for (const t of ['agendamentos', 'bloqueios', 'admins', 'duracoes', 'expediente']) {
+  for (const t of ['agendamentos', 'bloqueios', 'admins', 'duracoes', 'expediente', 'avisos_celular']) {
     await falha(como('anon', null, `select * from public.${t}`), /permission denied/);
   }
   await falha(como('anon', null, `insert into public.agendamentos (pedido, nome, telefone, servico, inicio, fim)
@@ -193,4 +196,92 @@ test('dados antigos somem: reservas 6 meses depois, bloqueios 1 mês depois', as
   assert.deepEqual(nomes, ['Recente']);
   const motivos = (await db.query('select motivo from bloqueios order by inicio')).rows.map((x) => x.motivo);
   assert.ok(!motivos.includes('férias') && motivos.includes('curso'));
+});
+
+test('balcão: o Tiago ocupa um horário só com a hora, e ele some do site na hora', async () => {
+  const ocupar = (sql, params) => como('authenticated', TIAGO, sql, params).then((x) => x.rows[0].r);
+  const r = await ocupar("select public.marcar_pelo_painel('', '', '', '2026-12-26 10:00') as r");
+  const [linha] = (await db.query('select nome, telefone, servico, fim, visto_em is not null as visto from agendamentos where id = $1', [r.id])).rows;
+  assert.deepEqual(linha, { nome: 'Cliente da casa', telefone: null, servico: 'Atendimento', fim: new Date('2026-12-26T10:30:00'), visto: true });
+  // tempo escolhido na hora vale mais que o da tabela
+  await ocupar("select public.marcar_pelo_painel('Zé', null, 'Corte infantil', '2026-12-26 11:00', 90) as r");
+  const { rows } = await como('anon', null, 'select public.agenda_publica() as a');
+  const dia26 = rows[0].a.ocupados.filter((o) => o.inicio.startsWith('2026-12-26')).map((o) => `${o.inicio.slice(11, 16)}-${o.fim.slice(11, 16)}`);
+  assert.ok(dia26.includes('10:00-10:30') && dia26.includes('11:00-12:30'));
+  await falha(reservar('2026-12-26 12:00'), /não está livre|acabou de marcar/);
+  // quem acabou de sentar: horário que já começou também vale
+  await ocupar("select public.marcar_pelo_painel('', '', '', '2026-12-14 09:30') as r");
+  await falha(ocupar("select public.marcar_pelo_painel('', '', '', '2026-12-26 10:00') as r"), /Já tem cliente/);
+  await falha(ocupar("select public.marcar_pelo_painel('', '', '', '2026-12-17 10:00', 45) as r"), /meia em meia hora/);
+  await falha(ocupar("select public.marcar_pelo_painel('', '519', '', '2026-12-17 10:00') as r"), /Confira o WhatsApp/);
+});
+
+test('cliente que faltou libera o horário e o status fica registrado', async () => {
+  const r = await reservar('2026-12-17 16:00', { tel: '51933334444' });
+  await como('authenticated', TIAGO, `update agendamentos set status = 'faltou' where codigo = $1`, [r.codigo]);
+  const outra = await reservar('2026-12-17 16:00', { tel: '51922223333' });
+  assert.ok(outra.codigo > 0);
+  await falha(como('authenticated', TIAGO, `update agendamentos set status = 'reservado' where codigo = $1`, [r.codigo]), /check constraint/);
+});
+
+test('"Ok, vi" tira o selo de novo, e só o Tiago pode', async () => {
+  await reservar('2026-12-18 10:00', { tel: '51911110000' });
+  const novas = async () => (await db.query('select count(*)::int as n from agendamentos where visto_em is null')).rows[0].n;
+  assert.ok((await novas()) > 0);
+  await falha(como('anon', null, 'select public.marcar_vistas()'), /permission denied/);
+  await falha(como('authenticated', ESTRANHO, 'select public.marcar_vistas()'), /Só a barbearia/);
+  await como('authenticated', TIAGO, 'select public.marcar_vistas()');
+  assert.equal(await novas(), 0);
+  await falha(como('authenticated', TIAGO, `update agendamentos set visto_em = null`), /permission denied/);
+});
+
+test('celular do Tiago se inscreve nos avisos; ninguém mais grava ou lê', async () => {
+  const linha = ['https://fcm.googleapis.com/fcm/send/abc', 'B'.repeat(87), 'a'.repeat(22)];
+  const inserir = (papel, usuario) => como(papel, usuario, 'insert into avisos_celular (endpoint, p256dh, auth, aparelho) values ($1, $2, $3, $4)', [...linha, 'Android']);
+  await falha(inserir('anon', null), /permission denied/);
+  await falha(inserir('authenticated', ESTRANHO), /row-level security/);
+  await inserir('authenticated', TIAGO);
+  assert.equal((await como('authenticated', TIAGO, 'select user_id from avisos_celular')).rows[0].user_id, TIAGO);
+  assert.equal((await como('authenticated', ESTRANHO, 'select * from avisos_celular')).rows.length, 0);
+  await falha(como('authenticated', TIAGO, "insert into avisos_celular (endpoint, p256dh, auth) values ('http://x', $1, $2)", [linha[1], linha[2]]), /check constraint/);
+});
+
+test('atualização de um banco antigo: pedidos esperando viram confirmados e nada some', async () => {
+  // a tabela e a função como estavam no ar até dez/2026 (antes desta atualização)
+  const velho = new PGlite();
+  await velho.exec(IMITACAO_SUPABASE);
+  await velho.exec(`
+    create table public.agendamentos (
+      id bigint generated always as identity primary key,
+      codigo int generated always as (id % 10000) stored,
+      pedido uuid not null unique,
+      nome text not null check (length(nome) between 2 and 60),
+      telefone text not null check (telefone ~ '^[0-9]{10,11}$'),
+      servico text not null check (length(servico) between 1 and 80),
+      inicio timestamp not null,
+      fim timestamp not null,
+      status text not null default 'reservado' check (status in ('reservado', 'confirmado', 'cancelado')),
+      origem text not null default 'site' check (origem in ('site', 'painel')),
+      criado_em timestamptz not null default now(),
+      atualizado_em timestamptz not null default now(),
+      check (inicio < fim),
+      constraint sem_conflito exclude using gist (tsrange(inicio, fim) with &&) where (status <> 'cancelado')
+    );
+    create function public.marcar_pelo_painel(p_nome text, p_telefone text, p_servico text, p_inicio timestamp)
+      returns json language sql as $$ select null::json $$;
+  `);
+  await velho.exec(`
+    insert into agendamentos (pedido, nome, telefone, servico, inicio, fim) values
+      (gen_random_uuid(), 'Esperando', '51911112222', 'Barba', '2026-12-20 10:00', '2026-12-20 10:30');
+    insert into agendamentos (pedido, nome, telefone, servico, inicio, fim, status) values
+      (gen_random_uuid(), 'Cancelado', '51911112222', 'Barba', '2026-12-20 10:00', '2026-12-20 10:30', 'cancelado');
+  `);
+  await velho.exec(await readFile(new URL('../supabase/agenda.sql', import.meta.url), 'utf8'));
+  await velho.exec(await readFile(new URL('../supabase/agenda.sql', import.meta.url), 'utf8'));
+  const { rows } = await velho.query('select nome, status, visto_em is not null as visto from agendamentos order by nome');
+  assert.deepEqual(rows, [{ nome: 'Cancelado', status: 'cancelado', visto: true }, { nome: 'Esperando', status: 'confirmado', visto: true }]);
+  await velho.exec("insert into agendamentos (pedido, nome, servico, inicio, fim) values (gen_random_uuid(), 'Sem tel', 'x', '2026-12-21 10:00', '2026-12-21 10:30')");
+  const funcoes = (await velho.query("select count(*)::int as n from pg_proc where proname = 'marcar_pelo_painel'")).rows[0].n;
+  assert.equal(funcoes, 1); // a versão antiga, de 4 campos, saiu
+  await velho.close();
 });

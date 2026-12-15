@@ -1,8 +1,13 @@
-// Painel do Tiago: pedidos para confirmar, a semana, a agenda do dia, folgas e o tempo de cada serviço.
+// Painel do Tiago: reservas novas, o "agora" (quem está na cadeira e um toque para ocupar),
+// a semana, a agenda do dia, folgas e o tempo de cada serviço.
 // Tudo o que vem do banco entra na tela como texto (textContent), nunca como HTML.
+//
+// Reserva do site já nasce marcada: o Tiago não precisa confirmar nada. O painel só destaca as
+// que ele ainda não viu, e o aviso chega sozinho no celular (função avisar-tiago).
 
-import * as api from './api.js?v=48';
+import * as api from './api.js?v=49';
 import { feriado } from '../js/horario.js?v=42';
+import { ligarAvisos } from './avisos.js?v=49';
 
 const $ = (id) => document.getElementById(id);
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -39,11 +44,20 @@ function nomeDoDia(data) {
 }
 const dataCurta = (data) => `${DIAS[semana(data)].slice(0, 3)}, ${Number(data.slice(8))}/${Number(data.slice(5, 7))}`; // "seg, 15/12"
 const tempoTexto = (min) => (min < 60 ? `${min} min` : horaTexto(min));
-const telefoneTexto = (t) => `(${t.slice(0, 2)}) ${t.slice(2, -4)}-${t.slice(-4)}`;
+const telefoneTexto = (t) => (t ? `(${t.slice(0, 2)}) ${t.slice(2, -4)}-${t.slice(-4)}` : '');
+const primeiroNome = (nome) => nome.split(' ')[0];
 const criar = (tag, classe, texto = '') => Object.assign(document.createElement(tag), { className: classe, textContent: texto });
 
 // ---------- estado ----------
-const estado = { data: hoje(), servicos: [], duracoes: new Map(), expediente: new Map(), reservas: [], pendentes: [], relogio: null };
+// dia aberto ao entrar: o de ?dia=AAAA-MM-DD (vem do toque no aviso de reserva), ou hoje
+function diaDoEndereco() {
+  const dia = new URLSearchParams(window.location.search).get('dia');
+  return /^\d{4}-\d{2}-\d{2}$/.test(dia || '') && !Number.isNaN(Date.parse(dia)) ? dia : hoje();
+}
+const estado = {
+  data: diaDoEndereco(), servicos: [], duracoes: new Map(), expediente: new Map(),
+  reservas: [], bloqueios: [], novas: [], faltas: new Map(), relogio: null,
+};
 
 function mostrarTela(id) {
   for (const t of ['sem-config', 'tela-entrar', 'tela-painel']) $(t).hidden = t !== id;
@@ -97,6 +111,7 @@ async function abrirPainel() {
   marcarAbaTempos();
   await carregarDia();
   ligarRelogio();
+  ligarAvisos({ salvar: api.guardarCelular, apagar: api.apagarCelular, tratar });
 }
 
 // serviços: lidos da tabela de preços do próprio site, o mesmo lugar que o cliente vê
@@ -135,24 +150,95 @@ const duracao = (servico) => estado.duracoes.get(servico) || 30;
 async function carregarDia() {
   const data = estado.data;
   const inicio = hoje();
-  const [reservas, bloqueios, pendentes, inicios] = await Promise.all([
+  const [reservas, bloqueios, novas, inicios] = await Promise.all([
     api.reservasDoDia(data, somarDias(data, 1)), api.bloqueiosEntre(data, somarDias(data, 1)),
-    api.pendentes(inicio), api.iniciosEntre(inicio, somarDias(inicio, 7)),
+    api.novas(inicio), api.iniciosEntre(inicio, somarDias(inicio, 7)),
   ]);
-  estado.pendentes = pendentes;
-  mostrarPendentes(pendentes);
+  // quem já faltou antes: um selo discreto, para o Tiago saber antes de o cliente chegar
+  const faltas = await api.faltas([...reservas, ...novas].filter((r) => r.status === 'confirmado').map((r) => r.telefone)).catch(() => new Map());
+  estado.faltas = faltas;
+  estado.novas = novas;
+  mostrarNovas(novas);
   mostrarSemana(inicio, inicios);
   if (data !== estado.data) return; // o Tiago já trocou de dia enquanto carregava
   estado.reservas = reservas;
+  estado.bloqueios = bloqueios;
   mostrarDia(reservas, bloqueios);
+  mostrarAgora();
 }
 
-// ---------- pedidos que esperam confirmação ----------
-function mostrarPendentes(lista) {
-  $('pendentes').hidden = !lista.length;
-  $('titulo-pendentes').textContent = lista.length === 1 ? '1 pedido esperando você confirmar' : `${lista.length} pedidos esperando você confirmar`;
-  $('lista-pendentes').replaceChildren(...lista.map((r) => itemReserva(r, { comDia: true })));
+// ---------- reservas novas do site ----------
+function mostrarNovas(lista) {
+  $('novas').hidden = !lista.length;
+  $('titulo-novas').textContent = lista.length === 1 ? '1 reserva nova pelo site' : `${lista.length} reservas novas pelo site`;
+  $('lista-novas').replaceChildren(...lista.map((r) => itemReserva(r, { comDia: true })));
 }
+$('vi-novas').addEventListener('click', (e) => ocupado(e.currentTarget, async () => {
+  try { await api.marcarVistas(); await carregarDia(); } catch (falha) { tratar(falha); }
+}));
+
+// ---------- agora: quem está na cadeira e até quando está livre ----------
+// trechos ocupados de hoje (clientes marcados e bloqueios), em minutos do dia
+function ocupadosDeHoje() {
+  const data = hoje();
+  const trecho = (i, f) => [i.slice(0, 10) < data ? 0 : minutos(i), f.slice(0, 10) > data ? 24 * 60 : minutos(f)];
+  return [
+    ...estado.reservas.filter((r) => r.status === 'confirmado').map((r) => ({ de: minutos(r.inicio), ate: minutos(r.fim), r })),
+    ...estado.bloqueios.map((b) => { const [de, ate] = trecho(b.inicio, b.fim); return { de, ate, bloqueio: true }; }),
+  ].sort((a, b) => a.de - b.de);
+}
+const cruza = (de, ate, ocupados) => ocupados.some((o) => de < o.ate && ate > o.de);
+
+// cliente que chegou agora: começa na meia hora em curso (o banco só aceita :00 e :30) e,
+// se já passou mais de 10 minutos dela, pega também a próxima, para cobrir o tempo de cadeira.
+// Se o Tiago está com alguém, o novo entra logo depois.
+function proximaVaga(agora, ocupados) {
+  let de = Math.floor(agora / 30) * 30;
+  for (let volta = 0; volta < 48 && cruza(de, de + 30, ocupados); volta++) {
+    de = Math.max(de + 30, ...ocupados.filter((o) => de < o.ate && de + 30 > o.de).map((o) => Math.ceil(o.ate / 30) * 30));
+  }
+  const longo = de === Math.floor(agora / 30) * 30 && agora - de > 10 && !cruza(de, de + 60, ocupados);
+  return { de, minutos: longo ? 60 : 30 };
+}
+
+function mostrarAgora() {
+  const cartao = $('agora');
+  const exp = estado.expediente.get(semana(hoje()));
+  const agora = agoraMin();
+  const abre = exp?.abre ? doRelogio(exp.abre) : null;
+  const fecha = exp?.fecha ? doRelogio(exp.fecha) : null;
+  // só no dia de hoje, com a casa aberta (ou quase: 30 min antes de abrir)
+  cartao.hidden = estado.data !== hoje() || abre === null || feriado(hoje()) || agora < abre - 30 || agora >= fecha;
+  if (cartao.hidden) return;
+  const ocupados = ocupadosDeHoje();
+  const naCadeira = ocupados.find((o) => o.r && o.de <= agora && agora < o.ate);
+  const proximo = ocupados.find((o) => o.de > agora);
+  if (naCadeira) {
+    $('agora-texto').textContent = `${naCadeira.r.nome} até ${horaTexto(naCadeira.ate)}`;
+  } else {
+    const livreAte = proximo ? Math.min(proximo.de, fecha) : fecha;
+    $('agora-texto').textContent = livreAte >= fecha ? 'Livre até fechar' : `Livre até ${horaTexto(livreAte)}`;
+  }
+  const seguinte = ocupados.find((o) => o.r && o.de > agora);
+  $('agora-depois').textContent = seguinte ? `Próximo: ${seguinte.r.nome}, ${horaTexto(seguinte.de)} · ${seguinte.r.servico}` : 'Nenhum cliente marcado depois.';
+  const vaga = proximaVaga(agora, ocupados);
+  const botao = $('ocupar-agora');
+  botao.hidden = vaga.de + vaga.minutos > fecha;
+  botao.dataset.de = String(vaga.de);
+  botao.dataset.minutos = String(vaga.minutos);
+  botao.textContent = naCadeira || vaga.de > Math.floor(agora / 30) * 30
+    ? `Ocupar ${horaTexto(vaga.de)} às ${horaTexto(vaga.de + vaga.minutos)}`
+    : `Cliente chegou: ocupar até ${horaTexto(vaga.de + vaga.minutos)}`;
+}
+$('ocupar-agora').addEventListener('click', (e) => {
+  const b = e.currentTarget;
+  ocupado(b, async () => {
+    try {
+      await api.marcar({ inicio: `${hoje()}T${hhmm(Number(b.dataset.de))}:00`, minutos: Number(b.dataset.minutos) });
+      await carregarDia();
+    } catch (falha) { tratar(falha); }
+  });
+});
 
 // ---------- os próximos 7 dias ----------
 function mostrarSemana(inicio, inicios) {
@@ -188,7 +274,7 @@ function livresDoDia(data, reservas, bloqueios) {
   if (data === hoje()) t = Math.max(t, Math.ceil(agoraMin() / 30) * 30);
   const trecho = (i, f) => [i.slice(0, 10) < data ? 0 : minutos(i), f.slice(0, 10) > data ? 24 * 60 : minutos(f)];
   const ocupados = [
-    ...reservas.filter((r) => r.status !== 'cancelado').map((r) => trecho(r.inicio, r.fim)),
+    ...reservas.filter((r) => r.status === 'confirmado').map((r) => trecho(r.inicio, r.fim)),
     ...bloqueios.map((b) => trecho(b.inicio, b.fim)),
   ].sort((a, b) => a[0] - b[0]);
   const livres = [];
@@ -207,12 +293,18 @@ function itemLivre([de, ate]) {
   const corpo = criar('div', 'item-corpo');
   corpo.append(criar('p', 'item-nome', 'Livre'), criar('p', 'item-servico', `${tempoTexto(ate - de)} sem cliente`));
   const acoes = criar('div', 'item-acoes');
-  const marcar = criar('button', 'botao-linha pequeno', 'Marcar aqui');
+  // um toque: cliente que ligou ou mandou mensagem fica marcado e o horário some do site
+  const ocupar = criar('button', 'botao pequeno', 'Ocupar 30 min');
+  ocupar.type = 'button';
+  ocupar.dataset.acao = 'ocupar-livre';
+  ocupar.dataset.hora = hhmm(de);
+  ocupar.setAttribute('aria-label', `Ocupar das ${horaTexto(de)} às ${horaTexto(de + 30)}`);
+  const marcar = criar('button', 'botao-linha pequeno', 'Com nome');
   marcar.type = 'button';
   marcar.dataset.acao = 'marcar-livre';
   marcar.dataset.hora = hhmm(de);
-  marcar.setAttribute('aria-label', `Marcar cliente às ${horaTexto(de)}`);
-  acoes.append(marcar);
+  marcar.setAttribute('aria-label', `Marcar cliente com nome às ${horaTexto(de)}`);
+  acoes.append(ocupar, marcar);
   li.append(hora, corpo, acoes);
   return li;
 }
@@ -220,13 +312,13 @@ function itemLivre([de, ate]) {
 function mostrarDia(reservas, bloqueios) {
   const data = estado.data;
   $('titulo-dia').textContent = nomeDoDia(data);
-  const ativas = reservas.filter((r) => r.status !== 'cancelado');
+  const ativas = reservas.filter((r) => r.status === 'confirmado');
   const exp = estado.expediente.get(semana(data));
   const fechado = feriado(data) ? `feriado: ${feriado(data)}` : !exp?.abre ? 'casa fechada' : `aberto das ${horaTexto(doRelogio(exp.abre))} às ${horaTexto(doRelogio(exp.fecha))}`;
   $('resumo-dia').textContent = `${ativas.length} ${ativas.length === 1 ? 'cliente' : 'clientes'} · ${fechado}`;
 
   const itens = [
-    ...reservas.map((r) => ({ inicio: r.inicio, ordem: r.status === 'cancelado' ? 1 : 0, el: itemReserva(r) })),
+    ...reservas.map((r) => ({ inicio: r.inicio, ordem: r.status === 'confirmado' ? 0 : 1, el: itemReserva(r) })),
     ...bloqueios.map((b) => ({ inicio: b.inicio < `${data}T00:00:00` ? `${data}T00:00:00` : b.inicio, ordem: 0, el: itemBloqueio(b, data) })),
     ...livresDoDia(data, reservas, bloqueios).map((l) => ({ inicio: `${data}T${hhmm(l[0])}:00`, ordem: 0, el: itemLivre(l) })),
   ].sort((a, b) => a.ordem - b.ordem || a.inicio.localeCompare(b.inicio));
@@ -237,13 +329,16 @@ function mostrarDia(reservas, bloqueios) {
 
 // mensagem pronta para o cliente, conforme a situação da reserva
 function mensagem(r) {
-  const nome = r.nome.split(' ')[0];
+  const nome = primeiroNome(r.nome);
   const quando = `${nomeDoDia(r.inicio.slice(0, 10)).toLowerCase()} às ${horaDe(r.inicio)}`;
-  if (r.status === 'confirmado') return `Olá, ${nome}! Seu horário na Rodrigues TheBarber está confirmado: ${quando}, ${r.servico}. Até lá!`;
+  if (r.status === 'confirmado') return `Olá, ${nome}! Aqui é o Tiago, da Rodrigues TheBarber, sobre seu horário: ${quando}, ${r.servico}.`;
   if (r.status === 'cancelado') return `Olá, ${nome}! Seu horário de ${quando} na Rodrigues TheBarber foi cancelado. Para marcar outro, é só responder aqui ou escolher em rodriguesthebarber.com.br/agendar`;
   return `Olá, ${nome}! Aqui é da Rodrigues TheBarber, sobre seu horário de ${quando}.`;
 }
+// abre o WhatsApp instalado NESTE celular: a mensagem sai do número que estiver nele
 const linkWhats = (r) => `https://wa.me/55${r.telefone}?text=${encodeURIComponent(mensagem(r))}`;
+// a reserva já começou (ou passou): é aí que "Não veio" faz sentido
+const jaComecou = (r) => r.inicio.slice(0, 10) < hoje() || (r.inicio.slice(0, 10) === hoje() && minutos(r.inicio) <= agoraMin());
 
 function itemReserva(r, { comDia = false } = {}) {
   const li = $('modelo-reserva').content.firstElementChild.cloneNode(true);
@@ -251,20 +346,31 @@ function itemReserva(r, { comDia = false } = {}) {
   li.classList.toggle('cancelado', r.status === 'cancelado');
   li.querySelector('.item-hora strong').textContent = horaDe(r.inicio);
   li.querySelector('.item-hora small').textContent = comDia ? dataCurta(r.inicio.slice(0, 10)) : `até ${horaDe(r.fim)}`;
+  li.classList.toggle('faltou', r.status === 'faltou');
   li.querySelector('.item-nome').textContent = r.nome;
-  li.querySelector('.item-servico').textContent = `${r.servico} · ${telefoneTexto(r.telefone)}`;
+  li.querySelector('.item-servico').textContent = [r.servico, telefoneTexto(r.telefone)].filter(Boolean).join(' · ');
   const selos = li.querySelector('.item-selos');
   const selo = (texto, tipo) => selos.append(criar('span', `selo ${tipo}`, texto));
-  if (r.status === 'reservado') selo('Esperando confirmar', 'novo');
-  if (r.status === 'confirmado') selo('Confirmado', 'ok');
+  if (r.status === 'confirmado' && !r.visto_em) selo('Nova', 'novo');
   if (r.status === 'cancelado') selo('Cancelado', 'cancelado');
-  if (r.origem === 'painel') selo('Marcado por você', 'neutro');
+  if (r.status === 'faltou') selo('Não veio', 'cancelado');
+  const vezes = r.status === 'confirmado' ? estado.faltas.get(r.telefone) || 0 : 0;
+  if (vezes) selo(vezes === 1 ? 'Já faltou 1 vez' : `Já faltou ${vezes} vezes`, 'alerta');
+  selo(r.origem === 'painel' ? 'Marcado por você' : 'Pelo site', 'neutro');
   selo(`Pedido nº ${r.codigo}`, 'neutro');
-  li.querySelector('[data-acao="whats"]').href = linkWhats(r);
-  li.querySelector('[data-acao="confirmar"]').hidden = r.status !== 'reservado';
-  li.querySelector('[data-acao="cancelar"]').hidden = r.status === 'cancelado';
-  li.querySelector('[data-acao="cancelar"]').setAttribute('aria-label', `Cancelar ${r.nome}, ${horaDe(r.inicio)}`);
-  li.querySelector('[data-acao="confirmar"]').setAttribute('aria-label', `Confirmar ${r.nome}, ${horaDe(r.inicio)}`);
+  const whats = li.querySelector('[data-acao="whats"]');
+  whats.hidden = !r.telefone;
+  if (r.telefone) {
+    whats.href = linkWhats(r);
+    whats.setAttribute('aria-label', `Abrir conversa com ${r.nome} no WhatsApp deste celular`);
+  }
+  const ativa = r.status === 'confirmado';
+  const faltou = li.querySelector('[data-acao="faltou"]');
+  faltou.hidden = !ativa || !jaComecou(r);
+  faltou.setAttribute('aria-label', `${r.nome} não veio, ${horaDe(r.inicio)}`);
+  const cancelar = li.querySelector('[data-acao="cancelar"]');
+  cancelar.hidden = !ativa || jaComecou(r);
+  cancelar.setAttribute('aria-label', `Cancelar ${r.nome}, ${horaDe(r.inicio)}`);
   return li;
 }
 
@@ -284,29 +390,38 @@ function aoTocar(e) {
   const botao = e.target.closest('button[data-acao]');
   if (!botao) return;
   if (botao.dataset.acao === 'marcar-livre') { abrirMarcar(botao.dataset.hora); return; }
+  if (botao.dataset.acao === 'ocupar-livre') {
+    ocupado(botao, async () => {
+      try { await api.marcar({ inicio: `${estado.data}T${botao.dataset.hora}:00`, minutos: 30 }); await carregarDia(); } catch (falha) { tratar(falha); }
+    });
+    return;
+  }
   const id = botao.closest('li').dataset.id;
-  const r = [...estado.pendentes, ...estado.reservas].find((x) => String(x.id) === id);
+  const r = [...estado.novas, ...estado.reservas].find((x) => String(x.id) === id);
   if (!r) return;
-  const status = botao.dataset.acao === 'cancelar' ? 'cancelado' : 'confirmado';
-  if (status === 'cancelado' && !confirm(`Cancelar ${r.nome}, ${dataCurta(r.inicio.slice(0, 10))} às ${horaDe(r.inicio)}? O horário volta a ficar livre no site.`)) return;
+  const status = botao.dataset.acao === 'cancelar' ? 'cancelado' : 'faltou';
+  const pergunta = status === 'cancelado'
+    ? `Cancelar ${r.nome}, ${dataCurta(r.inicio.slice(0, 10))} às ${horaDe(r.inicio)}? O horário volta a ficar livre no site.`
+    : `${r.nome} não veio às ${horaDe(r.inicio)}? Fica anotado, e o resto do horário volta a ficar livre.`;
+  if (!confirm(pergunta)) return;
   ocupado(botao, async () => {
     try {
       await api.mudarStatus(r.id, status);
-      mostrarAviso({ ...r, status });
+      if (status === 'cancelado' && r.telefone) mostrarAviso({ ...r, status });
       await carregarDia();
     } catch (falha) { tratar(falha); }
   });
 }
 $('lista-dia').addEventListener('click', aoTocar);
-$('lista-pendentes').addEventListener('click', aoTocar);
+$('lista-novas').addEventListener('click', aoTocar);
 
-// o navegador não deixa abrir o WhatsApp sozinho depois de esperar o banco, então fica a um toque,
-// com a mensagem pronta, e só depois que o banco confirmou a mudança
+// depois de cancelar, o recado ao cliente fica a um toque, com a mensagem pronta.
+// O navegador não deixa abrir o WhatsApp sozinho depois de esperar o banco.
 function mostrarAviso(r) {
   const quando = `${dataCurta(r.inicio.slice(0, 10))} às ${horaDe(r.inicio)}`;
-  $('avisar-texto').textContent = r.status === 'confirmado' ? `${r.nome} está confirmado para ${quando}.` : `${r.nome}, ${quando}, foi cancelado. O horário já está livre no site.`;
+  $('avisar-texto').textContent = `${r.nome}, ${quando}, foi cancelado. O horário já está livre no site. Quer avisar o cliente? Abre o WhatsApp deste celular.`;
   $('avisar-link').href = linkWhats(r);
-  $('avisar-link').textContent = `Avisar ${r.nome.split(' ')[0]} no WhatsApp`;
+  $('avisar-link').textContent = `Avisar ${primeiroNome(r.nome)} pelo WhatsApp`;
   $('avisar').hidden = false;
   $('avisar-link').focus();
 }
@@ -316,6 +431,7 @@ $('avisar-fechar').addEventListener('click', fecharAviso);
 
 function irParaDia(data) {
   estado.data = data;
+  window.history.replaceState(null, '', data === hoje() ? window.location.pathname : `?dia=${data}`);
   for (const b of $('semana').children) {
     if (b.dataset.dia === data) b.setAttribute('aria-current', 'date'); else b.removeAttribute('aria-current');
   }
@@ -332,17 +448,19 @@ $('ir-hoje').addEventListener('click', () => irParaDia(hoje()));
 // ---------- marcar um cliente pelo painel ----------
 function abrirMarcar(hora) {
   const f = $('form-marcar');
-  f.elements.servico.replaceChildren(...estado.servicos.map((s) => new Option(s, s)));
+  f.elements.servico.replaceChildren(new Option('Não sei ainda', ''), ...estado.servicos.map((s) => new Option(s, s)));
+  f.elements.minutos.replaceChildren(new Option('O tempo do serviço', ''), ...DURACOES.map((m) => new Option(tempoTexto(m), String(m))));
   preencherHoras();
   const escolhida = [...f.elements.hora.options].find((o) => o.value === hora && !o.disabled);
   if (escolhida) escolhida.selected = true;
   erroEm(f.querySelector('.erro'), '');
   f.hidden = false;
   f.scrollIntoView?.({ block: 'start' });
-  f.elements.nome.focus();
+  f.elements.hora.focus();
 }
 $('abrir-marcar').addEventListener('click', () => abrirMarcar());
 $('form-marcar').elements.servico.addEventListener('change', preencherHoras);
+$('form-marcar').elements.minutos.addEventListener('change', preencherHoras);
 $('form-marcar').querySelector('[data-fechar]').addEventListener('click', () => { $('form-marcar').hidden = true; });
 
 // horários de 30 em 30 minutos no expediente do dia; os que cruzam com outra reserva aparecem como ocupados
@@ -352,8 +470,9 @@ function preencherHoras() {
   // dia fechado ou feriado: o Tiago ainda pode marcar, na grade de sempre (9h às 20h)
   const abre = exp?.abre ? doRelogio(exp.abre) : 9 * 60;
   const fecha = exp?.fecha ? doRelogio(exp.fecha) : 20 * 60;
-  const dur = duracao(f.elements.servico.value);
-  const ocupados = estado.reservas.filter((r) => r.status !== 'cancelado').map((r) => [minutos(r.inicio), minutos(r.fim)]);
+  const antes = f.elements.hora.value;
+  const dur = Number(f.elements.minutos.value) || duracao(f.elements.servico.value);
+  const ocupados = estado.reservas.filter((r) => r.status === 'confirmado').map((r) => [minutos(r.inicio), minutos(r.fim)]);
   const opcoes = [];
   for (let m = abre; m + dur <= fecha; m += 30) {
     const cruza = ocupados.some(([a, b]) => m < b && m + dur > a);
@@ -362,7 +481,8 @@ function preencherHoras() {
     opcoes.push(o);
   }
   f.elements.hora.replaceChildren(...opcoes);
-  const livre = opcoes.find((o) => !o.disabled);
+  // mantém o horário que o Tiago já tinha escolhido, se ainda couber
+  const livre = opcoes.find((o) => o.value === antes && !o.disabled) || opcoes.find((o) => !o.disabled);
   if (livre) livre.selected = true;
 }
 
@@ -376,7 +496,7 @@ $('form-marcar').addEventListener('submit', (e) => {
     try {
       await api.marcar({
         nome: f.elements.nome.value, telefone: f.elements.telefone.value, servico: f.elements.servico.value,
-        inicio: `${estado.data}T${f.elements.hora.value}:00`,
+        inicio: `${estado.data}T${f.elements.hora.value}:00`, minutos: Number(f.elements.minutos.value) || null,
       });
       f.reset();
       f.hidden = true;

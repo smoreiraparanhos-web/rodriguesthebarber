@@ -15,11 +15,14 @@
 //    só aparecem a partir de 30 minutos depois de agora, para dar tempo de chegar;
 //  - trocar de dia mantém o horário escolhido se ele existir no dia novo;
 //  - o botão de enviar diz o que falta e, tocado antes da hora, leva até o que falta;
-//  - quem já agendou encontra o último serviço marcado no topo.
+//  - quem já agendou encontra o último serviço marcado no topo, e o nome e o WhatsApp já preenchidos;
+//  - reservou: a tela vira um comprovante. O horário já está marcado e o Tiago já foi avisado,
+//    então o cliente não precisa mandar mensagem nem tocar em mais nada.
 
-import { linkAgendamento, linkReservado, precoDoLink } from './whatsapp.js?v=42';
+import { linkAgendamento, linkRemarcar, precoDoLink } from './whatsapp.js?v=49';
 import { proximosDias, feriado } from './horario.js?v=42';
 import { agendaOnline, carregarAgenda, criarReserva } from './reserva.js?v=47';
+import { arquivoCalendario } from './calendario.js?v=49';
 
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const DIAS_NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -39,6 +42,11 @@ const TURNOS = [
 const CHAVE = 'rodrigues-ultimo-servico';
 const lerUltimo = () => { try { return localStorage.getItem(CHAVE) || ''; } catch { return ''; } };
 const guardarUltimo = (servico) => { try { localStorage.setItem(CHAVE, servico); } catch { /* sem armazenamento: segue sem o atalho */ } };
+// quem já reservou não digita nome e WhatsApp de novo (também só no aparelho, veja privacidade.html#ultimo-servico)
+const CHAVE_CONTATO = 'rodrigues-contato';
+const lerContato = () => { try { return JSON.parse(localStorage.getItem(CHAVE_CONTATO)) || {}; } catch { return {}; } };
+const guardarContato = (nome, telefone) => { try { localStorage.setItem(CHAVE_CONTATO, JSON.stringify({ nome, telefone })); } catch { /* segue sem lembrar */ } };
+const telefoneTexto = (t) => `(${t.slice(0, 2)}) ${t.slice(2, -4)}-${t.slice(-4)}`;
 
 const criar = (tag, classe, texto = '') => Object.assign(document.createElement(tag), { className: classe, textContent: texto });
 const icone = (nome) => {
@@ -258,7 +266,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     enviarTxt.textContent = { servico: 'Escolha o serviço', dia: 'Escolha o dia', hora: 'Escolha o horário', '': 'Agendar pelo WhatsApp' }[faltando];
     enviar.setAttribute('aria-disabled', String(!!faltando));
     enviar.classList.toggle('pronto', !faltando);
-    reservarTxt.textContent = { servico: 'Escolha o serviço', dia: 'Escolha o dia', hora: 'Escolha o horário', '': 'Reservar horário' }[faltando];
+    reservarTxt.textContent = { servico: 'Escolha o serviço', dia: 'Escolha o dia', hora: 'Escolha o horário', '': 'Marcar este horário' }[faltando];
     reservarBtn.setAttribute('aria-disabled', String(!!faltando));
     reservarBtn.classList.toggle('pronto', !faltando);
     enviar.href = linkAgendamento({
@@ -362,21 +370,15 @@ export async function iniciarAgenda({ fonte = document } = {}) {
 
     mostrarErro('');
     form.classList.add('enviando');
-    reservarTxt.textContent = 'Reservando...';
+    reservarTxt.textContent = 'Marcando...';
     tentativa ||= criarReserva();
     const pedido = { servico: estado.servico, dia: estado.dia, hora: estado.hora };
     try {
       const r = await tentativa({ nome: nome.value.trim(), telefone: digitos, servico: pedido.servico, data: pedido.dia.data, min: pedido.hora, isca: form.elements.site.value });
       guardarUltimo(pedido.servico);
-      const dia = diaNaMensagem(pedido.dia);
-      const horario = horaTexto(pedido.hora);
-      $('feito-texto').textContent = `${nomeCurto(pedido.servico)}, ${dia}, às ${horario}. Pedido nº ${r.codigo}.`;
-      $('feito-whats').href = linkReservado({ codigo: r.codigo, servico: pedido.servico, dia, horario, nome: nome.value });
-      form.hidden = true;
-      feito.hidden = false;
-      feito.focus();
+      guardarContato(nome.value.trim(), digitos);
+      mostrarComprovante({ ...pedido, codigo: r.codigo, nome: nome.value.trim(), duracao: duracao() });
       tentativa = null;
-      recarregarAgenda();
     } catch (falha) {
       if (falha.paraCliente) {
         // horário tomado ou dado recusado pelo banco: a mensagem dele já foi escrita para o cliente
@@ -392,12 +394,34 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     }
   });
 
+  // Comprovante: a escolha some e fica só o que foi marcado, para não parecer que falta
+  // algum passo. A agenda só é recarregada quando o cliente quer marcar outro horário.
+  let linkCalendario = '';
+  function mostrarComprovante(p) {
+    const dia = diaNaMensagem(p.dia);
+    const horario = horaTexto(p.hora);
+    $('feito-servico').textContent = nomeCurto(p.servico);
+    $('feito-dia').textContent = dia.replace(/^./, (c) => c.toUpperCase());
+    $('feito-hora').textContent = horario;
+    $('feito-codigo').textContent = `nº ${p.codigo}`;
+    $('feito-whats').href = linkRemarcar({ codigo: p.codigo, servico: p.servico, dia, horario, nome: p.nome });
+    if (linkCalendario) URL.revokeObjectURL(linkCalendario);
+    linkCalendario = URL.createObjectURL(new Blob([arquivoCalendario({ codigo: p.codigo, servico: nomeCurto(p.servico), data: p.dia.data, min: p.hora, duracao: p.duracao })], { type: 'text/calendar;charset=utf-8' }));
+    $('feito-calendario').href = linkCalendario;
+    agenda.classList.add('reservada');
+    form.hidden = true;
+    feito.hidden = false;
+    feito.scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' });
+    feito.focus({ preventScroll: true });
+  }
+
   $('feito-outro').addEventListener('click', () => {
+    agenda.classList.remove('reservada');
     feito.hidden = true;
     form.hidden = false;
     estado.hora = null;
     novaTentativa();
-    atualizar();
+    recarregarAgenda();
     irPara('bloco-hora');
   });
 
@@ -453,6 +477,9 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   }
   enviar.hidden = true;
   form.hidden = false;
+  const contato = lerContato();
+  if (contato.nome && !form.elements.nome.value) form.elements.nome.value = String(contato.nome).slice(0, 60);
+  if (/^\d{10,11}$/.test(contato.telefone || '') && !form.elements.telefone.value) form.elements.telefone.value = telefoneTexto(contato.telefone);
   $('agenda-nota').hidden = true;
   $('agenda-nota-online').hidden = false;
   const texto = $('ag-texto');

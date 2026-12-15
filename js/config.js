@@ -12,3 +12,10 @@ export const SUPABASE = {
   url: 'https://bxajdvsbfnysuqbhroso.supabase.co',
   chave: 'sb_publishable_FEC9-VIl4NX_EV3gahnaDA_kVQ2B5Pi',
 };
+
+// Aviso de reserva nova no celular do Tiago (Web Push), ligado no painel.
+// vapidPublica: a chave PÚBLICA do par VAPID (base64url, 87 letras). A privada fica só nos
+// segredos da função avisar-tiago no Supabase, nunca aqui. Vazio = o botão não aparece.
+export const AVISOS = {
+  vapidPublica: '',
+};

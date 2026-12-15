@@ -3,7 +3,9 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avisar, variaveis, textoDoAviso, mesmoSegredo } from '../supabase/functions/avisar-tiago/aviso.ts';
+import { createPublicKey, verify } from 'node:crypto';
+import { avisar, variaveis, textoDoAviso, mesmoSegredo, dadosDaNotificacao } from '../supabase/functions/avisar-tiago/aviso.ts';
+import { cifrar, assinaturaVapid, paraB64u, deB64u } from '../supabase/functions/avisar-tiago/webpush.ts';
 
 const reserva = { codigo: 427, nome: 'João\nPedro   da Silva', telefone: '51977771234', servico: 'Corte do jaca', inicio: '2026-12-15T14:30:00', origem: 'site' };
 const whats = { WHATSAPP_TOKEN: 't', WHATSAPP_PHONE_ID: '123', TIAGO_WHATSAPP: '5551994659011' };
@@ -22,7 +24,7 @@ test('variáveis do modelo saem limpas e na ordem', () => {
 
 test('com WhatsApp configurado, manda o modelo para o número do Tiago', async () => {
   const { f, chamadas } = imitar();
-  assert.deepEqual(await avisar(reserva, amb({ ...whats, ...email }), f), { enviado: 'whatsapp' });
+  assert.deepEqual(await avisar(reserva, amb({ ...whats, ...email }), f), { celulares: 0, enviado: 'whatsapp', erros: [] });
   assert.equal(chamadas.length, 1);
   assert.equal(chamadas[0].url, 'https://graph.facebook.com/v24.0/123/messages');
   assert.equal(chamadas[0].corpo.to, '5551994659011');
@@ -56,4 +58,81 @@ test('segredo do webhook', () => {
   assert.ok(!mesmoSegredo('abc124', 'abc123'));
   assert.ok(!mesmoSegredo('', ''));
   assert.ok(!mesmoSegredo('abc', 'abc123'));
+});
+
+// ---------- notificação no celular (Web Push) ----------
+
+test('cifragem igual ao exemplo oficial da RFC 8291 (apêndice A)', async () => {
+  const asPub = deB64u('BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8');
+  const jwk = { kty: 'EC', crv: 'P-256', x: paraB64u(asPub.slice(1, 33)), y: paraB64u(asPub.slice(33)) };
+  const local = {
+    privateKey: await crypto.subtle.importKey('jwk', { ...jwk, d: 'yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw' }, { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']),
+    publicKey: await crypto.subtle.importKey('jwk', jwk, { name: 'ECDH', namedCurve: 'P-256' }, true, []),
+  };
+  const corpo = await cifrar(new TextEncoder().encode('When I grow up, I want to be a watermelon'),
+    { endpoint: 'https://push.exemplo', p256dh: 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4', auth: 'BTBZMqHH6r4Tts7J_aSIgg' },
+    { sal: deB64u('DGv6ra1nlYgDCS1FRnbzlw'), local });
+  assert.equal(paraB64u(corpo), 'DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN');
+});
+
+// par de chaves VAPID novo, no formato dos segredos (pública e privada em base64url)
+async function novoVapid() {
+  const par = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const publica = paraB64u(new Uint8Array(await crypto.subtle.exportKey('raw', par.publicKey)));
+  const { d } = await crypto.subtle.exportKey('jwk', par.privateKey);
+  return { publica, privada: d, contato: 'mailto:agenda@exemplo.com', jwk: await crypto.subtle.exportKey('jwk', par.publicKey) };
+}
+
+test('assinatura VAPID: JWT ES256 válido, só para o serviço do endereço e por 12 horas', async () => {
+  const vapid = await novoVapid();
+  const cab = await assinaturaVapid('https://fcm.googleapis.com/fcm/send/abc', vapid, 1_800_000_000);
+  const [, t, k] = cab.match(/^vapid t=([^,]+), k=(.+)$/);
+  assert.equal(k, vapid.publica);
+  const [h, c, a] = t.split('.');
+  assert.deepEqual(JSON.parse(Buffer.from(c, 'base64url')), { aud: 'https://fcm.googleapis.com', exp: 1_800_000_000 + 43200, sub: 'mailto:agenda@exemplo.com' });
+  const chave = createPublicKey({ key: vapid.jwk, format: 'jwk' });
+  assert.ok(verify('sha256', Buffer.from(`${h}.${c}`), { key: chave, dsaEncoding: 'ieee-p1363' }, Buffer.from(a, 'base64url')));
+});
+
+test('reserva nova vai para cada celular inscrito; inscrição morta sai da lista', async () => {
+  const vapid = await novoVapid();
+  const celular = async () => {
+    const par = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+    return { p256dh: paraB64u(new Uint8Array(await crypto.subtle.exportKey('raw', par.publicKey))), auth: paraB64u(crypto.getRandomValues(new Uint8Array(16))) };
+  };
+  const vivo = { endpoint: 'https://fcm.googleapis.com/fcm/send/vivo', ...(await celular()) };
+  const morto = { endpoint: 'https://web.push.apple.com/morto', ...(await celular()) };
+  const chamadas = [];
+  const f = async (url, op = {}) => {
+    chamadas.push({ url, op });
+    if (url.startsWith('https://proj.supabase.co/rest/v1/avisos_celular?select=')) return { ok: true, status: 200, text: async () => JSON.stringify([vivo, morto]) };
+    if (url === vivo.endpoint) return { ok: true, status: 201, text: async () => '' };
+    if (url === morto.endpoint) return { ok: false, status: 410, text: async () => 'gone' };
+    return { ok: true, status: 200, text: async () => '' };
+  };
+  const env = { SUPABASE_URL: 'https://proj.supabase.co', SUPABASE_SECRET_KEYS: JSON.stringify({ default: 'sb_secret_x' }), VAPID_PUBLICA: vapid.publica, VAPID_PRIVADA: vapid.privada, ...email };
+  const r = await avisar(reserva, amb(env), f);
+  assert.equal(r.celulares, 1);
+  assert.equal(r.enviado, 'email'); // o e-mail continua indo, como registro
+  assert.equal(chamadas[0].op.headers.apikey, 'sb_secret_x');
+  const push = chamadas.find((c) => c.url === vivo.endpoint).op;
+  assert.equal(push.headers['Content-Encoding'], 'aes128gcm');
+  assert.equal(push.headers.Urgency, 'high');
+  assert.match(push.headers.Authorization, /^vapid t=.+, k=/);
+  assert.ok(!new TextDecoder().decode(push.body).includes('João')); // vai cifrado
+  const apagar = chamadas.find((c) => c.op.method === 'DELETE');
+  assert.equal(apagar.url, `https://proj.supabase.co/rest/v1/avisos_celular?endpoint=eq.${encodeURIComponent(morto.endpoint)}`);
+});
+
+test('texto da notificação e o dia que ela abre no painel', () => {
+  assert.deepEqual(dadosDaNotificacao(reserva), {
+    titulo: 'Reserva nova: terça, 15/12 às 14h30', texto: 'João Pedro da Silva · Corte do jaca', url: '/painel/?dia=2026-12-15', tag: 'reserva-427',
+  });
+});
+
+test('nenhum celular inscrito e nada mais configurado: erro nos registros', async () => {
+  const vapid = await novoVapid();
+  const f = async () => ({ ok: true, status: 200, text: async () => '[]' });
+  const env = { SUPABASE_URL: 'https://proj.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'antiga', VAPID_PUBLICA: vapid.publica, VAPID_PRIVADA: vapid.privada };
+  await assert.rejects(avisar(reserva, amb(env), f), /nenhum celular com avisos ligados/);
 });
