@@ -3,22 +3,23 @@
    vermelho do poste e o branco da toalha.
    Os elementos se repetem em todas as seções para o site falar uma língua só:
    - letra de placa: Alfa Slab One, serifa grossa, com sombra dura vermelha e preta, nos títulos e nos preços;
-   - rótulos pequenos (agenda, horários, menus) em Archivo pesada e estreita, que cabe em qualquer tela;
+   - todo o resto em Roboto Slab, a mesma família de serifa reta: rótulos em caixa alta e peso 800,
+     texto corrido em peso 500;
    - letreiro pintado à mão: Kaushan Script, só nas frases da casa, depois do bigode;
-   - texto corrido em Archivo, grande o bastante para quem lê sem óculos;
+   - texto corrido grande o bastante para quem lê sem óculos;
    - o poste de barbearia, em vermelho, branco e preto (abertura, divisórias e sob cada título);
    - ícones de ferramentas num círculo de latão (grupos de preço, passos);
    - o bigode antes de cada frase irônica;
    - cantos retos (--raio), como placa de metal: nada de pílulas nem arcos.
    Ordem do arquivo: base, componentes comuns, seções na ordem da página, celular, movimento reduzido. */
 
+/* texto, menus, botões e rótulos: Roboto Slab, serifa reta da mesma família da letra de placa */
 @font-face {
-  font-family: "Archivo";
+  font-family: "Roboto Slab";
   font-style: normal;
-  font-weight: 400 800;
-  font-stretch: 62% 125%;
+  font-weight: 100 900;
   font-display: swap;
-  src: url("../fonts/archivo-latin.woff2") format("woff2");
+  src: url("../fonts/roboto-slab-latin.woff2") format("woff2");
 }
 /* letra de placa: Alfa Slab One tem um peso só, já grosso. A faixa 400 a 900 faz o
    navegador usar o desenho original em qualquer font-weight, sem engrossar por conta própria. */
@@ -60,14 +61,15 @@
 
   /* títulos grandes e preços: letra de placa */
   --placa: "Alfa Slab One", "Rockwell", Georgia, serif;
-  /* rótulos pequenos: Archivo pesada e estreita (eixo "wdth" via --estreito) */
-  --display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  /* rótulos em caixa alta (agenda, horários, selos): Roboto Slab pesada */
+  --display: "Roboto Slab", "Rockwell", Georgia, serif;
   --pincel: "Kaushan Script", "Brush Script MT", cursive;
   /* sombra de letreiro pintado: um degrau vermelho e um preto */
   --sombra-placa: 3px 3px 0 var(--poste), 6px 6px 0 #000;
   --sombra-titulo: 3px 3px 0 #000;
   --serif: var(--display); /* nome antigo, mantido para regras que ainda o usam */
-  --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  /* texto corrido, menus e botões */
+  --sans: "Roboto Slab", "Rockwell", Georgia, serif;
   --raio: 3px;
 
   --gutter: clamp(1rem, 4vw, 3rem);
@@ -542,7 +544,7 @@ section {
 .destaques li + li { border-left: 1px solid; border-image: linear-gradient(180deg, transparent, var(--ouro), transparent) 1; }
 .destaques a { display: flex; align-items: flex-start; gap: 1rem; height: 100%; padding: .3rem clamp(.9rem, 1.6vw, 1.6rem); color: var(--cinza); font-size: .88rem; line-height: 1.45; text-decoration: none; }
 .destaques .ic { width: 2.1rem; height: 2.1rem; color: var(--ouro); stroke-width: 1.5; transition: transform .25s var(--sair); }
-.destaques strong { --estreito: 70; display: block; margin-bottom: .3rem; font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 800; font-size: clamp(1.08rem, 1.35vw, 1.25rem); letter-spacing: .02em; text-transform: uppercase; color: var(--creme); white-space: nowrap; }
+.destaques strong { --estreito: 70; display: block; margin-bottom: .3rem; font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 800; font-size: clamp(1.08rem, 1.35vw, 1.25rem); letter-spacing: .02em; text-transform: uppercase; color: var(--creme); text-wrap: balance; }
 .destaques a:hover .ic { transform: rotate(-8deg) scale(1.08); }
 .destaques a:hover strong { color: var(--ouro-claro); }
 
@@ -1237,7 +1239,7 @@ section {
 .agenda-form.enviando .agenda-enviar { cursor: progress; filter: saturate(.5) brightness(.8); }
 button.agenda-enviar { font-family: inherit; cursor: pointer; }
 .agenda-feito { display: grid; gap: .8rem; text-align: center; outline: none; }
-.feito-titulo { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: 0; font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 1.45rem; color: var(--ouro-claro); }
+.feito-titulo { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: 0; font-family: var(--serif); font-style: normal; font-weight: 700; font-size: 1.45rem; color: var(--ouro-claro); }
 .feito-texto { margin: 0; color: var(--creme); line-height: 1.45; }
 .feito-outro { justify-self: center; padding: .4rem .6rem; border: 0; background: none; color: var(--cinza); font: 500 .88rem var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .feito-outro:hover { color: var(--ouro-claro); }
