@@ -531,6 +531,26 @@ section {
   mask-image: linear-gradient(90deg, transparent 0, #000 16%), linear-gradient(180deg, transparent 0, #000 9%, #000 84%, transparent);
   mask-composite: intersect;
 }
+/* computador: abertura centralizada na página, com a cena da barbearia atrás, escurecida e
+   esfumada dos dois lados para a frase ler bem por cima. Tablet e celular seguem com a cena
+   embaixo do texto (regras de até 960px). */
+@media (min-width: 961px) {
+  .abertura { grid-template-columns: minmax(0, 1fr); }
+  .abertura::before {
+    background:
+      radial-gradient(ellipse 45% 50% at 50% 38%, rgba(196, 154, 76, .09), transparent 70%),
+      linear-gradient(180deg, rgba(10, 8, 6, .2), rgba(10, 8, 6, .05) 60%, var(--preto)),
+      url("../img/parede.webp") center / cover no-repeat;
+  }
+  .abertura-texto { justify-self: center; }
+  .vitrine { right: auto; left: 50%; width: min(100vw, 1180px); margin-right: 0; margin-left: calc(-1 * min(50vw, 590px)); }
+  .cena {
+    filter: grayscale(1) contrast(1.1) brightness(.5);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24%, #000 76%, transparent), linear-gradient(180deg, transparent 0, #000 9%, #000 80%, transparent);
+    mask-image: linear-gradient(90deg, transparent 0, #000 24%, #000 76%, transparent), linear-gradient(180deg, transparent 0, #000 9%, #000 80%, transparent);
+  }
+  .destaques { margin-left: 0; }
+}
 /* faixa com os quatro destaques da casa */
 .destaques {
   position: relative;
@@ -1709,6 +1729,12 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
   .agenda-dias { grid-auto-columns: calc((100% - 6 * .4rem) / 6.6); }
   .rodape-grade { grid-template-columns: 1fr 1fr; }
   .tesoura-antiga { opacity: .22; }
+  /* numa coluna só, os títulos e chamadas curtas ficam no centro, como a abertura;
+     listas, horários e textos longos seguem à esquerda */
+  .agendar-topo .cabeca, .endereco-info .cabeca, .nota, .cafe-texto { justify-items: center; text-align: center; }
+  .agendar-topo .cabeca .titulo::after, .endereco-info .cabeca .titulo::after { margin-inline: auto; }
+  .cafe-texto { margin-inline: auto; }
+  .cafe-acoes { justify-content: center; }
 }
 @media (max-width: 760px) {
   .recado { justify-self: stretch; transform: rotate(-.6deg); }
@@ -1812,7 +1838,7 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
   .citacao p { font-size: 1.05rem; }
 
   /* avaliações: nota em uma linha, citação menor */
-  .nota { grid-template-columns: auto 1fr; column-gap: 1rem; row-gap: .3rem; align-items: center; }
+  .nota { grid-template-columns: auto auto; justify-content: center; column-gap: 1rem; row-gap: .3rem; align-items: center; }
   .nota > .etapa, .nota > .ironia, .nota > .link-ouro { grid-column: 1 / -1; }
   .nota-num { grid-row: span 2; font-size: 4.2rem; }
   .nota-estrelas { align-self: end; font-size: 1.15rem; }
