@@ -439,10 +439,12 @@ section {
     linear-gradient(180deg, rgba(10, 8, 6, .2), rgba(10, 8, 6, .05) 60%, var(--preto)),
     url("../img/parede.webp") center / cover no-repeat;
 }
-.abertura-texto { position: relative; z-index: 3; display: grid; gap: 1.35rem; align-content: center; justify-items: start; padding-bottom: 1.5rem; }
+/* abertura centralizada, alinhada com o logo no meio do topo */
+.abertura-texto { position: relative; z-index: 3; display: grid; gap: 1.35rem; align-content: center; justify-items: center; padding-bottom: 1.5rem; text-align: center; }
 .abertura-local {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: .45rem;
   color: var(--creme);
@@ -468,11 +470,14 @@ section {
   text-shadow: var(--sombra-placa), 0 10px 30px rgba(0, 0, 0, .55);
 }
 .manchete > span, .manchete em { white-space: nowrap; }
+.abertura .manchete { justify-items: center; }
 .manchete em { padding-bottom: .14em; }
 /* traço de pincel vermelho embaixo da última linha, como letreiro pintado à mão */
 .pincelada {
   position: absolute;
   left: 0;
+  right: 0;
+  margin-inline: auto;
   bottom: -.2em;
   width: 3.4em;
   height: .3em;
@@ -483,7 +488,7 @@ section {
 .pincelada path:first-child { stroke-width: 3.2; }
 .pincelada path:last-child { stroke-width: 1.6; opacity: .7; }
 .abertura-sub { max-width: 44ch; color: var(--creme); font-size: clamp(1.1rem, 1.5vw, 1.28rem); font-weight: 600; line-height: 1.55; }
-.abertura-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.2rem; margin-top: .3rem; }
+.abertura-acoes { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem 2.2rem; margin-top: .3rem; }
 .botao-grande { min-height: 62px; padding: .9rem 2rem; font-size: 1.05rem; }
 .conheca { display: inline-flex; align-items: center; gap: .9rem; color: var(--branco); font-size: .95rem; font-weight: 600; line-height: 1.25; text-decoration: none; }
 .conheca-circulo {
@@ -497,7 +502,7 @@ section {
   transition: background-color .2s, color .2s, transform .2s var(--sair);
 }
 .conheca:hover .conheca-circulo { background: var(--ouro); color: var(--preto); transform: translateY(2px); }
-.abertura-faixa { display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; color: var(--cinza); font-size: .9rem; }
+.abertura-faixa { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.6rem; color: var(--cinza); font-size: .9rem; }
 .abertura-faixa li, .abertura-faixa a { display: inline-flex; align-items: center; gap: .45rem; text-decoration: none; }
 .abertura-faixa .ic { color: var(--ouro); }
 .abertura-faixa strong { color: var(--ouro-claro); }
@@ -525,6 +530,26 @@ section {
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, transparent 0, #000 16%), linear-gradient(180deg, transparent 0, #000 9%, #000 84%, transparent);
   mask-composite: intersect;
+}
+/* computador: abertura centralizada na página, com a cena da barbearia atrás, escurecida e
+   esfumada dos dois lados para a frase ler bem por cima. Tablet e celular seguem com a cena
+   embaixo do texto (regras de até 960px). */
+@media (min-width: 961px) {
+  .abertura { grid-template-columns: minmax(0, 1fr); }
+  .abertura::before {
+    background:
+      radial-gradient(ellipse 45% 50% at 50% 38%, rgba(196, 154, 76, .09), transparent 70%),
+      linear-gradient(180deg, rgba(10, 8, 6, .2), rgba(10, 8, 6, .05) 60%, var(--preto)),
+      url("../img/parede.webp") center / cover no-repeat;
+  }
+  .abertura-texto { justify-self: center; }
+  .vitrine { right: auto; left: 50%; width: min(100vw, 1180px); margin-right: 0; margin-left: calc(-1 * min(50vw, 590px)); }
+  .cena {
+    filter: grayscale(1) contrast(1.1) brightness(.5);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24%, #000 76%, transparent), linear-gradient(180deg, transparent 0, #000 9%, #000 80%, transparent);
+    mask-image: linear-gradient(90deg, transparent 0, #000 24%, #000 76%, transparent), linear-gradient(180deg, transparent 0, #000 9%, #000 80%, transparent);
+  }
+  .destaques { margin-left: 0; }
 }
 /* faixa com os quatro destaques da casa */
 .destaques {
@@ -1704,6 +1729,12 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
   .agenda-dias { grid-auto-columns: calc((100% - 6 * .4rem) / 6.6); }
   .rodape-grade { grid-template-columns: 1fr 1fr; }
   .tesoura-antiga { opacity: .22; }
+  /* numa coluna só, os títulos e chamadas curtas ficam no centro, como a abertura;
+     listas, horários e textos longos seguem à esquerda */
+  .agendar-topo .cabeca, .endereco-info .cabeca, .nota, .cafe-texto { justify-items: center; text-align: center; }
+  .agendar-topo .cabeca .titulo::after, .endereco-info .cabeca .titulo::after { margin-inline: auto; }
+  .cafe-texto { margin-inline: auto; }
+  .cafe-acoes { justify-content: center; }
 }
 @media (max-width: 760px) {
   .recado { justify-self: stretch; transform: rotate(-.6deg); }
@@ -1715,7 +1746,7 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
   .abertura-local { letter-spacing: .3em; font-size: .74rem; }
   .manchete { font-size: min(2.5rem, 8.9vw); }
   .abertura-acoes .botao { flex: 1 1 100%; }
-  .abertura-faixa { flex-direction: column; gap: .5rem; }
+  .abertura-faixa { flex-direction: column; align-items: center; gap: .5rem; }
   .tabela { columns: 1; }
   .ritual { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 1.2rem 1.2rem 1.5rem; border-radius: var(--raio); }
   .ritual-nome, .ritual-acao { justify-content: center; }
@@ -1807,7 +1838,7 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
   .citacao p { font-size: 1.05rem; }
 
   /* avaliações: nota em uma linha, citação menor */
-  .nota { grid-template-columns: auto 1fr; column-gap: 1rem; row-gap: .3rem; align-items: center; }
+  .nota { grid-template-columns: auto auto; justify-content: center; column-gap: 1rem; row-gap: .3rem; align-items: center; }
   .nota > .etapa, .nota > .ironia, .nota > .link-ouro { grid-column: 1 / -1; }
   .nota-num { grid-row: span 2; font-size: 4.2rem; }
   .nota-estrelas { align-self: end; font-size: 1.15rem; }
