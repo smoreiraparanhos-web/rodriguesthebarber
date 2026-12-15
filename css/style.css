@@ -2,8 +2,9 @@
    Um único tema: a barbearia de bairro, de oficina. Preto da cadeira, latão das ferramentas,
    vermelho do poste e o branco da toalha.
    Os elementos se repetem em todas as seções para o site falar uma língua só:
-   - letra de placa: Big Shoulders pesada, em caixa alta, nos títulos e nos preços;
-   - letreiro pintado à mão: Yellowtail, só nas frases da casa, depois do bigode;
+   - letra de placa: Alfa Slab One, serifa grossa, com sombra dura vermelha e preta, nos títulos e nos preços;
+   - rótulos pequenos (agenda, horários, menus) em Archivo pesada e estreita, que cabe em qualquer tela;
+   - letreiro pintado à mão: Kaushan Script, só nas frases da casa, depois do bigode;
    - texto corrido em Archivo, grande o bastante para quem lê sem óculos;
    - o poste de barbearia, em vermelho, branco e preto (abertura, divisórias e sob cada título);
    - ícones de ferramentas num círculo de latão (grupos de preço, passos);
@@ -19,21 +20,22 @@
   font-display: swap;
   src: url("../fonts/archivo-latin.woff2") format("woff2");
 }
-/* letra de placa de oficina: Big Shoulders, desenhada a partir das placas industriais de Chicago */
+/* letra de placa: Alfa Slab One tem um peso só, já grosso. A faixa 400 a 900 faz o
+   navegador usar o desenho original em qualquer font-weight, sem engrossar por conta própria. */
 @font-face {
-  font-family: "Big Shoulders Display";
+  font-family: "Alfa Slab One";
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400 900;
   font-display: swap;
-  src: url("../fonts/big-shoulders-display-latin.woff2") format("woff2");
+  src: url("../fonts/alfa-slab-one-latin.woff2") format("woff2");
 }
 /* letreiro pintado à mão: só nas frases da casa (.ironia) */
 @font-face {
-  font-family: "Yellowtail";
+  font-family: "Kaushan Script";
   font-style: normal;
-  font-weight: 400;
+  font-weight: 400 900;
   font-display: swap;
-  src: url("../fonts/yellowtail-latin.woff2") format("woff2");
+  src: url("../fonts/kaushan-script-latin.woff2") format("woff2");
 }
 
 :root {
@@ -46,7 +48,7 @@
   --poste: #c0261d;
   --creme: #efe8da;
   --branco: #f4f0e8;
-  --texto: #d9d3c7;
+  --texto: #e6e0d4;
   --cinza: #a9a397;
   --whats: #1f2c22;
 
@@ -56,10 +58,14 @@
   --listras: repeating-linear-gradient(-45deg, var(--poste) 0 8px, var(--creme) 8px 16px, var(--preto) 16px 24px, var(--creme) 24px 32px);
   --bigode: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.5 7.5 21 9'%3E%3Cpath fill='%23c49a4c' d='M12 11c-1.4-1.9-4-2.4-5.5-1.1C5 11.3 4 13.3 2 12.2c.8 2.9 4.4 4.1 7 3.1 1.4-.5 2.4-1.5 3-2.5.6 1 1.6 2 3 2.5 2.6 1 6.2-.2 7-3.1-2 1.1-3-.9-4.5-2.3C16 8.6 13.4 9.1 12 11z'/%3E%3C/svg%3E");
 
-  /* títulos: Big Shoulders, letra de placa já estreita. O eixo "wdth" que ainda aparece
-     nas regras vale só para a Archivo de reserva, se a Big Shoulders não carregar. */
-  --display: "Big Shoulders Display", "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
-  --pincel: "Yellowtail", "Brush Script MT", cursive;
+  /* títulos grandes e preços: letra de placa */
+  --placa: "Alfa Slab One", "Rockwell", Georgia, serif;
+  /* rótulos pequenos: Archivo pesada e estreita (eixo "wdth" via --estreito) */
+  --display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --pincel: "Kaushan Script", "Brush Script MT", cursive;
+  /* sombra de letreiro pintado: um degrau vermelho e um preto */
+  --sombra-placa: 3px 3px 0 var(--poste), 6px 6px 0 #000;
+  --sombra-titulo: 3px 3px 0 #000;
   --serif: var(--display); /* nome antigo, mantido para regras que ainda o usam */
   --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --raio: 3px;
@@ -86,7 +92,7 @@ body {
   color: var(--branco);
   font-family: var(--sans);
   font-size: 1.125rem;
-  font-weight: 450;
+  font-weight: 500;
   line-height: 1.65;
   font-variation-settings: "wdth" 100;
   -webkit-font-smoothing: antialiased;
@@ -201,12 +207,12 @@ section {
   stroke-linejoin: round;
 }
 .titulo {
-  --estreito: 64;
-  font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78);
-  font-weight: 800;
-  font-size: clamp(2.6rem, 5.8vw, 4.4rem);
-  line-height: .95;
+  font-family: var(--placa);
+  font-weight: 400;
+  font-size: clamp(2rem, 4.6vw, 3.3rem);
+  line-height: 1.02;
   letter-spacing: .01em;
+  text-shadow: var(--sombra-titulo);
   text-transform: uppercase;
   color: var(--creme);
 }
@@ -331,9 +337,8 @@ section {
 .marca-selo { position: relative; display: grid; justify-items: center; width: 46px; flex: none; }
 .marca-coroa { width: 24px; height: 15px; margin-bottom: -6px; fill: none; stroke: var(--ouro); stroke-width: 1.6; stroke-linejoin: round; }
 .marca-r {
-  --estreito: 70;
-  font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78);
-  font-weight: 800;
+  font-family: var(--placa);
+  font-weight: 400;
   font-size: 2.4rem;
   line-height: .95;
   color: var(--creme);
@@ -446,17 +451,16 @@ section {
 .abertura-local strong { padding: .3rem .5rem .3rem .62rem; background: var(--poste); color: var(--branco); font-weight: 800; letter-spacing: .32em; }
 .abertura-local span { color: var(--ouro); letter-spacing: .42em; }
 .manchete {
-  --estreito: 62;
   position: relative;
   display: grid;
-  font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78);
-  font-weight: 800;
-  font-size: clamp(3.3rem, 6.8vw, 6.6rem);
-  line-height: .9;
+  font-family: var(--placa);
+  font-weight: 400;
+  font-size: clamp(2.3rem, 5.6vw, 4.9rem);
+  line-height: 1;
   letter-spacing: .01em;
   text-transform: uppercase;
   color: var(--creme);
-  text-shadow: 0 6px 30px rgba(0, 0, 0, .55);
+  text-shadow: var(--sombra-placa), 0 10px 30px rgba(0, 0, 0, .55);
 }
 .manchete > span, .manchete em { white-space: nowrap; }
 .manchete em { padding-bottom: .14em; }
@@ -473,7 +477,7 @@ section {
 }
 .pincelada path:first-child { stroke-width: 3.2; }
 .pincelada path:last-child { stroke-width: 1.6; opacity: .7; }
-.abertura-sub { max-width: 44ch; color: var(--texto); font-size: clamp(1.02rem, 1.4vw, 1.2rem); line-height: 1.6; }
+.abertura-sub { max-width: 44ch; color: var(--creme); font-size: clamp(1.1rem, 1.5vw, 1.28rem); font-weight: 600; line-height: 1.55; }
 .abertura-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.2rem; margin-top: .3rem; }
 .botao-grande { min-height: 62px; padding: .9rem 2rem; font-size: 1.05rem; }
 .conheca { display: inline-flex; align-items: center; gap: .9rem; color: var(--branco); font-size: .95rem; font-weight: 600; line-height: 1.25; text-decoration: none; }
@@ -567,12 +571,12 @@ section {
   align-items: center;
   gap: .8rem;
   margin-bottom: .5rem;
-  --estreito: 68;
-  font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78);
-  font-weight: 800;
-  font-size: clamp(1.5rem, 2.6vw, 1.85rem);
+  font-family: var(--placa);
+  font-weight: 400;
+  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
   letter-spacing: .01em;
   text-transform: uppercase;
+  text-shadow: var(--sombra-titulo);
   color: var(--creme);
 }
 .grupo-ic {
@@ -599,7 +603,7 @@ section {
 .servico-nome { font-size: 1.08rem; }
 .servico-nome small { margin-left: .3rem; color: var(--cinza); font-size: .88rem; }
 .servico-linha { flex: 1; min-width: 1rem; border-bottom: 1px dotted rgba(201, 162, 74, .5); transform: translateY(-.25em); }
-.servico-preco { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--branco); }
+.servico-preco { font-family: var(--placa); font-weight: 400; font-size: 1.08em; white-space: nowrap; color: var(--ouro-claro); }
 .servico-preco.combinar { font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 700; color: var(--ouro-claro); }
 .servico-wpp { width: 1.05rem; height: 1.05rem; align-self: center; color: var(--ouro); opacity: .45; transition: opacity .2s; }
 .servico:hover { color: var(--ouro-claro); padding-left: .5rem; }
@@ -645,15 +649,15 @@ section {
 .ritual-preco {
   display: flex;
   align-items: flex-start;
-  font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78);
-  font-weight: 800;
+  font-family: var(--placa);
+  font-weight: 400;
   font-size: clamp(2.3rem, 4.5vw, 2.9rem);
   line-height: 1;
   color: var(--ouro-claro);
 }
 .ritual-preco span { font-family: var(--sans); font-size: .4em; font-weight: 700; margin: .2em .12em 0 0; }
 .ritual-texto { display: grid; gap: .35rem; }
-.ritual-nome { --estreito: 66; display: inline-flex; align-items: center; gap: .5rem; font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 800; text-transform: uppercase; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.1; }
+.ritual-nome { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--placa); font-weight: 400; text-transform: uppercase; font-size: clamp(1.3rem, 2.6vw, 1.75rem); line-height: 1.1; }
 .ritual-desc { max-width: 60ch; font-size: .98rem; line-height: 1.5; }
 .ritual-acao { display: inline-flex; align-items: center; gap: .45rem; font-weight: 800; font-size: .92rem; text-decoration: underline; text-underline-offset: .2em; }
 
@@ -805,7 +809,7 @@ section {
   color: var(--ouro-claro);
   font-size: 1.6rem;
 }
-.passos h3 { font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 800; font-size: clamp(1.25rem, 2.2vw, 1.45rem); line-height: 1.2; color: var(--ouro-claro); }
+.passos h3 { font-family: var(--placa); font-weight: 400; font-size: clamp(1.25rem, 2.2vw, 1.45rem); line-height: 1.2; color: var(--ouro-claro); }
 .passos p { max-width: 34ch; color: var(--texto); line-height: 1.65; }
 .citacao {
   max-width: 54ch;
@@ -834,8 +838,8 @@ section {
 }
 .nota { display: grid; gap: .45rem; justify-items: start; }
 .nota-num {
-  font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78);
-  font-weight: 800;
+  font-family: var(--placa);
+  font-weight: 400;
   font-size: clamp(5rem, 11vw, 7.5rem);
   line-height: .9;
   background: var(--folha);
@@ -865,7 +869,7 @@ section {
   padding: 1.2rem 0;
   border-top: 1px solid rgba(201, 162, 74, .2);
 }
-.depos p { font-family: var(--sans); font-weight: 500; font-size: 1.1rem; line-height: 1.55; color: var(--texto); }
+.depos p { font-family: var(--sans); font-weight: 550; font-size: 1.1rem; line-height: 1.55; color: var(--texto); }
 .depo-autor { display: flex; align-items: center; gap: .6rem; font-size: .9rem; }
 .depo-autor cite { font-style: normal; font-weight: 700; color: var(--branco); }
 .depo-inicial {
@@ -970,10 +974,10 @@ section {
 .recado-faixa::after { content: ""; flex: 1; height: 2px; background: var(--poste); }
 .recado-grito {
   margin: 0;
-  font-family: var(--display); font-variation-settings: "wdth" 70;
-  font-weight: 900;
-  font-size: clamp(2rem, 6.4vw, 3.4rem);
-  line-height: .92;
+  font-family: var(--placa);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 5vw, 2.8rem);
+  line-height: 1.02;
   text-transform: uppercase;
 }
 .recado-grito em { font-style: normal; color: var(--poste); }
@@ -1025,8 +1029,8 @@ section {
   align-items: center;
   gap: .6rem;
   margin-bottom: .9rem;
-  font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78);
-  font-weight: 800;
+  font-family: var(--placa);
+  font-weight: 400;
   font-size: 1.3rem;
   color: var(--creme);
 }
@@ -1263,16 +1267,15 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 /* em telas largas o texto acompanha a arte (a 11% da borda), e não o centro da página */
 @media (min-width: 961px) { .cafe-texto { margin-left: min(0px, calc(11vw - (100vw - 100%) / 2)); } }
 .cafe-titulo {
-  --estreito: 64;
   display: grid;
-  font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78);
-  font-weight: 800;
-  font-size: clamp(2.8rem, 5.6vw, 5.4rem);
-  line-height: .94;
-  letter-spacing: -.005em;
+  font-family: var(--placa);
+  font-weight: 400;
+  font-size: clamp(2.3rem, 4.6vw, 4.2rem);
+  line-height: 1;
+  letter-spacing: .01em;
   text-transform: uppercase;
   color: var(--creme);
-  text-shadow: 0 6px 30px rgba(0, 0, 0, .6);
+  text-shadow: var(--sombra-placa), 0 10px 30px rgba(0, 0, 0, .6);
 }
 /* fio de latão com um pedaço do poste no começo, embaixo do título */
 .cafe-titulo::after {
@@ -1478,7 +1481,7 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
     var(--carvao);
 }
 .mapa-pino { width: 58px; height: 58px; padding: 13px; border: 1px solid var(--ouro); border-radius: 50%; color: var(--ouro-claro); background: #0d0a07; }
-.mapa-titulo { font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 800; font-size: 1.3rem; }
+.mapa-titulo { font-family: var(--placa); font-weight: 400; font-size: 1.3rem; }
 .mapa-nota { max-width: 34ch; color: var(--cinza); font-size: .9rem; }
 .mapa iframe { display: block; width: 100%; height: 100%; min-height: 380px; border: 0; filter: grayscale(1) invert(.92) contrast(.9) sepia(.25); }
 
@@ -1599,7 +1602,7 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
   padding: 0 var(--gutter) 3rem;
 }
 .legal section { padding: 0; max-width: none; margin: 1rem 0 0; display: grid; gap: .75rem; }
-.legal h2 { font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 800; font-size: clamp(1.4rem, 3vw, 1.75rem); color: var(--ouro-claro); }
+.legal h2 { font-family: var(--placa); font-weight: 400; font-size: clamp(1.4rem, 3vw, 1.75rem); color: var(--ouro-claro); }
 .legal p { color: var(--texto); }
 .legal-data { margin-top: -.5rem; color: var(--cinza); font-size: .92rem; }
 .legal-resumo { padding: 1.1rem 1.4rem; border: 1px solid rgba(201, 162, 74, .45); border-radius: var(--raio); background: var(--carvao); font-size: 1.08rem; }
@@ -1698,13 +1701,13 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 }
 @media (max-width: 760px) {
   .recado { justify-self: stretch; transform: rotate(-.6deg); }
-  .recado-grito { font-size: clamp(1.8rem, 9.6vw, 2.6rem); }
+  .recado-grito { font-size: clamp(1.6rem, 8vw, 2.3rem); }
   .botao-topo { display: none; }
   .barra-agendar { display: grid; }
   .rodape { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
   .abertura { padding-top: 6.2rem; }
   .abertura-local { letter-spacing: .3em; font-size: .74rem; }
-  .manchete { font-size: min(2.6rem, 10vw); }
+  .manchete { font-size: min(2.5rem, 9.6vw); }
   .abertura-acoes .botao { flex: 1 1 100%; }
   .abertura-faixa { flex-direction: column; gap: .5rem; }
   .tabela { columns: 1; }
@@ -1745,7 +1748,7 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
   section { padding-block: clamp(3.2rem, 12vw, 4rem); }
   .cabeca, .cabeca-centro { justify-items: start; text-align: left; margin-inline: 0; margin-bottom: 1.6rem; gap: .5rem; }
   .cabeca-centro .titulo::after { margin-inline: 0; }
-  .titulo { font-size: clamp(2rem, 9vw, 2.5rem); }
+  .titulo { font-size: clamp(1.85rem, 8.4vw, 2.4rem); }
   .ironia { font-size: 1.02rem; }
   .cabeca-texto { font-size: 1rem; line-height: 1.6; }
   .textura::before {
