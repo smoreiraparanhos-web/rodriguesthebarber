@@ -5,7 +5,7 @@ import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
-import { SUPABASE } from '../js/config.js?v=47';
+import { SUPABASE, AVISOS } from '../js/config.js?v=49';
 
 const PAGINA = await readFile(new URL('../painel/index.html', import.meta.url), 'utf8');
 const SITE = await readFile(new URL('../index.html', import.meta.url), 'utf8');
@@ -15,15 +15,18 @@ let vez = 0;
 let pedidos; // { metodo, caminho, corpo }
 let banco; // dados que o "Supabase" devolve
 
-function abrir({ logado = false } = {}) {
-  const dom = new JSDOM(PAGINA, { url: 'https://rodriguesthebarber.com.br/painel/', pretendToBeVisual: true });
+function abrir({ logado = false, url = 'https://rodriguesthebarber.com.br/painel/', antes } = {}) {
+  const dom = new JSDOM(PAGINA, { url, pretendToBeVisual: true });
   const w = dom.window;
   w.confirm = () => true;
+  antes?.(w);
   Object.assign(globalThis, {
     window: w, document: w.document, localStorage: w.localStorage, DOMParser: w.DOMParser, Option: w.Option,
     confirm: w.confirm,
   });
-  if (logado) localStorage.setItem('rodrigues-painel-sessao', JSON.stringify({ access_token: 'tk', refresh_token: 'rt', expires_at: AGORA / 1000 + 3600, email: 'tiago@exemplo.com' }));
+  // o Node já tem um navigator próprio, só de leitura: troca pelo da página
+  Object.defineProperty(globalThis, 'navigator', { value: w.navigator, configurable: true, writable: true });
+  if (logado) localStorage.setItem('rodrigues-painel-sessao', JSON.stringify({ access_token: 'tk', refresh_token: 'rt', expires_at: Date.now() / 1000 + 3600, email: 'tiago@exemplo.com' }));
   return import(`../painel/painel.js?v=42&vez=${vez++}`).then(esperar);
 }
 const esperar = async () => { for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r)); };
@@ -41,12 +44,15 @@ beforeEach(() => {
     admin: true,
     senhaCerta: 'segredo',
     reservas: [
-      { id: 1, codigo: 1, nome: 'João Pedro', telefone: '51977771234', servico: 'Corte do jaca', inicio: '2026-12-14T14:00:00', fim: '2026-12-14T14:30:00', status: 'reservado', origem: 'site' },
-      { id: 2, codigo: 2, nome: 'Seu Antônio', telefone: '51988887777', servico: 'Barba aparada', inicio: '2026-12-14T11:00:00', fim: '2026-12-14T11:30:00', status: 'confirmado', origem: 'painel' },
+      { id: 1, codigo: 1, nome: 'João Pedro', telefone: '51977771234', servico: 'Corte do jaca', inicio: '2026-12-14T14:00:00', fim: '2026-12-14T14:30:00', status: 'confirmado', origem: 'site', visto_em: null },
+      { id: 2, codigo: 2, nome: 'Seu Antônio', telefone: '51988887777', servico: 'Barba aparada', inicio: '2026-12-14T11:00:00', fim: '2026-12-14T11:30:00', status: 'confirmado', origem: 'painel', visto_em: '2026-12-13T10:00:00Z' },
     ],
     bloqueios: [{ id: 9, inicio: '2026-12-14T12:00:00', fim: '2026-12-14T13:00:00', motivo: 'almoço' }],
     duracoes: [{ servico: 'Barba aparada', minutos: 60 }],
+    faltas: [], // telefones de reservas antigas com status "faltou"
+    celulares: [],
   };
+  AVISOS.vapidPublica = '';
   globalThis.fetch = async (url, opcoes = {}) => {
     if (!url.startsWith('https://')) return { ok: true, status: 200, text: async () => SITE }; // ../index.html
     const u = new URL(url);
@@ -73,8 +79,13 @@ beforeEach(() => {
         lista = lista.filter((r) => (op === 'gte' ? r.inicio >= valor : r.inicio < valor));
       }
       const st = u.searchParams.get('status');
+      if (st === 'eq.faltou') {
+        const tels = u.searchParams.get('telefone').slice(4, -1).split(',');
+        return resposta(200, banco.faltas.filter((t) => tels.includes(t)).map((telefone) => ({ telefone })));
+      }
       if (st?.startsWith('eq.')) lista = lista.filter((r) => r.status === st.slice(3));
       if (st?.startsWith('neq.')) lista = lista.filter((r) => r.status !== st.slice(4));
+      if (u.searchParams.get('visto_em') === 'is.null') lista = lista.filter((r) => !r.visto_em);
       if (u.searchParams.get('select') === 'inicio') lista = lista.map((r) => ({ inicio: r.inicio }));
       return resposta(200, lista);
     }
@@ -83,7 +94,14 @@ beforeEach(() => {
       return resposta(204);
     }
     if (tabela === 'bloqueios' && metodo === 'GET') return resposta(200, banco.bloqueios);
-    if (tabela === 'rpc/marcar_pelo_painel') return resposta(200, { codigo: 3 });
+    if (tabela === 'rpc/marcar_pelo_painel') {
+      const inicio = corpo.p_inicio;
+      const fim = new Date(Date.parse(`${inicio}Z`) + (corpo.p_minutos || 30) * 60000).toISOString().slice(0, 19);
+      banco.reservas.push({ id: 30, codigo: 30, nome: corpo.p_nome || 'Cliente da casa', telefone: corpo.p_telefone || null, servico: corpo.p_servico || 'Atendimento', inicio, fim, status: 'confirmado', origem: 'painel', visto_em: 'x' });
+      return resposta(200, { codigo: 30 });
+    }
+    if (tabela === 'rpc/marcar_vistas') { for (const r of banco.reservas) r.visto_em ||= 'x'; return resposta(200, 1); }
+    if (tabela === 'avisos_celular' && metodo === 'POST') { banco.celulares.push(corpo); return resposta(201); }
     return resposta(204);
   };
 });
@@ -126,22 +144,20 @@ test('conta que não é da barbearia não entra', async () => {
   assert.equal(localStorage.getItem('rodrigues-painel-sessao'), null);
 });
 
-test('reserva nova do site: confirmar, cancelar e falar com o cliente', async () => {
+test('reserva do site já chega marcada: selo de nova, sem botão de confirmar; cancelar avisa o cliente', async () => {
   await abrir({ logado: true });
   const joao = document.querySelector('#lista-dia li[data-id="1"]');
-  assert.match(joao.querySelector('.item-selos').textContent, /Esperando confirmar/);
+  assert.match(joao.querySelector('.item-selos').textContent, /^NovaPelo site/);
+  assert.equal(joao.querySelector('[data-acao="confirmar"]'), null);
   assert.match(joao.querySelector('[data-acao="whats"]').href, /^https:\/\/wa\.me\/5551977771234\?text=/);
-  clicar(joao.querySelector('[data-acao="confirmar"]'));
+  assert.ok(joao.querySelector('[data-acao="faltou"]').hidden); // ainda não chegou a hora
+  clicar(joao.querySelector('[data-acao="cancelar"]'));
   await esperar();
-  assert.deepEqual(pedidos.find((p) => p.metodo === 'PATCH').corpo, { status: 'confirmado' });
-  // depois do banco confirmar, o aviso ao cliente fica a um toque, com a mensagem pronta
+  assert.deepEqual(pedidos.find((p) => p.metodo === 'PATCH').corpo, { status: 'cancelado' });
+  // depois do banco cancelar, o recado ao cliente fica a um toque, com a mensagem pronta
   assert.ok(!$('avisar').hidden);
-  assert.equal($('avisar-link').textContent, 'Avisar João no WhatsApp');
-  assert.match(decodeURIComponent($('avisar-link').href), /está confirmado: hoje, 14 de dezembro às 14h, Corte do jaca/);
-  const depois = document.querySelector('#lista-dia li[data-id="1"]');
-  assert.ok(depois.querySelector('[data-acao="confirmar"]').hidden);
-  clicar(depois.querySelector('[data-acao="cancelar"]'));
-  await esperar();
+  assert.equal($('avisar-link').textContent, 'Avisar João pelo WhatsApp');
+  assert.match($('avisar-texto').textContent, /WhatsApp deste celular/);
   assert.match(decodeURIComponent($('avisar-link').href), /foi cancelado\. Para marcar outro/);
   assert.ok(document.querySelector('#lista-dia li[data-id="1"]').classList.contains('cancelado'));
   assert.match($('resumo-dia').textContent, /^1 cliente ·/);
@@ -162,8 +178,30 @@ test('marcar cliente: horários ocupados aparecem bloqueados e o pedido vai cert
   enviar(f);
   await esperar();
   const p = pedidos.find((x) => x.caminho === '/rest/v1/rpc/marcar_pelo_painel');
-  assert.deepEqual(p.corpo, { p_nome: 'Carlos', p_telefone: '51 99999-0000', p_servico: 'Barba aparada', p_inicio: '2026-12-14T16:00:00' });
+  assert.deepEqual(p.corpo, { p_nome: 'Carlos', p_telefone: '51 99999-0000', p_servico: 'Barba aparada', p_inicio: '2026-12-14T16:00:00', p_minutos: null });
   assert.ok(f.hidden);
+});
+
+test('marcar com nome: só o horário é obrigatório, e dá para escolher o tempo na cadeira', async () => {
+  await abrir({ logado: true });
+  clicar($('abrir-marcar'));
+  const f = $('form-marcar');
+  assert.ok(!f.elements.nome.required && !f.elements.telefone.required);
+  assert.equal(f.elements.servico.value, ''); // "Não sei ainda"
+  f.elements.minutos.value = '90';
+  f.elements.minutos.dispatchEvent(new window.Event('change'));
+  // 90 min às 10h cruzaria com o Seu Antônio às 11h
+  assert.ok(f.elements.hora.querySelector('option[value="10:00"]').disabled);
+  f.elements.hora.value = '15:00';
+  enviar(f);
+  await esperar();
+  const p = pedidos.find((x) => x.caminho === '/rest/v1/rpc/marcar_pelo_painel');
+  assert.deepEqual(p.corpo, { p_nome: '', p_telefone: '', p_servico: '', p_inicio: '2026-12-14T15:00:00', p_minutos: 90 });
+  // aparece na lista como cliente da casa, sem WhatsApp
+  const novo = document.querySelector('#lista-dia li[data-id="30"]');
+  assert.equal(novo.querySelector('.item-nome').textContent, 'Cliente da casa');
+  assert.equal(novo.querySelector('.item-servico').textContent, 'Atendimento');
+  assert.ok(novo.querySelector('[data-acao="whats"]').hidden);
 });
 
 test('folga de dia inteiro e duração de serviço', async () => {
@@ -192,24 +230,24 @@ test('folga de dia inteiro e duração de serviço', async () => {
   assert.equal(jaca.querySelector('.salvo').textContent, 'Salvo');
 });
 
-test('pedidos de outros dias aparecem no topo e saem de lá ao confirmar', async () => {
-  banco.reservas.push({ id: 5, codigo: 5, nome: 'Marcos Lima', telefone: '51966665555', servico: 'Corte social', inicio: '2026-12-18T17:30:00', fim: '2026-12-18T18:00:00', status: 'reservado', origem: 'site' });
+test('reservas novas de outros dias aparecem no topo e saem de lá com "Ok, vi"', async () => {
+  banco.reservas.push({ id: 5, codigo: 5, nome: 'Marcos Lima', telefone: '51966665555', servico: 'Corte social', inicio: '2026-12-18T17:30:00', fim: '2026-12-18T18:00:00', status: 'confirmado', origem: 'site', visto_em: null });
   await abrir({ logado: true });
-  assert.ok(!$('pendentes').hidden);
-  assert.equal($('titulo-pendentes').textContent, '2 pedidos esperando você confirmar');
-  const marcos = document.querySelector('#lista-pendentes li[data-id="5"]');
+  assert.ok(!$('novas').hidden);
+  assert.equal($('titulo-novas').textContent, '2 reservas novas pelo site');
+  const marcos = document.querySelector('#lista-novas li[data-id="5"]');
   assert.equal(marcos.querySelector('.item-hora small').textContent, 'sex, 18/12'); // o dia aparece junto
-  clicar(marcos.querySelector('[data-acao="confirmar"]'));
+  clicar($('vi-novas'));
   await esperar();
-  assert.equal($('titulo-pendentes').textContent, '1 pedido esperando você confirmar');
-  assert.equal($('avisar-texto').textContent, 'Marcos Lima está confirmado para sex, 18/12 às 17h30.');
-  assert.match($('avisar-link').href, /^https:\/\/wa\.me\/5551966665555\?text=/);
+  assert.ok(pedidos.some((p) => p.caminho === '/rest/v1/rpc/marcar_vistas'));
+  assert.ok($('novas').hidden);
+  assert.doesNotMatch(document.querySelector('#lista-dia li[data-id="1"] .item-selos').textContent, /Nova/);
 });
 
-test('sem pedidos esperando, o bloco do topo some', async () => {
-  banco.reservas = banco.reservas.filter((r) => r.status !== 'reservado');
+test('sem reserva nova, o bloco do topo some', async () => {
+  for (const r of banco.reservas) r.visto_em = 'x';
   await abrir({ logado: true });
-  assert.ok($('pendentes').hidden);
+  assert.ok($('novas').hidden);
 });
 
 test('semana: 7 dias com clientes por dia, e um toque abre o dia', async () => {
@@ -232,9 +270,105 @@ test('horários livres do dia aparecem entre os clientes e levam a marcar', asyn
   await abrir({ logado: true }); // agora são 10h de segunda
   const livres = [...document.querySelectorAll('#lista-dia > li.livre')].map((li) => `${li.querySelector('.item-hora strong').textContent}-${li.querySelector('.item-hora small').textContent}`);
   assert.deepEqual(livres, ['10h-até 11h', '11h30-até 12h', '13h-até 14h', '14h30-até 20h']);
-  clicar(document.querySelector('#lista-dia > li.livre [data-hora="13:00"]'));
+  clicar(document.querySelector('#lista-dia > li.livre [data-acao="marcar-livre"][data-hora="13:00"]'));
   assert.ok(!$('form-marcar').hidden);
   assert.equal($('form-marcar').elements.hora.value, '13:00');
+});
+
+test('horário livre: um toque em "Ocupar 30 min" marca na hora, sem nome', async () => {
+  await abrir({ logado: true });
+  clicar(document.querySelector('#lista-dia > li.livre [data-acao="ocupar-livre"][data-hora="13:00"]'));
+  await esperar();
+  const p = pedidos.find((x) => x.caminho === '/rest/v1/rpc/marcar_pelo_painel');
+  assert.deepEqual(p.corpo, { p_nome: '', p_telefone: '', p_servico: '', p_inicio: '2026-12-14T13:00:00', p_minutos: 30 });
+  const livres = [...document.querySelectorAll('#lista-dia > li.livre')].map((li) => li.querySelector('.item-hora strong').textContent);
+  assert.ok(!livres.includes('13h'));
+});
+
+test('agora: livre até o próximo cliente, e "cliente chegou" ocupa a meia hora em curso', async () => {
+  await abrir({ logado: true }); // 10h, Seu Antônio às 11h
+  assert.ok(!$('agora').hidden);
+  assert.equal($('agora-texto').textContent, 'Livre até 11h');
+  assert.equal($('agora-depois').textContent, 'Próximo: Seu Antônio, 11h · Barba aparada');
+  assert.equal($('ocupar-agora').textContent, 'Cliente chegou: ocupar até 10h30');
+  clicar($('ocupar-agora'));
+  await esperar();
+  const p = pedidos.find((x) => x.caminho === '/rest/v1/rpc/marcar_pelo_painel');
+  assert.deepEqual(p.corpo, { p_nome: '', p_telefone: '', p_servico: '', p_inicio: '2026-12-14T10:00:00', p_minutos: 30 });
+  assert.equal($('agora-texto').textContent, 'Cliente da casa até 10h30');
+});
+
+test('agora: 20 minutos depois da meia hora, ocupa uma hora; com alguém na cadeira, entra logo depois', async () => {
+  mock.timers.setTime(Date.parse('2026-12-14T13:50:00Z')); // 10h50
+  await abrir({ logado: true });
+  assert.equal($('ocupar-agora').textContent, 'Cliente chegou: ocupar até 11h'); // até 11h30 cruzaria com o Seu Antônio
+  mock.timers.setTime(Date.parse('2026-12-14T13:15:00Z')); // 10h15: 10h às 11h cabe inteiro
+  await abrir({ logado: true });
+  assert.equal($('ocupar-agora').textContent, 'Cliente chegou: ocupar até 11h');
+  mock.timers.setTime(Date.parse('2026-12-14T14:10:00Z')); // 11h10, Seu Antônio na cadeira
+  await abrir({ logado: true });
+  assert.equal($('agora-texto').textContent, 'Seu Antônio até 11h30');
+  assert.equal($('ocupar-agora').textContent, 'Ocupar 11h30 às 12h');
+});
+
+test('agora só aparece no dia de hoje', async () => {
+  await abrir({ logado: true });
+  clicar($('dia-depois'));
+  await esperar();
+  assert.ok($('agora').hidden);
+});
+
+test('"Não veio" aparece depois da hora, fica anotado e marca o cliente na próxima vez', async () => {
+  mock.timers.setTime(Date.parse('2026-12-14T17:10:00Z')); // 14h10: João era às 14h
+  banco.faltas = ['51977771234'];
+  await abrir({ logado: true });
+  const joao = document.querySelector('#lista-dia li[data-id="1"]');
+  assert.match(joao.querySelector('.item-selos').textContent, /Já faltou 1 vez/);
+  assert.ok(joao.querySelector('[data-acao="cancelar"]').hidden);
+  clicar(joao.querySelector('[data-acao="faltou"]'));
+  await esperar();
+  assert.deepEqual(pedidos.find((p) => p.metodo === 'PATCH').corpo, { status: 'faltou' });
+  assert.ok($('avisar').hidden); // não manda recado para quem faltou
+  const depois = document.querySelector('#lista-dia li[data-id="1"]');
+  assert.ok(depois.classList.contains('faltou'));
+  assert.match(depois.querySelector('.item-selos').textContent, /Não veio/);
+});
+
+test('o toque no aviso abre o dia da reserva (?dia=)', async () => {
+  await abrir({ logado: true, url: 'https://rodriguesthebarber.com.br/painel/?dia=2026-12-16' });
+  assert.match($('titulo-dia').textContent, /^Quarta, 16 de dezembro$/);
+  assert.equal(document.querySelector('#semana [aria-current="date"]').dataset.dia, '2026-12-16');
+});
+
+test('aviso no celular: sem a chave VAPID no config, o cartão não aparece', async () => {
+  await abrir({ logado: true });
+  assert.ok($('celular').hidden);
+});
+
+test('aviso no celular: liga, grava o aparelho no banco e mostra como ligado', async () => {
+  AVISOS.vapidPublica = 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4';
+  let inscrita = null;
+  const inscricao = { endpoint: 'https://fcm.googleapis.com/fcm/send/abc', toJSON: () => ({ endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: { p256dh: 'p'.repeat(87), auth: 'a'.repeat(22) } }), unsubscribe: async () => true };
+  const pushManager = { getSubscription: async () => inscrita, subscribe: async (o) => { assert.equal(o.applicationServerKey.length, 65); inscrita = inscricao; return inscricao; } };
+  const registro = { pushManager };
+  await abrir({
+    logado: true,
+    antes: (w) => {
+      Object.defineProperty(w.navigator, 'serviceWorker', { value: { register: async (url) => { assert.equal(url, 'sw.js?v=49'); return registro; }, ready: Promise.resolve(registro) } });
+      w.PushManager = function PushManager() {};
+      w.Notification = { permission: 'default', requestPermission: async () => { w.Notification.permission = 'granted'; return 'granted'; } };
+      globalThis.Notification = w.Notification;
+    },
+  });
+  assert.ok(!$('celular').hidden);
+  assert.ok(!$('celular-ligar').hidden);
+  clicar($('celular-ligar'));
+  await esperar();
+  assert.deepEqual(banco.celulares, [{ endpoint: 'https://fcm.googleapis.com/fcm/send/abc', p256dh: 'p'.repeat(87), auth: 'a'.repeat(22), aparelho: 'Celular, Safari' }]);
+  assert.ok(pedidos.some((p) => p.caminho === '/rest/v1/avisos_celular?on_conflict=endpoint'));
+  assert.ok($('celular-ligar').hidden && !$('celular-desligar').hidden);
+  assert.match($('celular-texto').textContent, /^Avisos ligados neste celular/);
+  delete globalThis.Notification;
 });
 
 test('dia que já passou não mostra horário livre', async () => {

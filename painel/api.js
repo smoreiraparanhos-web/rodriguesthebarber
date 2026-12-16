@@ -7,7 +7,7 @@
 // Quem protege os dados não é este arquivo: é o banco (RLS em supabase/agenda.sql).
 // Mesmo que alguém mexa aqui pelo navegador, sem ser admin o banco não devolve nada.
 
-import { SUPABASE } from '../js/config.js?v=47';
+import { SUPABASE } from '../js/config.js?v=49';
 
 const CHAVE = 'rodrigues-painel-sessao';
 const ESPERA = 10000;
@@ -98,17 +98,30 @@ export const expediente = () => rest('expediente?select=semana,abre,fecha');
 export const duracoes = () => rest('duracoes?select=servico,minutos');
 export const limparAntigos = () => rpc('limpar_antigos');
 
+const COLUNAS = 'id,codigo,nome,telefone,servico,inicio,fim,status,origem,criado_em,visto_em';
+
 // reservas e bloqueios que tocam um dia (de 00:00 a 24:00, hora de Brasília)
 export function reservasDoDia(data, dataSeguinte) {
-  return rest(`agendamentos?select=id,codigo,nome,telefone,servico,inicio,fim,status,origem,criado_em&inicio=gte.${data}T00:00:00&inicio=lt.${dataSeguinte}T00:00:00&order=inicio`);
+  return rest(`agendamentos?select=${COLUNAS}&inicio=gte.${data}T00:00:00&inicio=lt.${dataSeguinte}T00:00:00&order=inicio`);
 }
-// pedidos do site que ainda esperam o Tiago confirmar, de hoje em diante, de qualquer dia
-export function pendentes(desde) {
-  return rest(`agendamentos?select=id,codigo,nome,telefone,servico,inicio,fim,status,origem,criado_em&status=eq.reservado&inicio=gte.${desde}T00:00:00&order=inicio`);
+// reservas feitas pelo site que o Tiago ainda não viu no painel, de hoje em diante.
+// Elas já estão marcadas: o "Ok, vi" só tira o destaque, não confirma nada.
+export function novas(desde) {
+  return rest(`agendamentos?select=${COLUNAS}&visto_em=is.null&status=eq.confirmado&inicio=gte.${desde}T00:00:00&order=inicio`);
 }
-// só o início das reservas ativas num período, para contar clientes por dia
+export const marcarVistas = () => rpc('marcar_vistas');
+// só o início das reservas marcadas num período, para contar clientes por dia
 export function iniciosEntre(de, ate) {
-  return rest(`agendamentos?select=inicio&status=neq.cancelado&inicio=gte.${de}T00:00:00&inicio=lt.${ate}T00:00:00`);
+  return rest(`agendamentos?select=inicio&status=eq.confirmado&inicio=gte.${de}T00:00:00&inicio=lt.${ate}T00:00:00`);
+}
+// quantas vezes cada telefone já deixou de vir (para o Tiago saber antes de o cliente chegar)
+export async function faltas(telefones) {
+  const lista = [...new Set(telefones.filter((t) => /^[0-9]{10,11}$/.test(t || '')))];
+  if (!lista.length) return new Map();
+  const linhas = await rest(`agendamentos?select=telefone&status=eq.faltou&telefone=in.(${lista.join(',')})`);
+  const conta = new Map();
+  for (const { telefone } of linhas) conta.set(telefone, (conta.get(telefone) || 0) + 1);
+  return conta;
 }
 export function bloqueiosEntre(de, ate) {
   return rest(`bloqueios?select=id,inicio,fim,motivo&inicio=lt.${ate}T00:00:00&fim=gt.${de}T00:00:00&order=inicio`);
@@ -117,8 +130,10 @@ export function bloqueiosEntre(de, ate) {
 export const mudarStatus = (id, status) =>
   rest(`agendamentos?id=eq.${Number(id)}`, { method: 'PATCH', body: { status }, prefer: 'return=minimal' });
 
-export const marcar = ({ nome, telefone, servico, inicio }) =>
-  rpc('marcar_pelo_painel', { p_nome: nome, p_telefone: telefone, p_servico: servico, p_inicio: inicio });
+// cliente que ligou, mandou mensagem ou chegou na hora. Nome, telefone e serviço podem ficar em
+// branco (o banco anota "Cliente da casa"); minutos em branco = o tempo do serviço.
+export const marcar = ({ nome = '', telefone = '', servico = '', inicio, minutos = null }) =>
+  rpc('marcar_pelo_painel', { p_nome: nome, p_telefone: telefone, p_servico: servico, p_inicio: inicio, p_minutos: minutos });
 
 export const bloquear = ({ inicio, fim, motivo }) =>
   rest('bloqueios', { method: 'POST', body: { inicio, fim, motivo: (motivo || '').trim() }, prefer: 'return=minimal' });
@@ -128,3 +143,12 @@ export const desbloquear = (id) => rest(`bloqueios?id=eq.${Number(id)}`, { metho
 export const salvarDuracao = (servico, minutos) => minutos === 30
   ? rest(`duracoes?servico=eq.${q(servico)}`, { method: 'DELETE', prefer: 'return=minimal' })
   : rest('duracoes?on_conflict=servico', { method: 'POST', body: { servico, minutos }, prefer: 'resolution=merge-duplicates,return=minimal' });
+
+// ---------- aviso de reserva nova neste celular (Web Push) ----------
+// A linha só guarda o endereço de entrega do aparelho e as chaves públicas da cifra.
+export const guardarCelular = ({ endpoint, p256dh, auth, aparelho }) =>
+  rest('avisos_celular?on_conflict=endpoint', {
+    method: 'POST', body: { endpoint, p256dh, auth, aparelho }, prefer: 'resolution=merge-duplicates,return=minimal',
+  });
+export const apagarCelular = (endpoint) =>
+  rest(`avisos_celular?endpoint=eq.${q(endpoint)}`, { method: 'DELETE', prefer: 'return=minimal' });

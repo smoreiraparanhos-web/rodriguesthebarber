@@ -1266,9 +1266,19 @@ section {
 .agenda-erro[hidden] { display: none; }
 .agenda-form.enviando .agenda-enviar { cursor: progress; filter: saturate(.5) brightness(.8); }
 button.agenda-enviar { font-family: inherit; cursor: pointer; }
-.agenda-feito { display: grid; gap: .8rem; text-align: center; outline: none; }
-.feito-titulo { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: 0; font-family: var(--serif); font-style: normal; font-weight: 700; font-size: 1.45rem; color: var(--ouro-claro); }
-.feito-texto { margin: 0; color: var(--creme); line-height: 1.45; }
+/* comprovante: com o horário marcado, a escolha (serviço, dia, horário e resumo) sai da
+   tela e fica só o que foi marcado, para ninguém achar que ainda falta um passo */
+.agenda.reservada .agenda-bloco, .agenda.reservada .resumo-linhas, .agenda.reservada .agenda-nota { display: none; }
+.agenda-feito { display: grid; gap: .9rem; text-align: center; outline: none; scroll-margin-top: 90px; }
+.feito-titulo { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: 0; font-family: var(--serif); font-style: normal; font-weight: 700; font-size: 1.6rem; color: var(--ouro-claro); }
+.feito-titulo .ic { width: 1.5rem; height: 1.5rem; }
+.feito-sub { margin: 0; color: var(--creme); line-height: 1.45; }
+.feito-linhas { display: grid; gap: 0; margin: 0; padding: .4rem 1rem; border: 1px solid var(--linha); border-radius: 16px; background: rgba(0, 0, 0, .35); text-align: left; }
+.feito-linhas > div { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; }
+.feito-linhas > div + div { border-top: 1px dashed var(--linha); }
+.feito-linhas dt { color: var(--cinza); font-size: .85rem; }
+.feito-linhas dd { margin: 0; color: var(--creme); font-weight: 600; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+.feito-nota, .feito-remarcar { margin: 0; color: var(--cinza); font-size: .88rem; line-height: 1.45; }
 .feito-outro { justify-self: center; padding: .4rem .6rem; border: 0; background: none; color: var(--cinza); font: 500 .88rem var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .feito-outro:hover { color: var(--ouro-claro); }
 @media (prefers-reduced-motion: no-preference) {
