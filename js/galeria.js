@@ -94,14 +94,21 @@ export function iniciarGaleria() {
 // Sem JavaScript as fotos ficam lado a lado (o HTML já funciona sozinho).
 // A linha é um <input type="range"> escondido: teclado e leitor de tela usam o controle nativo,
 // e o dedo ou o mouse arrastam direto na foto.
+// Cada .antes-depois da página ganha o seu comparador; os botões de vista (De frente, De lado) são opcionais.
 export function iniciarAntesDepois() {
-  const bloco = document.getElementById('antes-depois');
-  const palco = bloco?.querySelector('.ad-palco');
-  const vistas = bloco?.querySelector('.ad-vistas');
-  if (!palco || !vistas) return;
-  const botoes = [...vistas.querySelectorAll('button[aria-controls]')];
-  const pares = botoes.map((b) => document.getElementById(b.getAttribute('aria-controls')));
+  document.querySelectorAll('.antes-depois').forEach(montarComparador);
+}
+
+function montarComparador(bloco) {
+  const palco = bloco.querySelector('.ad-palco');
+  if (!palco) return;
+  const vistas = bloco.querySelector('.ad-vistas');
+  const botoes = vistas ? [...vistas.querySelectorAll('button[aria-controls]')] : [];
+  const pares = botoes.length
+    ? botoes.map((b) => document.getElementById(b.getAttribute('aria-controls')))
+    : [...palco.querySelectorAll('.ad-par')];
   if (!pares.length || pares.some((p) => !p)) return;
+  const rotulo = bloco.dataset.rotulo || 'Comparar antes e depois';
 
   const regua = document.createElement('input');
   Object.assign(regua, { type: 'range', min: '0', max: '100', step: '1', value: '50', className: 'ad-regua' });
@@ -185,7 +192,7 @@ export function iniciarAntesDepois() {
   function mostrar(i) {
     pares.forEach((par, j) => par.classList.toggle('ativa', j === i));
     botoes.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
-    regua.setAttribute('aria-label', `Comparar antes e depois, ${botoes[i].textContent.toLowerCase()}`);
+    regua.setAttribute('aria-label', botoes[i] ? `${rotulo}, ${botoes[i].textContent.toLowerCase()}` : rotulo);
   }
   botoes.forEach((b, i) => b.addEventListener('click', () => {
     mostrar(i);
@@ -195,8 +202,8 @@ export function iniciarAntesDepois() {
 
   mostrar(0);
   posicionar(50);
-  bloco.classList.add('com-vistas', 'com-comparador');
-  vistas.hidden = false;
+  bloco.classList.add('com-comparador');
+  if (botoes.length > 1) { bloco.classList.add('com-vistas'); vistas.hidden = false; }
 
   // na primeira vez que o bloco aparece, a linha abre o antes e desliza até o depois
   if (movimento() && 'IntersectionObserver' in window) {

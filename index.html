@@ -32,10 +32,10 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/alfa-slab-one-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/abertura-cena.webp" imagesrcset="img/abertura-cena-480.webp 480w, img/abertura-cena.webp 940w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=57">
+  <link rel="stylesheet" href="css/style.css?v=58">
   <link rel="modulepreload" href="js/whatsapp.js?v=49">
   <link rel="modulepreload" href="js/horario.js?v=42">
-  <link rel="modulepreload" href="js/galeria.js?v=44">
+  <link rel="modulepreload" href="js/galeria.js?v=45">
   <link rel="modulepreload" href="js/mapa.js?v=42">
   <link rel="modulepreload" href="js/agenda.js?v=49">
   <link rel="modulepreload" href="js/efeitos.js?v=42">
@@ -290,7 +290,7 @@
 
       <!-- Antes e depois da prótese capilar: o mesmo cliente, de frente e de lado.
            Sem JavaScript as duas vistas aparecem uma embaixo da outra; com ele, os botões trocam a vista. -->
-      <div class="antes-depois" id="antes-depois" role="group" aria-labelledby="protese-titulo">
+      <div class="antes-depois" id="antes-depois" role="group" aria-labelledby="protese-titulo" data-rotulo="Comparar antes e depois da prótese">
         <header class="ad-cabeca">
           <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-espelho"/></svg>Antes e depois</p>
           <h3 id="protese-titulo" class="titulo ad-titulo">Prótese <em>capilar</em></h3>
@@ -341,6 +341,48 @@
           </ol>
           <p class="ironia ad-frase">Mais que cabelo: é se reconhecer no espelho.</p>
           <a class="botao botao-ouro" href="https://api.whatsapp.com/send?phone=5551994659011&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20saber%20sobre%20pr%C3%B3tese%20capilar." target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Conversar sobre prótese<span class="sr"> pelo WhatsApp (abre o WhatsApp)</span></a>
+        </div>
+      </div>
+
+      <!-- Antes e depois de cabelo e barba: o mesmo cliente, uma vista só, com o painel espelhado
+           (fotos à esquerda no computador) para não repetir o desenho do bloco de cima. -->
+      <div class="antes-depois antes-depois-invertido" id="antes-depois-barba" role="group" aria-labelledby="barba-titulo" data-rotulo="Comparar antes e depois do cabelo e da barba">
+        <header class="ad-cabeca">
+          <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-barba"/></svg>Antes e depois</p>
+          <h3 id="barba-titulo" class="titulo ad-titulo">Cabelo e <em>barba</em></h3>
+          <p class="cabeca-texto">Chegou com o cabelo comprido e a barba cheia. Saiu com um corte curto, laterais baixas e uma barba rente que guarda o grisalho e deixa o rosto à mostra.</p>
+        </header>
+
+        <div class="ad-midia">
+          <div class="ad-moldura">
+            <div class="ad-palco">
+              <div class="ad-par ativa">
+            <figure class="ad-foto ad-foto-antes">
+              <img src="img/barba-antes-480.webp" srcset="img/barba-antes-480.webp 480w, img/barba-antes-720.webp 720w" sizes="(min-width: 961px) 500px, 92vw" width="480" height="600" alt="Antes, de frente: cabelo comprido e barba cheia e grisalha" loading="lazy" decoding="async">
+              <figcaption class="ad-selo">Antes</figcaption>
+            </figure>
+            <figure class="ad-foto ad-foto-depois">
+              <img src="img/barba-depois-480.webp" srcset="img/barba-depois-480.webp 480w, img/barba-depois-720.webp 720w" sizes="(min-width: 961px) 500px, 92vw" width="480" height="600" alt="Depois, de frente: o mesmo cliente com cabelo curto, laterais baixas e barba rente" loading="lazy" decoding="async">
+              <figcaption class="ad-selo ad-selo-depois">Depois</figcaption>
+            </figure>
+              </div>
+            </div>
+          </div>
+          <div class="ad-controles">
+            <p class="ad-nota">Mesmo cliente, na mesma cadeira. As fotos só foram alinhadas e tiveram a luz igualada.</p>
+          </div>
+        </div>
+
+        <div class="ad-corpo">
+          <p class="ad-rotulo">O que mudou</p>
+          <ol class="ad-detalhes">
+            <li><span class="ad-num" aria-hidden="true">01</span><h4>Cabelo</h4><p>Do comprido ao curto, com o topo penteado para trás.</p></li>
+            <li><span class="ad-num" aria-hidden="true">02</span><h4>Laterais</h4><p>Baixas e limpas em volta da orelha.</p></li>
+            <li><span class="ad-num" aria-hidden="true">03</span><h4>Barba</h4><p>Volume tirado até ficar rente, com o grisalho como acabamento.</p></li>
+            <li><span class="ad-num" aria-hidden="true">04</span><h4>Rosto</h4><p>Bochechas e boca livres: a expressão aparece.</p></li>
+          </ol>
+          <p class="ironia ad-frase">Mesmo homem, outra presença.</p>
+          <a class="botao botao-ouro" href="#agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar corte e barba</a>
         </div>
       </div>
     </section>
@@ -652,6 +694,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=51" type="module"></script>
+  <script src="js/main.js?v=52" type="module"></script>
 </body>
 </html>

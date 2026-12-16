@@ -817,6 +817,15 @@ section {
   height: 5px;
   background: var(--listras);
 }
+/* segundo caso: o painel espelhado, fotos à esquerda e o brilho do lado delas */
+.antes-depois-invertido {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-areas: "midia cabeca" "midia corpo";
+  background:
+    radial-gradient(ellipse 60% 55% at 22% 40%, rgba(196, 154, 76, .13), transparent 70%),
+    linear-gradient(200deg, rgba(23, 21, 18, .97), rgba(10, 9, 8, .98));
+}
+.antes-depois-invertido::before { left: auto; right: clamp(1.6rem, 4.5vw, 3.6rem); }
 .ad-cabeca { grid-area: cabeca; display: grid; gap: .6rem; justify-items: start; align-self: end; }
 .ad-midia { grid-area: midia; display: grid; gap: 1.1rem; justify-items: center; }
 .ad-corpo { grid-area: corpo; display: grid; gap: 1.5rem; justify-items: start; align-self: start; }
@@ -2067,7 +2076,7 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 
   /* antes e depois: uma coluna, fotos logo depois do título, painel quase de ponta a ponta */
   .antes-depois { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cabeca" "midia" "corpo"; padding: 1.8rem 1rem 2rem; margin-inline: calc(-.5 * var(--gutter)); }
-  .antes-depois::before { left: 50%; transform: translateX(-50%); }
+  .antes-depois::before { left: 50%; right: auto; transform: translateX(-50%); }
   .ad-cabeca { justify-items: center; text-align: center; }
   .ad-cabeca .titulo::after { margin-inline: auto; }
   .ad-moldura { padding: 8px; }

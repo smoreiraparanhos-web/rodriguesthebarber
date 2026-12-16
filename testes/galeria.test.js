@@ -6,7 +6,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
-import { iniciarGaleria } from '../js/galeria.js?v=44';
+import { iniciarGaleria } from '../js/galeria.js?v=45';
 
 const HTML = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 
@@ -145,7 +145,7 @@ test('antes e depois: a linha começa no meio e é um controle de verdade para t
   assert.equal(r.type, 'range');
   assert.equal(r.value, '50');
   assert.equal(corte(), '50%');
-  assert.equal(r.getAttribute('aria-label'), 'Comparar antes e depois, de frente');
+  assert.equal(r.getAttribute('aria-label'), 'Comparar antes e depois da prótese, de frente');
   assert.equal(r.getAttribute('aria-valuetext'), '50% antes, 50% depois');
 
   r.value = '20';
@@ -160,7 +160,7 @@ test('antes e depois: a linha começa no meio e é um controle de verdade para t
   assert.ok(palco().classList.contains('so-depois'), 'o selo "Antes" some quando a foto de antes está toda escondida');
 
   clicar(document.querySelectorAll('#antes-depois .ad-vista')[1]);
-  assert.equal(r.getAttribute('aria-label'), 'Comparar antes e depois, de lado');
+  assert.equal(r.getAttribute('aria-label'), 'Comparar antes e depois da prótese, de lado');
   assert.equal(corte(), '0%', 'trocar a vista mantém a linha onde estava');
 });
 
@@ -192,4 +192,34 @@ test('antes e depois: no celular, rolar a página por cima da foto não mexe na 
   ponteiro('pointermove', 420, { tipoPonteiro: 'touch', id: 3 });
   assert.equal(corte(), '80%', 'arrastar de lado move a linha');
   ponteiro('pointerup', 420, { tipoPonteiro: 'touch', id: 3 });
+});
+
+// ---------- segundo antes e depois: cabelo e barba (uma vista só) ----------
+test('cabelo e barba: um par só, fotos que existem, e comparador próprio sem botões de vista', async () => {
+  const bloco = $('antes-depois-barba');
+  const pares = bloco.querySelectorAll('.ad-par');
+  assert.equal(pares.length, 1);
+  assert.deepEqual([...pares[0].querySelectorAll('.ad-selo')].map((s) => s.textContent), ['Antes', 'Depois']);
+  for (const img of pares[0].querySelectorAll('img')) {
+    assert.ok(img.alt.length > 20, 'foto sem descrição');
+    for (const arquivo of img.getAttribute('srcset').split(', ').map((x) => x.split(' ')[0])) {
+      await access(new URL(`../${arquivo}`, import.meta.url));
+    }
+  }
+  assert.ok(bloco.classList.contains('com-comparador'));
+  assert.ok(!bloco.classList.contains('com-vistas'));
+  assert.equal(bloco.querySelector('.ad-vista'), null);
+  assert.equal(bloco.querySelectorAll('.ad-regua').length, 1);
+  assert.equal(bloco.querySelector('.ad-regua').getAttribute('aria-label'), 'Comparar antes e depois do cabelo e da barba');
+});
+
+test('cada antes e depois mexe só na própria linha', () => {
+  const barba = $('antes-depois-barba');
+  const r = barba.querySelector('.ad-regua');
+  r.value = '30';
+  r.dispatchEvent(new window.Event('input', { bubbles: true }));
+  assert.equal(barba.querySelector('.ad-palco').style.getPropertyValue('--corte'), '30%');
+  assert.ok(barba.classList.contains('tocado'));
+  assert.equal(corte(), '50%', 'a linha da prótese não se mexe');
+  assert.ok(!$('antes-depois').classList.contains('tocado'));
 });
