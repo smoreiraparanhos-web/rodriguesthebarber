@@ -229,3 +229,18 @@ test('sem banco, ou com o banco fora do ar, esses botões seguem no WhatsApp', a
     }
   }
 });
+
+test('textos pedidos pelo Tiago: tolerância à vista antes do botão, sem "crina" e sem frase repetida', () => {
+  const doc = abrirPagina();
+  const aviso = doc.querySelector('#agenda-resumo .agenda-tolerancia');
+  assert.ok(aviso, 'o aviso de tolerância fica no resumo da agenda');
+  assert.match(aviso.textContent, /Tolerância de atraso de 5 minutos\. Passado esse tempo, o horário é cancelado e liberado para o próximo cliente\./);
+  // vem antes dos dois botões de marcar (WhatsApp e reserva online)
+  const posicao = aviso.compareDocumentPosition(doc.getElementById('agenda-enviar'));
+  assert.ok(posicao & doc.defaultView.Node.DOCUMENT_POSITION_FOLLOWING);
+  const texto = doc.body.textContent;
+  assert.doesNotMatch(texto, /crina/i);
+  assert.equal(texto.match(/surpresa/gi)?.length, 1, '"surpresa" só na abertura da tabela de preços');
+  assert.match(doc.querySelector('.recado-grito').textContent, /Tá na hora de alinhar o visual\./);
+  assert.match(doc.querySelector('.cafe-desc').textContent, /café com canela/);
+});
