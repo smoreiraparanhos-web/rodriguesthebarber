@@ -90,20 +90,122 @@ export function iniciarGaleria() {
 
 // Antes e depois da prótese: botões "De frente" e "De lado" trocam o par de fotos.
 // Sem JavaScript os dois pares aparecem um embaixo do outro, e nada se perde.
+// Antes e depois: as duas fotos uma sobre a outra, com uma linha de arrastar entre elas.
+// Sem JavaScript as fotos ficam lado a lado (o HTML já funciona sozinho).
+// A linha é um <input type="range"> escondido: teclado e leitor de tela usam o controle nativo,
+// e o dedo ou o mouse arrastam direto na foto.
 export function iniciarAntesDepois() {
   const bloco = document.getElementById('antes-depois');
+  const palco = bloco?.querySelector('.ad-palco');
   const vistas = bloco?.querySelector('.ad-vistas');
-  if (!vistas) return;
+  if (!palco || !vistas) return;
   const botoes = [...vistas.querySelectorAll('button[aria-controls]')];
   const pares = botoes.map((b) => document.getElementById(b.getAttribute('aria-controls')));
-  if (pares.length < 2 || pares.some((p) => !p)) return;
+  if (!pares.length || pares.some((p) => !p)) return;
+
+  const regua = document.createElement('input');
+  Object.assign(regua, { type: 'range', min: '0', max: '100', step: '1', value: '50', className: 'ad-regua' });
+  const divisor = document.createElement('div');
+  divisor.className = 'ad-divisor';
+  divisor.setAttribute('aria-hidden', 'true');
+  divisor.innerHTML = '<span class="ad-puxador"><svg viewBox="0 0 24 24"><path d="m9 6-5 6 5 6M15 6l5 6-5 6"/></svg></span><span class="ad-dica">Arraste</span>';
+  palco.append(regua, divisor);
+
+  // corte = onde está a linha, em % da largura: à esquerda o antes, à direita o depois
+  let corte = 50;
+  let animacao = 0;
+  const texto = (v) => (v <= 2 ? 'Só o depois' : v >= 98 ? 'Só o antes' : `${v}% antes, ${100 - v}% depois`);
+  function posicionar(v) {
+    corte = Math.min(100, Math.max(0, v));
+    const inteiro = Math.round(corte);
+    palco.style.setProperty('--corte', `${corte}%`);
+    regua.value = String(inteiro);
+    regua.setAttribute('aria-valuetext', texto(inteiro));
+    palco.classList.toggle('so-depois', corte < 12);
+    palco.classList.toggle('so-antes', corte > 88);
+  }
+
+  function parar() { cancelAnimationFrame(animacao); animacao = 0; }
+  function mexeu() {
+    parar();
+    bloco.classList.add('tocado'); // some a dica "Arraste"
+  }
+
+  // [[destino, duração em ms], ...] com aceleração suave; qualquer toque interrompe
+  function animar(trechos) {
+    parar();
+    const suave = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+    let i = 0;
+    let de = corte;
+    let inicio = null;
+    const quadro = (agora) => {
+      inicio ??= agora;
+      const [alvo, ms] = trechos[i];
+      const t = Math.min(1, (agora - inicio) / ms);
+      posicionar(de + (alvo - de) * suave(t));
+      if (t === 1) {
+        if (++i === trechos.length) { animacao = 0; return; }
+        de = corte;
+        inicio = agora;
+      }
+      animacao = requestAnimationFrame(quadro);
+    };
+    animacao = requestAnimationFrame(quadro);
+  }
+
+  // arrastar: mouse move a linha já no clique; no dedo, só quando arrasta de lado
+  // (touch-action: pan-y no CSS deixa a rolagem vertical com o navegador) ou num toque rápido
+  const emX = (x) => {
+    const caixa = palco.getBoundingClientRect();
+    return caixa.width ? ((x - caixa.left) / caixa.width) * 100 : corte;
+  };
+  let ponteiro = null;
+  palco.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || ponteiro) return;
+    ponteiro = { id: e.pointerId, x: e.clientX, moveu: false, dedo: e.pointerType !== 'mouse' };
+    palco.setPointerCapture?.(e.pointerId);
+    mexeu();
+    if (!ponteiro.dedo) { e.preventDefault(); posicionar(emX(e.clientX)); }
+    regua.focus({ preventScroll: true });
+  });
+  palco.addEventListener('pointermove', (e) => {
+    if (!ponteiro || e.pointerId !== ponteiro.id) return;
+    if (Math.abs(e.clientX - ponteiro.x) > 3) ponteiro.moveu = true;
+    if (ponteiro.moveu || !ponteiro.dedo) posicionar(emX(e.clientX));
+  });
+  const soltar = (e) => {
+    if (!ponteiro || e.pointerId !== ponteiro.id) return;
+    if (e.type === 'pointerup' && ponteiro.dedo && !ponteiro.moveu) posicionar(emX(e.clientX));
+    ponteiro = null;
+  };
+  palco.addEventListener('pointerup', soltar);
+  palco.addEventListener('pointercancel', soltar);
+  regua.addEventListener('input', () => { mexeu(); posicionar(Number(regua.value)); });
 
   function mostrar(i) {
     pares.forEach((par, j) => par.classList.toggle('ativa', j === i));
     botoes.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+    regua.setAttribute('aria-label', `Comparar antes e depois, ${botoes[i].textContent.toLowerCase()}`);
   }
-  botoes.forEach((b, i) => b.addEventListener('click', () => mostrar(i)));
+  botoes.forEach((b, i) => b.addEventListener('click', () => {
+    mostrar(i);
+    // a linha passa pela foto nova para mostrar a mudança, e volta para onde estava
+    if (movimento()) animar([[Math.max(corte - 18, 4), 260], [Math.min(corte + 12, 96), 380], [corte, 320]]);
+  }));
+
   mostrar(0);
-  bloco.classList.add('com-vistas');
+  posicionar(50);
+  bloco.classList.add('com-vistas', 'com-comparador');
   vistas.hidden = false;
+
+  // na primeira vez que o bloco aparece, a linha abre o antes e desliza até o depois
+  if (movimento() && 'IntersectionObserver' in window) {
+    posicionar(94);
+    const olheiro = new IntersectionObserver((entradas) => {
+      if (!entradas.some((e) => e.isIntersecting)) return;
+      olheiro.disconnect();
+      if (!bloco.classList.contains('tocado')) animar([[94, 350], [10, 1500], [50, 900]]);
+    }, { threshold: 0.6 });
+    olheiro.observe(palco);
+  }
 }
