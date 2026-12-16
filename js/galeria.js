@@ -4,6 +4,7 @@
 const movimento = () => matchMedia('(prefers-reduced-motion: no-preference)').matches;
 
 export function iniciarGaleria() {
+  iniciarAntesDepois();
   const galeria = document.getElementById('galeria');
   const dialogo = document.getElementById('foto-grande');
   if (!galeria || !dialogo) return;
@@ -85,4 +86,24 @@ export function iniciarGaleria() {
     if (Math.abs(dx) > 50) mostrar(atual + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
   });
 
+}
+
+// Antes e depois da prótese: botões "De frente" e "De lado" trocam o par de fotos.
+// Sem JavaScript os dois pares aparecem um embaixo do outro, e nada se perde.
+export function iniciarAntesDepois() {
+  const bloco = document.getElementById('antes-depois');
+  const vistas = bloco?.querySelector('.ad-vistas');
+  if (!vistas) return;
+  const botoes = [...vistas.querySelectorAll('button[aria-controls]')];
+  const pares = botoes.map((b) => document.getElementById(b.getAttribute('aria-controls')));
+  if (pares.length < 2 || pares.some((p) => !p)) return;
+
+  function mostrar(i) {
+    pares.forEach((par, j) => par.classList.toggle('ativa', j === i));
+    botoes.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+  }
+  botoes.forEach((b, i) => b.addEventListener('click', () => mostrar(i)));
+  mostrar(0);
+  bloco.classList.add('com-vistas');
+  vistas.hidden = false;
 }

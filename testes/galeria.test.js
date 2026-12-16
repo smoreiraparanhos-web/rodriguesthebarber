@@ -4,7 +4,7 @@
 
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, access } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 import { iniciarGaleria } from '../js/galeria.js?v=43';
 
@@ -80,5 +80,48 @@ test('passando rápido pelas setas, vale a última foto pedida', async () => {
   await liberar('corte-05-900.webp');
   await liberar('corte-02-900.webp'); // a do meio chega por último e não pode tomar a tela
   assert.deepEqual(tela(), { foto: 'img/corte-05-900.webp', legenda: botao('corte-05').dataset.legenda, escondida: false });
-  assert.equal(document.querySelector('.foto-conta').textContent, '3 de 12');
+  assert.equal(document.querySelector('.foto-conta').textContent, '3 de 10');
+});
+
+test('antes e depois: dois pares, cada um com a foto de antes e a de depois', async () => {
+  const pares = [...document.querySelectorAll('#antes-depois .ad-par')];
+  assert.equal(pares.length, 2);
+  for (const par of pares) {
+    const fotos = [...par.querySelectorAll('.ad-foto')];
+    assert.deepEqual(fotos.map((f) => f.querySelector('.ad-selo').textContent), ['Antes', 'Depois']);
+    for (const img of par.querySelectorAll('img')) {
+      assert.ok(img.alt.length > 20, 'foto sem descrição');
+      for (const arquivo of img.getAttribute('srcset').split(', ').map((x) => x.split(' ')[0])) {
+        await access(new URL(`../${arquivo}`, import.meta.url)); // a imagem existe no projeto
+      }
+    }
+  }
+});
+
+test('antes e depois: "De lado" troca o par de fotos e marca o botão', () => {
+  const bloco = $('antes-depois');
+  const [frente, lado] = bloco.querySelectorAll('.ad-vista');
+  assert.equal(bloco.querySelector('.ad-vistas').hidden, false);
+  assert.ok(bloco.classList.contains('com-vistas'));
+  assert.ok($('ad-frente').classList.contains('ativa'));
+  assert.ok(!$('ad-lado').classList.contains('ativa'));
+
+  clicar(lado);
+  assert.ok($('ad-lado').classList.contains('ativa'));
+  assert.ok(!$('ad-frente').classList.contains('ativa'));
+  assert.equal(lado.getAttribute('aria-pressed'), 'true');
+  assert.equal(frente.getAttribute('aria-pressed'), 'false');
+});
+
+test('a galeria conta 10 fotos e não repete as do antes e depois', () => {
+  assert.equal($('galeria-toda').textContent, 'Ver todas as 10 fotos');
+  const nomes = [...document.querySelectorAll('#galeria button[data-foto]')].map((b) => b.dataset.foto);
+  assert.equal(new Set(nomes).size, 10);
+  assert.ok(!nomes.includes('corte-01') && !nomes.includes('corte-10'));
+});
+
+test('sem JavaScript o HTML já mostra os dois pares (botões escondidos)', () => {
+  const cru = new JSDOM(HTML).window.document;
+  assert.equal(cru.querySelector('#antes-depois .ad-vistas').hidden, true);
+  assert.equal(cru.querySelectorAll('#antes-depois .ad-par').length, 2);
 });
