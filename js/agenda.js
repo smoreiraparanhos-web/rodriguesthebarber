@@ -17,11 +17,14 @@
 //  - o botão de enviar diz o que falta e, tocado antes da hora, leva até o que falta;
 //  - quem já agendou encontra o último serviço marcado no topo, e o nome e o WhatsApp já preenchidos;
 //  - reservou: o horário já está ocupado no site e o mesmo toque abre o WhatsApp do cliente com a
-//    mensagem pronta para o número do Tiago; a tela vira um comprovante, com o botão de enviar.
+//    mensagem pronta para o número do Tiago; a tela vira um comprovante, com o botão de enviar;
+//  - não vai poder ir: no topo da agenda (e no comprovante) aparece o horário marcado neste
+//    aparelho, com Remarcar e Desmarcar. O banco muda na hora (o horário antigo volta para o
+//    site e o painel mostra o que o cliente fez) e o WhatsApp abre com o aviso para o Tiago.
 
-import { linkAgendamento, linkRemarcar, linkReservaFeita, precoDoLink } from './whatsapp.js?v=60';
+import { linkAgendamento, linkRemarcar, linkReservaFeita, linkDesmarcado, linkRemarcado, precoDoLink } from './whatsapp.js?v=62';
 import { proximosDias, feriado } from './horario.js?v=42';
-import { agendaOnline, carregarAgenda, criarReserva } from './reserva.js?v=47';
+import { agendaOnline, carregarAgenda, criarReserva, meusHorarios, desmarcar, remarcar } from './reserva.js?v=62';
 import { arquivoCalendario } from './calendario.js?v=49';
 
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
@@ -46,6 +49,16 @@ const guardarUltimo = (servico) => { try { localStorage.setItem(CHAVE, servico);
 const CHAVE_CONTATO = 'rodrigues-contato';
 const lerContato = () => { try { return JSON.parse(localStorage.getItem(CHAVE_CONTATO)) || {}; } catch { return {}; } };
 const guardarContato = (nome, telefone) => { try { localStorage.setItem(CHAVE_CONTATO, JSON.stringify({ nome, telefone })); } catch { /* segue sem lembrar */ } };
+// os pedidos (uuid) dos horários marcados neste aparelho: só com eles dá para desmarcar ou
+// remarcar pelo site (veja privacidade.html#ultimo-servico). Ficam os 10 mais recentes.
+const CHAVE_PEDIDOS = 'rodrigues-pedidos';
+const lerPedidos = () => {
+  try {
+    const lista = JSON.parse(localStorage.getItem(CHAVE_PEDIDOS));
+    return Array.isArray(lista) ? lista.filter((p) => /^[0-9a-f-]{36}$/.test(p)).slice(-10) : [];
+  } catch { return []; }
+};
+const guardarPedidos = (lista) => { try { localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(lista.slice(-10))); } catch { /* segue sem lembrar */ } };
 const telefoneTexto = (t) => `(${t.slice(0, 2)}) ${t.slice(2, -4)}-${t.slice(-4)}`;
 
 const criar = (tag, classe, texto = '') => Object.assign(document.createElement(tag), { className: classe, textContent: texto });
@@ -113,6 +126,9 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   const estado = { servico: '', dia: null, hora: null };
   // modo online: ocupados por dia ({ 'AAAA-MM-DD': [[início, fim], ...] } em minutos) e duração de cada serviço
   const online = { ativo: false, ocupados: {}, duracoes: {} };
+  // horários deste aparelho: lista (os que vão acontecer), remarcando (o que está mudando),
+  // confirmar (pedido à espera do "Sim, desmarcar"), desmarcados (avisos da visita), erro
+  const meus = { lista: [], remarcando: null, confirmar: null, ocupado: null, desmarcados: [], erro: null, atual: null };
   const duracao = () => (online.ativo && online.duracoes[estado.servico]) || INTERVALO;
 
   // ---------- 1. serviço: abas por grupo e, em cada uma, as linhas do cardápio ----------
@@ -200,7 +216,10 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     const folga = online.ativo || d.horas.abre > 9 * 60 ? ANTECEDENCIA : 0;
     const inicio = d.hoje ? Math.ceil((d.horas.abre + folga) / INTERVALO) * INTERVALO : d.horas.abre;
     const dur = duracao();
-    const ocupados = online.ativo ? online.ocupados[d.data] || [] : [];
+    // remarcando, o horário antigo do cliente conta como livre (ele pode só andar meia hora)
+    const antigo = meus.remarcando;
+    const ocupados = (online.ativo ? online.ocupados[d.data] || [] : [])
+      .filter(([a, b]) => !(antigo && antigo.data === d.data && antigo.min === a && antigo.fimMin === b));
     const livres = new Set();
     for (let min = inicio; min + dur <= d.horas.fecha; min += INTERVALO) {
       if (!ocupados.some(([a, b]) => min < b && min + dur > a)) livres.add(min);
@@ -272,7 +291,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     enviarTxt.textContent = { servico: 'Escolha o serviço', dia: 'Escolha o dia', hora: 'Escolha o horário', '': 'Agendar pelo WhatsApp' }[faltando];
     enviar.setAttribute('aria-disabled', String(!!faltando));
     enviar.classList.toggle('pronto', !faltando);
-    reservarTxt.textContent = { servico: 'Escolha o serviço', dia: 'Escolha o dia', hora: 'Escolha o horário', '': 'Confirmar agendamento' }[faltando];
+    reservarTxt.textContent = { servico: 'Escolha o serviço', dia: 'Escolha o dia', hora: 'Escolha o horário', '': meus.remarcando ? 'Remarcar para este horário' : 'Confirmar agendamento' }[faltando];
     reservarBtn.setAttribute('aria-disabled', String(!!faltando));
     reservarBtn.classList.toggle('pronto', !faltando);
     enviar.href = linkAgendamento({
@@ -368,6 +387,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     if (form.classList.contains('enviando')) return;
     const faltando = falta();
     if (faltando) { irParaFalta(faltando); return; }
+    if (meus.remarcando) { await enviarRemarcacao(); return; }
     const nome = form.elements.nome;
     const tel = form.elements.telefone;
     const digitos = tel.value.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
@@ -378,11 +398,19 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     form.classList.add('enviando');
     reservarTxt.textContent = 'Marcando...';
     tentativa ||= criarReserva();
+    const reserva = tentativa;
     const pedido = { servico: estado.servico, dia: estado.dia, hora: estado.hora };
     try {
-      const r = await tentativa({ nome: nome.value.trim(), telefone: digitos, servico: pedido.servico, data: pedido.dia.data, min: pedido.hora, isca: form.elements.site.value });
+      const r = await reserva({ nome: nome.value.trim(), telefone: digitos, servico: pedido.servico, data: pedido.dia.data, min: pedido.hora, isca: form.elements.site.value });
       guardarUltimo(pedido.servico);
       guardarContato(nome.value.trim(), digitos);
+      // guarda o pedido para o cliente poder desmarcar ou remarcar depois (o robô da isca recebe código 0)
+      if (r.codigo) {
+        guardarPedidos([...lerPedidos().filter((x) => x !== reserva.pedido), reserva.pedido]);
+        meus.lista = [...meus.lista, { pedido: reserva.pedido, codigo: r.codigo, nome: nome.value.trim(), servico: pedido.servico, data: pedido.dia.data, min: pedido.hora, fimMin: pedido.hora + duracao() }]
+          .sort((a, b) => a.data.localeCompare(b.data) || a.min - b.min);
+        meus.atual = meus.lista.find((h) => h.pedido === reserva.pedido);
+      }
       const link = mostrarComprovante({ ...pedido, codigo: r.codigo, nome: nome.value.trim(), duracao: duracao() });
       tentativa = null;
       // O mesmo toque que marcou abre o WhatsApp com a mensagem pronta para o Tiago. Ir na
@@ -410,14 +438,20 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   function mostrarComprovante(p) {
     const dia = diaNaMensagem(p.dia);
     const horario = horaTexto(p.hora);
+    $('feito-titulo').textContent = p.antes ? 'Horário remarcado' : 'Agendamento confirmado';
+    $('feito-sub').textContent = p.antes
+      ? `Pronto, seu horário mudou e o de antes (${p.antes}) já está livre. Envie o aviso no WhatsApp para o Tiago saber.`
+      : 'Pronto, a cadeira é sua. Falta só um toque: envie a mensagem no WhatsApp para o Tiago saber que você vem.';
     $('feito-servico').textContent = nomeCurto(p.servico);
     $('feito-dia').textContent = dia.replace(/^./, (c) => c.toUpperCase());
     $('feito-hora').textContent = horario;
     $('feito-codigo').textContent = `nº ${p.codigo}`;
     const dados = { codigo: p.codigo, servico: p.servico, dia, horario, nome: p.nome };
-    const paraTiago = linkReservaFeita(dados);
+    const paraTiago = p.antes
+      ? linkRemarcado({ ...dados, dia: `${dia} às ${horario}`, horario: '', antes: p.antes })
+      : linkReservaFeita(dados);
     $('feito-tiago').href = paraTiago;
-    $('feito-whats').href = linkRemarcar(dados);
+    $('feito-mudar').hidden = !meus.atual;
     if (linkCalendario) URL.revokeObjectURL(linkCalendario);
     linkCalendario = URL.createObjectURL(new Blob([arquivoCalendario({ codigo: p.codigo, servico: nomeCurto(p.servico), data: p.dia.data, min: p.hora, duracao: p.duracao })], { type: 'text/calendar;charset=utf-8' }));
     $('feito-calendario').href = linkCalendario;
@@ -429,14 +463,200 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     return paraTiago;
   }
 
-  $('feito-outro').addEventListener('click', () => {
+  function sairDoComprovante() {
     agenda.classList.remove('reservada');
     feito.hidden = true;
     form.hidden = false;
+  }
+  $('feito-outro').addEventListener('click', () => {
+    sairDoComprovante();
     estado.hora = null;
     novaTentativa();
+    mostrarMeus();
     recarregarAgenda();
     irPara('bloco-hora');
+  });
+  $('feito-remarcar').addEventListener('click', () => {
+    const h = meus.atual;
+    sairDoComprovante();
+    if (h) entrarRemarcar(h);
+  });
+  $('feito-desmarcar').addEventListener('click', () => {
+    const h = meus.atual;
+    sairDoComprovante();
+    estado.hora = null;
+    recarregarAgenda();
+    if (h) { meus.confirmar = h.pedido; mostrarMeus(); }
+    $('agenda-meus').scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' });
+  });
+
+  // ---------- o horário que este aparelho marcou: remarcar e desmarcar ----------
+  const caixaMeus = $('agenda-meus');
+  const diaPorData = (data) => dias.find((d) => d.data === data) || { data, semana: new Date(`${data}T12:00:00Z`).getUTCDay() };
+  const quando = (h) => `${diaNaMensagem(diaPorData(h.data))} às ${horaTexto(h.min)}`;
+  const dadosAviso = (h) => ({ codigo: h.codigo, servico: h.servico, dia: quando(h), nome: h.nome });
+  const botaoMeu = (texto, acao, pedido, classe = 'botao-mudar') => {
+    const b = criar('button', classe, texto);
+    b.type = 'button';
+    b.dataset.meuAcao = acao;
+    b.dataset.pedido = pedido;
+    return b;
+  };
+
+  function itemMeu(h) {
+    const li = criar('li', 'meu');
+    const linha = criar('p', 'meu-linha');
+    linha.append(criar('strong', '', nomeCurto(h.servico)), criar('span', 'meu-quando', quando(h)), criar('small', '', `Pedido nº ${h.codigo}`));
+    li.append(linha);
+    const acoes = criar('div', 'meu-acoes');
+    if (meus.confirmar === h.pedido) {
+      acoes.classList.add('confirmar');
+      acoes.append(
+        criar('p', 'meu-pergunta', 'Desmarcar mesmo? O horário volta a ficar livre no site.'),
+        botaoMeu(meus.ocupado === h.pedido ? 'Desmarcando...' : 'Sim, desmarcar', 'sim', h.pedido, 'botao-mudar perigo'),
+        botaoMeu('Voltar', 'voltar', h.pedido),
+      );
+    } else {
+      acoes.append(botaoMeu('Remarcar', 'remarcar', h.pedido), botaoMeu('Desmarcar', 'desmarcar', h.pedido));
+    }
+    li.append(acoes);
+    if (meus.erro?.pedido === h.pedido) {
+      const erroMeu = criar('p', 'agenda-erro', `${meus.erro.texto} `);
+      erroMeu.setAttribute('role', 'alert');
+      const falar = criar('a', 'link-ouro', 'Fale com o Tiago no WhatsApp');
+      falar.href = linkRemarcar(dadosAviso(h));
+      erroMeu.append(falar);
+      li.append(erroMeu);
+    }
+    return li;
+  }
+
+  function itemDesmarcado({ h, link, peloCliente }) {
+    const li = criar('li', 'meu desmarcado');
+    li.append(criar('p', 'meu-linha', peloCliente
+      ? `Horário desmarcado: ${nomeCurto(h.servico)}, ${quando(h)}. Ele já está livre na agenda.`
+      : `Esse horário (${nomeCurto(h.servico)}, ${quando(h)}) já tinha sido cancelado pela barbearia.`));
+    if (peloCliente) {
+      const avisar = criar('a', 'botao botao-ouro agenda-enviar', 'Avisar o Tiago no WhatsApp');
+      avisar.prepend(icone('wpp'));
+      avisar.href = link;
+      li.append(avisar);
+    }
+    return li;
+  }
+
+  function mostrarMeus() {
+    const lista = $('meus-lista');
+    if (meus.remarcando) {
+      const h = meus.remarcando;
+      const li = criar('li', 'meu remarcando');
+      li.append(criar('p', 'meu-linha', `Remarcando ${nomeCurto(h.servico)}, que está para ${quando(h)}. Escolha o novo dia e horário abaixo.`));
+      const acoes = criar('div', 'meu-acoes');
+      acoes.append(botaoMeu('Desistir de remarcar', 'desistir', h.pedido));
+      li.append(acoes);
+      lista.replaceChildren(li);
+      $('meus-titulo').textContent = 'Remarcar horário';
+    } else {
+      lista.replaceChildren(...meus.desmarcados.map(itemDesmarcado), ...meus.lista.map(itemMeu));
+      $('meus-titulo').textContent = meus.lista.length > 1 ? 'Seus horários marcados' : meus.lista.length ? 'Seu horário marcado' : 'Seu horário';
+    }
+    caixaMeus.hidden = !lista.children.length;
+  }
+
+  function entrarRemarcar(h) {
+    meus.remarcando = h;
+    meus.confirmar = null;
+    meus.erro = null;
+    agenda.classList.add('remarcando');
+    // o serviço continua o mesmo: só o dia e o horário mudam
+    estado.servico = h.servico;
+    if (grupoDe.has(h.servico)) abrirGrupo(grupoDe.get(h.servico));
+    caixaServicos.inert = filtros.inert = true;
+    estado.hora = null;
+    novaTentativa();
+    mostrarMeus();
+    escolherDia(diaPorData(h.data).horas ? diaPorData(h.data) : estado.dia || primeiroDia, { manterHora: false });
+    atualizar();
+    $('agenda-meus').scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' });
+  }
+
+  function sairRemarcar() {
+    meus.remarcando = null;
+    agenda.classList.remove('remarcando');
+    caixaServicos.inert = filtros.inert = false;
+    estado.hora = null;
+    novaTentativa();
+    mostrarMeus();
+    if (estado.dia) escolherDia(estado.dia);
+    atualizar();
+  }
+
+  async function enviarRemarcacao() {
+    const h = meus.remarcando;
+    mostrarErro('');
+    form.classList.add('enviando');
+    reservarTxt.textContent = 'Remarcando...';
+    const novo = { dia: estado.dia, hora: estado.hora };
+    try {
+      const r = await remarcar(h.pedido, novo.dia.data, novo.hora);
+      const antes = quando(h);
+      const atualizado = { ...h, data: novo.dia.data, min: novo.hora, fimMin: novo.hora + duracao() };
+      meus.lista = meus.lista.map((x) => (x.pedido === h.pedido ? atualizado : x));
+      meus.atual = atualizado;
+      meus.remarcando = null;
+      agenda.classList.remove('remarcando');
+      caixaServicos.inert = filtros.inert = false;
+      mostrarMeus();
+      const link = mostrarComprovante({ servico: h.servico, dia: novo.dia, hora: novo.hora, codigo: r.codigo, nome: h.nome, duracao: duracao(), antes });
+      abrirWhatsapp(link);
+    } catch (falha) {
+      if (falha.paraCliente) {
+        mostrarErro(falha.message);
+        if (/horário|marcar|livre|passou/i.test(falha.message)) await recarregarAgenda();
+      } else {
+        mostrarErro('Não conseguimos falar com a agenda agora. Tente de novo em instantes.');
+      }
+    } finally {
+      form.classList.remove('enviando');
+      atualizar();
+    }
+  }
+
+  async function confirmarDesmarcar(h) {
+    if (meus.ocupado) return;
+    meus.ocupado = h.pedido;
+    meus.erro = null;
+    mostrarMeus();
+    try {
+      const r = await desmarcar(h.pedido);
+      const peloCliente = r?.pelo_cliente !== false;
+      const link = linkDesmarcado(dadosAviso(h));
+      meus.lista = meus.lista.filter((x) => x.pedido !== h.pedido);
+      guardarPedidos(lerPedidos().filter((x) => x !== h.pedido));
+      meus.desmarcados.push({ h, link, peloCliente });
+      meus.confirmar = null;
+      if (meus.atual?.pedido === h.pedido) meus.atual = null;
+      recarregarAgenda();
+      if (peloCliente) abrirWhatsapp(link);
+    } catch (falha) {
+      meus.erro = { pedido: h.pedido, texto: falha.paraCliente ? falha.message : 'Não conseguimos falar com a agenda agora. Tente de novo em instantes.' };
+    } finally {
+      meus.ocupado = null;
+      mostrarMeus();
+    }
+  }
+
+  caixaMeus.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-meu-acao]');
+    if (!b) return;
+    const h = meus.lista.find((x) => x.pedido === b.dataset.pedido) || meus.remarcando;
+    if (!h) return;
+    const acao = b.dataset.meuAcao;
+    if (acao === 'remarcar') entrarRemarcar(h);
+    else if (acao === 'desistir') sairRemarcar();
+    else if (acao === 'desmarcar') { meus.confirmar = h.pedido; meus.erro = null; mostrarMeus(); caixaMeus.querySelector('[data-meu-acao="voltar"]')?.focus(); }
+    else if (acao === 'voltar') { meus.confirmar = null; mostrarMeus(); }
+    else if (acao === 'sim') confirmarDesmarcar(h);
   });
 
   // ---------- atalhos do resto da página ----------
@@ -496,6 +716,15 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   if (/^\d{10,11}$/.test(contato.telefone || '') && !form.elements.telefone.value) form.elements.telefone.value = telefoneTexto(contato.telefone);
   $('agenda-nota').hidden = true;
   $('agenda-nota-online').hidden = false;
+  const pedidos = lerPedidos();
+  if (pedidos.length) {
+    try {
+      meus.lista = await meusHorarios(pedidos);
+      // o que já passou ou foi cancelado sai da lista do aparelho
+      guardarPedidos(pedidos.filter((p) => meus.lista.some((h) => h.pedido === p)));
+    } catch { /* sem a lista, segue só com a agenda */ }
+    mostrarMeus();
+  }
   const texto = $('ag-texto');
   if (texto?.dataset.online) texto.textContent = texto.dataset.online;
   ligarAtalhos();

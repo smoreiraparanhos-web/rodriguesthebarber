@@ -8,8 +8,8 @@
 // Se o index.html não chegar (sem rede, erro no servidor), a página fica como veio do servidor:
 // o botão grande "Agendar pelo WhatsApp", que funciona até sem JavaScript.
 
-import { prepararLinksAgendamento } from './whatsapp.js?v=60';
-import { iniciarAgenda } from './agenda.js?v=61';
+import { prepararLinksAgendamento } from './whatsapp.js?v=62';
+import { iniciarAgenda } from './agenda.js?v=62';
 
 async function buscarSite(endereco) {
   const resposta = await fetch(endereco, { credentials: 'same-origin' });

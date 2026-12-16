@@ -6,10 +6,12 @@
 -- nada é apagado.
 --
 -- Ideia central (leia antes de mexer):
---   * O SITE não lê nem grava tabela nenhuma. Ele só chama duas funções,
---     agenda_publica (o que está ocupado, sem nomes) e reservar (cria a
---     reserva). As duas validam tudo aqui no servidor, porque qualquer
---     pessoa pode chamar a API com a chave pública do navegador.
+--   * O SITE não lê nem grava tabela nenhuma. Ele só chama funções:
+--     agenda_publica (o que está ocupado, sem nomes), reservar (cria a
+--     reserva) e, para o cliente cuidar do próprio horário, meus_horarios,
+--     desmarcar e remarcar (só com o pedido que ficou no aparelho dele).
+--     Todas validam tudo aqui no servidor, porque qualquer pessoa pode
+--     chamar a API com a chave pública do navegador.
 --   * O PAINEL lê e muda os dados direto nas tabelas, e quem decide se
 --     pode é o próprio banco, pelas regras de RLS (Row Level Security):
 --     só quem está na tabela "admins" passa.
@@ -115,6 +117,9 @@ create table if not exists public.agendamentos (
   criado_em timestamptz not null default now(),
   atualizado_em timestamptz not null default now(),
   visto_em timestamptz,                        -- quando o Tiago viu a reserva nova no painel
+  -- 'cliente' quando o próprio cliente desmarcou pelo site; vazio quando foi a barbearia
+  cancelado_por text check (cancelado_por in ('cliente')),
+  remarcado_de timestamp,                      -- o horário anterior, quando o cliente remarcou pelo site
   check (inicio < fim),
   -- o coração da agenda: duas reservas ativas não podem se cruzar no tempo
   constraint sem_conflito exclude using gist (tsrange(inicio, fim) with &&) where (status = 'confirmado')
@@ -134,6 +139,9 @@ begin
     update public.agendamentos set visto_em = criado_em;
   end if;
 end $$;
+-- Atualização de 16/12/2026: o cliente desmarca e remarca pelo próprio site.
+alter table public.agendamentos add column if not exists cancelado_por text check (cancelado_por in ('cliente'));
+alter table public.agendamentos add column if not exists remarcado_de timestamp;
 alter table public.agendamentos alter column telefone drop not null;
 alter table public.agendamentos alter column status set default 'confirmado';
 alter table public.agendamentos drop constraint if exists agendamentos_status_check;
@@ -154,11 +162,18 @@ create trigger agendamentos_atualizado before update on public.agendamentos
   for each row execute function public.marcar_atualizado();
 
 -- O painel só pode mudar o status (e marcar como visto, pela função marcar_vistas).
--- Nome, telefone e horário de um pedido do site ficam como o cliente mandou
--- (para remarcar: cancela e marca de novo).
+-- Nome, telefone e serviço de um pedido do site ficam como o cliente mandou. O horário só
+-- muda pela função remarcar, que é do próprio cliente e liga a chave agenda.remarcar.
 create or replace function public.so_status() returns trigger
 language plpgsql set search_path = public as $$
 begin
+  if coalesce(current_setting('agenda.remarcar', true), '') = 'sim' then
+    if (new.nome, new.telefone, new.servico, new.pedido, new.origem, new.criado_em)
+       is distinct from (old.nome, old.telefone, old.servico, old.pedido, old.origem, old.criado_em) then
+      raise exception 'Ao remarcar, só o horário muda.';
+    end if;
+    return new;
+  end if;
   if (new.nome, new.telefone, new.servico, new.inicio, new.fim, new.pedido, new.origem, new.criado_em)
      is distinct from (old.nome, old.telefone, old.servico, old.inicio, old.fim, old.pedido, old.origem, old.criado_em) then
     raise exception 'Só o status do pedido pode ser alterado.';
@@ -258,6 +273,39 @@ language sql stable security definer set search_path = public as $$
   )
 $$;
 
+-- Confere se um horário pode ser marcado pelo site e devolve quando ele termina.
+-- Vale para reservar e para remarcar: de 30 em 30 minutos, com 30 minutos de antecedência,
+-- até 14 dias à frente, dentro do expediente, fora de feriado e de bloqueio.
+create or replace function public.checar_horario(p_inicio timestamp, p_servico text) returns timestamp
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_agora timestamp := public.agora_local();
+  v_fim timestamp;
+  v_exp expediente;
+begin
+  if p_inicio is null or extract(second from p_inicio) <> 0 or extract(minute from p_inicio)::int % 30 <> 0 then
+    raise exception 'Escolha um horário da lista.' using errcode = 'P0001';
+  end if;
+  if p_inicio < v_agora + interval '30 minutes' then
+    raise exception 'Esse horário já passou. Escolha outro.' using errcode = 'P0001';
+  end if;
+  if p_inicio::date > v_agora::date + 14 then
+    raise exception 'Dá para marcar até 14 dias à frente.' using errcode = 'P0001';
+  end if;
+
+  v_fim := p_inicio + make_interval(mins => coalesce((select minutos from duracoes where servico = p_servico), 30));
+
+  select * into v_exp from expediente where semana = extract(dow from p_inicio)::int;
+  if v_exp.abre is null or public.eh_feriado(p_inicio::date)
+     or p_inicio::time < v_exp.abre or v_fim > p_inicio::date + v_exp.fecha then
+    raise exception 'A casa não atende nesse horário. Escolha outro.' using errcode = 'P0001';
+  end if;
+  if exists (select 1 from bloqueios where tsrange(inicio, fim) && tsrange(p_inicio, v_fim)) then
+    raise exception 'Esse horário não está livre. Escolha outro.' using errcode = 'P0001';
+  end if;
+  return v_fim;
+end $$;
+
 -- Cria a reserva. Regras, na ordem:
 --   1. campo-isca preenchido = robô: finge que deu certo e não grava;
 --   2. o mesmo pedido (uuid) enviado de novo devolve a mesma reserva;
@@ -281,9 +329,7 @@ declare
   v_tel text := regexp_replace(coalesce(p_telefone, ''), '\D', '', 'g');
   v_servico text := trim(coalesce(p_servico, ''));
   v_agora timestamp := public.agora_local();
-  v_minutos int;
   v_fim timestamp;
-  v_exp expediente;
   v_reg agendamentos;
 begin
   if coalesce(p_isca, '') <> '' then
@@ -307,27 +353,7 @@ begin
     raise exception 'Escolha o serviço.' using errcode = 'P0001';
   end if;
 
-  if p_inicio is null or extract(second from p_inicio) <> 0 or extract(minute from p_inicio)::int % 30 <> 0 then
-    raise exception 'Escolha um horário da lista.' using errcode = 'P0001';
-  end if;
-  if p_inicio < v_agora + interval '30 minutes' then
-    raise exception 'Esse horário já passou. Escolha outro.' using errcode = 'P0001';
-  end if;
-  if p_inicio::date > v_agora::date + 14 then
-    raise exception 'Dá para marcar até 14 dias à frente.' using errcode = 'P0001';
-  end if;
-
-  v_minutos := coalesce((select minutos from duracoes where servico = v_servico), 30);
-  v_fim := p_inicio + make_interval(mins => v_minutos);
-
-  select * into v_exp from expediente where semana = extract(dow from p_inicio)::int;
-  if v_exp.abre is null or public.eh_feriado(p_inicio::date)
-     or p_inicio::time < v_exp.abre or v_fim > p_inicio::date + v_exp.fecha then
-    raise exception 'A casa não atende nesse horário. Escolha outro.' using errcode = 'P0001';
-  end if;
-  if exists (select 1 from bloqueios where tsrange(inicio, fim) && tsrange(p_inicio, v_fim)) then
-    raise exception 'Esse horário não está livre. Escolha outro.' using errcode = 'P0001';
-  end if;
+  v_fim := public.checar_horario(p_inicio, v_servico);
 
   if (select count(*) from agendamentos
       where telefone = v_tel and status = 'confirmado' and origem = 'site' and inicio > v_agora) >= 2 then
@@ -350,6 +376,81 @@ begin
   end;
 
   return json_build_object('codigo', v_reg.codigo, 'inicio', v_reg.inicio, 'fim', v_reg.fim);
+end $$;
+
+-- ---------- o cliente cuida do próprio horário ----------
+-- O pedido (uuid) é criado no aparelho do cliente na hora de reservar e só fica guardado
+-- nele: quem tem o pedido é quem marcou. Por isso estas funções pedem o pedido, nunca o
+-- telefone ou o código curto, que outras pessoas podem saber.
+
+-- Os horários que este aparelho marcou e ainda vão acontecer (no máximo 10 pedidos por vez).
+create or replace function public.meus_horarios(p_pedidos uuid[]) returns json
+language sql stable security definer set search_path = public as $$
+  select coalesce(json_agg(json_build_object(
+           'pedido', pedido, 'codigo', codigo, 'nome', nome, 'servico', servico, 'inicio', inicio, 'fim', fim)
+         order by inicio), '[]'::json)
+  from agendamentos
+  where pedido = any (p_pedidos[1:10]) and origem = 'site' and status = 'confirmado'
+    and fim > public.agora_local()
+$$;
+
+-- O cliente desmarca: o horário volta na hora para o site e, no painel, fica riscado com
+-- "Cliente desmarcou". Pedir de novo não muda nada (o celular pode ter perdido a resposta).
+create or replace function public.desmarcar(p_pedido uuid) returns json
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_reg agendamentos;
+begin
+  select * into v_reg from agendamentos where pedido = p_pedido and origem = 'site' for update;
+  if not found then
+    raise exception 'Não encontramos esse horário. Fale com o Tiago no WhatsApp.' using errcode = 'P0001';
+  end if;
+  if v_reg.status = 'confirmado' then
+    if v_reg.inicio <= public.agora_local() then
+      raise exception 'Esse horário já começou. Fale com o Tiago no WhatsApp.' using errcode = 'P0001';
+    end if;
+    update agendamentos set status = 'cancelado', cancelado_por = 'cliente' where id = v_reg.id returning * into v_reg;
+  end if;
+  return json_build_object('codigo', v_reg.codigo, 'servico', v_reg.servico, 'inicio', v_reg.inicio,
+                           'status', v_reg.status, 'pelo_cliente', v_reg.cancelado_por = 'cliente');
+end $$;
+
+-- O cliente troca o horário, com o mesmo serviço e o mesmo número de pedido. Valem as
+-- mesmas regras de reservar; o antigo só é liberado se o novo couber. Para o Tiago, a
+-- reserva volta a aparecer como nova, com o horário de antes.
+create or replace function public.remarcar(p_pedido uuid, p_inicio timestamp) returns json
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_reg agendamentos;
+  v_fim timestamp;
+begin
+  select * into v_reg from agendamentos where pedido = p_pedido and origem = 'site' for update;
+  if not found then
+    raise exception 'Não encontramos esse horário. Fale com o Tiago no WhatsApp.' using errcode = 'P0001';
+  end if;
+  if v_reg.status <> 'confirmado' then
+    raise exception 'Esse horário foi cancelado. Marque um novo.' using errcode = 'P0001';
+  end if;
+  if v_reg.inicio <= public.agora_local() then
+    raise exception 'Esse horário já começou. Fale com o Tiago no WhatsApp.' using errcode = 'P0001';
+  end if;
+  if p_inicio = v_reg.inicio then
+    return json_build_object('codigo', v_reg.codigo, 'inicio', v_reg.inicio, 'fim', v_reg.fim, 'antes', v_reg.inicio);
+  end if;
+
+  v_fim := public.checar_horario(p_inicio, v_reg.servico);
+  perform set_config('agenda.remarcar', 'sim', true);
+  begin
+    update agendamentos
+      set inicio = p_inicio, fim = v_fim, remarcado_de = v_reg.inicio, visto_em = null
+      where id = v_reg.id;
+  exception
+    when exclusion_violation then
+      perform set_config('agenda.remarcar', '', true);
+      raise exception 'Alguém acabou de marcar esse horário. Escolha outro.' using errcode = 'P0001';
+  end;
+  perform set_config('agenda.remarcar', '', true);
+  return json_build_object('codigo', v_reg.codigo, 'inicio', p_inicio, 'fim', v_fim, 'antes', v_reg.inicio);
 end $$;
 
 -- =====================================================================
@@ -436,9 +537,11 @@ end $$;
 -- Funções: ninguém executa por padrão; liberamos só o que cada um usa.
 revoke all on function public.agora_local(), public.eh_admin(), public.pascoa(int), public.eh_feriado(date),
   public.marcar_atualizado(), public.so_status(), public.agenda_publica(int),
-  public.reservar(uuid, text, text, text, timestamp, text),
+  public.reservar(uuid, text, text, text, timestamp, text), public.checar_horario(timestamp, text),
+  public.meus_horarios(uuid[]), public.desmarcar(uuid), public.remarcar(uuid, timestamp),
   public.marcar_pelo_painel(text, text, text, timestamp, int), public.marcar_vistas(), public.limpar_antigos()
   from public, anon, authenticated;
-grant execute on function public.agenda_publica(int), public.reservar(uuid, text, text, text, timestamp, text) to anon, authenticated;
+grant execute on function public.agenda_publica(int), public.reservar(uuid, text, text, text, timestamp, text),
+  public.meus_horarios(uuid[]), public.desmarcar(uuid), public.remarcar(uuid, timestamp) to anon, authenticated;
 grant execute on function public.eh_admin(), public.marcar_pelo_painel(text, text, text, timestamp, int),
   public.marcar_vistas(), public.limpar_antigos() to authenticated;

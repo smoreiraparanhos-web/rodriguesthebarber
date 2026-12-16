@@ -98,7 +98,7 @@ export const expediente = () => rest('expediente?select=semana,abre,fecha');
 export const duracoes = () => rest('duracoes?select=servico,minutos');
 export const limparAntigos = () => rpc('limpar_antigos');
 
-const COLUNAS = 'id,codigo,nome,telefone,servico,inicio,fim,status,origem,criado_em,visto_em';
+const COLUNAS = 'id,codigo,nome,telefone,servico,inicio,fim,status,origem,criado_em,visto_em,cancelado_por,remarcado_de';
 
 // reservas e bloqueios que tocam um dia (de 00:00 a 24:00, hora de Brasília)
 export function reservasDoDia(data, dataSeguinte) {

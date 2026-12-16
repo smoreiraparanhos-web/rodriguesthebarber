@@ -351,8 +351,10 @@ function itemReserva(r, { comDia = false } = {}) {
   li.querySelector('.item-servico').textContent = [r.servico, telefoneTexto(r.telefone)].filter(Boolean).join(' · ');
   const selos = li.querySelector('.item-selos');
   const selo = (texto, tipo) => selos.append(criar('span', `selo ${tipo}`, texto));
-  if (r.status === 'confirmado' && !r.visto_em) selo('Nova', 'novo');
-  if (r.status === 'cancelado') selo('Cancelado', 'cancelado');
+  if (r.status === 'confirmado' && !r.visto_em) selo(r.remarcado_de ? 'Remarcada' : 'Nova', 'novo');
+  // o cliente mudou pelo site: o Tiago sabe sem precisar perguntar
+  if (r.status === 'confirmado' && r.remarcado_de) selo(`Era ${dataCurta(r.remarcado_de.slice(0, 10))} às ${horaDe(r.remarcado_de)}`, 'neutro');
+  if (r.status === 'cancelado') selo(r.cancelado_por === 'cliente' ? 'Cliente desmarcou' : 'Cancelado', 'cancelado');
   if (r.status === 'faltou') selo('Não veio', 'cancelado');
   const vezes = r.status === 'confirmado' ? estado.faltas.get(r.telefone) || 0 : 0;
   if (vezes) selo(vezes === 1 ? 'Já faltou 1 vez' : `Já faltou ${vezes} vezes`, 'alerta');

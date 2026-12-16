@@ -1268,7 +1268,7 @@ section {
 .agenda {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) minmax(280px, .8fr);
-  grid-template-areas: "servico dia resumo" "servico hora resumo";
+  grid-template-areas: "meus meus meus" "servico dia resumo" "servico hora resumo";
   align-items: start;
   gap: 0;
   border: 1px solid rgba(201, 162, 74, .5);
@@ -1525,6 +1525,56 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) {
   .agenda-feito:not([hidden]) { animation: pronto .6s var(--sair); }
 }
+/* "Não vai poder vir?" no comprovante */
+.feito-mudar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem; }
+.feito-mudar[hidden] { display: none; }
+.feito-mudar p { flex-basis: 100%; margin: 0; color: var(--cinza); font-size: .88rem; }
+
+/* o horário que este aparelho marcou: fica no topo da agenda, com Remarcar e Desmarcar */
+.agenda-meus {
+  grid-area: meus;
+  display: grid;
+  gap: .7rem;
+  padding: clamp(1rem, 2.2vw, 1.4rem) clamp(1.2rem, 2.4vw, 1.7rem);
+  border-bottom: 1px solid var(--linha);
+  background: linear-gradient(90deg, rgba(201, 162, 74, .12), rgba(201, 162, 74, .03));
+  scroll-margin-top: 90px;
+}
+.agenda-meus[hidden] { display: none; }
+.meus-titulo { margin: 0; color: var(--ouro); font: 700 .8rem/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+.meus-lista { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
+.meu { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.2rem; }
+.meu + .meu { padding-top: .7rem; border-top: 1px dashed var(--linha); }
+.meu-linha { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .7rem; margin: 0; color: var(--creme); line-height: 1.4; }
+.meu-linha strong { font-family: var(--display); font-size: 1.08rem; color: var(--branco); }
+.meu-linha small { color: var(--cinza); font-size: .82rem; font-variant-numeric: lining-nums tabular-nums; }
+.meu-quando { font-variant-numeric: lining-nums tabular-nums; }
+.meu-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.meu-pergunta { flex-basis: 100%; margin: 0; color: var(--ouro-claro); font-size: .9rem; }
+.meu .agenda-erro { flex-basis: 100%; display: block; }
+.meu.desmarcado .agenda-enviar { width: auto; min-height: 48px; }
+.botao-mudar {
+  min-height: 44px;
+  padding: .5rem 1.1rem;
+  border: 1px solid var(--ouro);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ouro-claro);
+  font: 600 .92rem/1 var(--sans);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .16s var(--sair), transform .16s var(--sair);
+}
+.botao-mudar:active { transform: scale(.97); }
+.botao-mudar.perigo { border-color: var(--poste); background: var(--poste); color: var(--branco); }
+.botao-mudar:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .botao-mudar:hover { background: rgba(201, 162, 74, .14); }
+  .botao-mudar.perigo:hover { background: #a41f17; }
+}
+/* remarcando: o serviço fica o mesmo e nome e WhatsApp não são pedidos de novo */
+.agenda.remarcando .agenda-bloco-servico { opacity: .55; }
+.agenda.remarcando .agenda-form .campo { display: none; }
 
 /* ---------- café ---------- */
 
@@ -1971,7 +2021,7 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
   .avaliacoes, .cafe, .endereco { grid-template-columns: 1fr; }
   .agendar-topo { grid-template-columns: 1fr; align-items: start; }
   /* tablet e celular: uma coluna, na ordem em que o cliente decide, com o resumo no fim */
-  .agenda { grid-template-columns: minmax(0, 1fr); grid-template-areas: "servico" "dia" "hora" "resumo"; }
+  .agenda { grid-template-columns: minmax(0, 1fr); grid-template-areas: "meus" "servico" "dia" "hora" "resumo"; }
   .agenda-bloco-servico { border-right: 0; }
   .agenda-bloco-dia { border-top: 1px solid var(--linha); padding-top: 1.3rem; }
   .agenda-bloco-hora { padding-bottom: 1.4rem; }

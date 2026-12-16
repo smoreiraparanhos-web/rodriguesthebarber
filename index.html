@@ -32,12 +32,12 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/alfa-slab-one-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/abertura-cena.webp" imagesrcset="img/abertura-cena-480.webp 480w, img/abertura-cena.webp 940w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=59">
-  <link rel="modulepreload" href="js/whatsapp.js?v=60">
+  <link rel="stylesheet" href="css/style.css?v=62">
+  <link rel="modulepreload" href="js/whatsapp.js?v=62">
   <link rel="modulepreload" href="js/horario.js?v=42">
   <link rel="modulepreload" href="js/galeria.js?v=45">
   <link rel="modulepreload" href="js/mapa.js?v=42">
-  <link rel="modulepreload" href="js/agenda.js?v=61">
+  <link rel="modulepreload" href="js/agenda.js?v=62">
   <link rel="modulepreload" href="js/efeitos.js?v=42">
   <!-- marca que o JavaScript roda; se os módulos não confirmarem em 3 s (erro de rede, navegador antigo),
        tira a marca e todo o conteúdo aparece sem animação. Ao mudar, gere o novo sha256 (docs/SEGURANCA.md). -->
@@ -504,6 +504,11 @@
            Os serviços e preços vêm da tabela de preços. O formulário de reserva só aparece com
            o banco ligado; sem ele, o botão do WhatsApp leva a escolha pronta. -->
       <div class="agenda" id="agenda" hidden>
+        <!-- Horários que este aparelho já marcou, com Remarcar e Desmarcar (preenchido por js/agenda.js) -->
+        <section class="agenda-meus" id="agenda-meus" aria-labelledby="meus-titulo" hidden>
+          <h3 class="meus-titulo" id="meus-titulo">Seu horário marcado</h3>
+          <ul class="meus-lista" id="meus-lista"></ul>
+        </section>
         <div class="agenda-bloco agenda-bloco-servico" id="bloco-servico">
           <h3 class="agenda-titulo"><span class="agenda-num" aria-hidden="true">1</span>Serviço</h3>
           <div class="agenda-filtros" id="agenda-filtros" role="group" aria-label="Tipo de serviço"></div>
@@ -539,8 +544,8 @@
                o WhatsApp do cliente com a mensagem pronta para o Tiago; o botão abaixo é para
                quem voltou sem enviar. -->
           <div class="agenda-feito" id="agenda-feito" tabindex="-1" hidden>
-            <p class="feito-titulo"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Agendamento confirmado</p>
-            <p class="feito-sub">Pronto, a cadeira é sua. Falta só um toque: envie a mensagem no WhatsApp para o Tiago saber que você vem.</p>
+            <p class="feito-titulo"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span id="feito-titulo">Agendamento confirmado</span></p>
+            <p class="feito-sub" id="feito-sub">Pronto, a cadeira é sua. Falta só um toque: envie a mensagem no WhatsApp para o Tiago saber que você vem.</p>
             <dl class="feito-linhas">
               <div><dt>Serviço</dt><dd id="feito-servico"></dd></div>
               <div><dt>Dia</dt><dd id="feito-dia"></dd></div>
@@ -550,7 +555,11 @@
             <a class="botao botao-ouro agenda-enviar" id="feito-tiago" href="https://wa.me/5551994659011"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Enviar para o Tiago no WhatsApp</a>
             <a class="botao botao-linha agenda-enviar" id="feito-calendario" download="horario-rodrigues-thebarber.ics"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Salvar no calendário do celular</a>
             <p class="feito-nota">Av. Nestor Jardim Filho, 402, Medianeira. Chegue uns 5 minutos antes.</p>
-            <p class="feito-remarcar">Precisa remarcar ou cancelar? <a class="link-ouro" id="feito-whats" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer">Fale com o Tiago no WhatsApp</a></p>
+            <div class="feito-mudar" id="feito-mudar">
+              <p>Não vai poder vir?</p>
+              <button class="botao-mudar" id="feito-remarcar" type="button">Remarcar</button>
+              <button class="botao-mudar" id="feito-desmarcar" type="button">Desmarcar</button>
+            </div>
             <button class="feito-outro" id="feito-outro" type="button">Marcar outro horário</button>
           </div>
           <p class="agenda-nota" id="agenda-nota">A barbearia confirma o horário na conversa.</p>
@@ -681,6 +690,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=61" type="module"></script>
+  <script src="js/main.js?v=62" type="module"></script>
 </body>
 </html>
