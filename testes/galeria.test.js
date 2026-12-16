@@ -58,30 +58,30 @@ test('cada foto da galeria tem legenda, texto alternativo e rótulo iguais', () 
 });
 
 test('a foto antiga não aparece com a legenda nova enquanto a nova carrega', async () => {
-  clicar(botao('corte-04'));
-  await liberar('corte-04-900.webp');
-  assert.deepEqual(tela(), { foto: 'img/corte-04-900.webp', legenda: botao('corte-04').dataset.legenda, escondida: false });
+  clicar(botao('corte-09'));
+  await liberar('corte-09-900.webp');
+  assert.deepEqual(tela(), { foto: 'img/corte-09-900.webp', legenda: botao('corte-09').dataset.legenda, escondida: false });
 
   $('foto-grande').close();
-  clicar(botao('corte-05')); // corte infantil, internet lenta
+  clicar(botao('corte-06')); // degradê com franja, internet lenta
   await esperar();
   const meio = tela();
-  assert.equal(meio.escondida, true, 'a foto do senhor tem que sumir enquanto a nova carrega');
-  assert.notEqual(meio.legenda, botao('corte-05').dataset.legenda, 'a legenda não pode trocar antes da foto');
+  assert.equal(meio.escondida, true, 'a foto da barba tem que sumir enquanto a nova carrega');
+  assert.notEqual(meio.legenda, botao('corte-06').dataset.legenda, 'a legenda não pode trocar antes da foto');
 
-  await liberar('corte-05-900.webp');
-  assert.deepEqual(tela(), { foto: 'img/corte-05-900.webp', legenda: botao('corte-05').dataset.legenda, escondida: false });
+  await liberar('corte-06-900.webp');
+  assert.deepEqual(tela(), { foto: 'img/corte-06-900.webp', legenda: botao('corte-06').dataset.legenda, escondida: false });
 });
 
 test('passando rápido pelas setas, vale a última foto pedida', async () => {
   clicar(botao('corte-08'));
   await liberar('corte-08-900.webp');
-  clicar($('foto-grande').querySelector('.seta-prox')); // corte-02
-  clicar($('foto-grande').querySelector('.seta-prox')); // corte-05
-  await liberar('corte-05-900.webp');
-  await liberar('corte-02-900.webp'); // a do meio chega por último e não pode tomar a tela
-  assert.deepEqual(tela(), { foto: 'img/corte-05-900.webp', legenda: botao('corte-05').dataset.legenda, escondida: false });
-  assert.equal(document.querySelector('.foto-conta').textContent, '3 de 10');
+  clicar($('foto-grande').querySelector('.seta-prox')); // corte-07
+  clicar($('foto-grande').querySelector('.seta-prox')); // corte-09
+  await liberar('corte-09-900.webp');
+  await liberar('corte-07-900.webp'); // a do meio chega por último e não pode tomar a tela
+  assert.deepEqual(tela(), { foto: 'img/corte-09-900.webp', legenda: botao('corte-09').dataset.legenda, escondida: false });
+  assert.equal(document.querySelector('.foto-conta').textContent, '3 de 7');
 });
 
 test('antes e depois: dois pares, cada um com a foto de antes e a de depois', async () => {
@@ -114,11 +114,23 @@ test('antes e depois: "De lado" troca o par de fotos e marca o botão', () => {
   assert.equal(frente.getAttribute('aria-pressed'), 'false');
 });
 
-test('a galeria conta 10 fotos e não repete as do antes e depois', () => {
-  assert.equal($('galeria-toda').textContent, 'Ver todas as 10 fotos');
-  const nomes = [...document.querySelectorAll('#galeria button[data-foto]')].map((b) => b.dataset.foto);
-  assert.equal(new Set(nomes).size, 10);
+test('a galeria conta 7 fotos, só da barbearia, e não repete as do antes e depois', () => {
+  assert.equal($('galeria-toda').textContent, 'Ver todas as 7 fotos');
+  const botoes = [...document.querySelectorAll('#galeria button[data-foto]')];
+  const nomes = botoes.map((b) => b.dataset.foto);
+  assert.equal(new Set(nomes).size, 7);
   assert.ok(!nomes.includes('corte-01') && !nomes.includes('corte-10'));
+  // fotos feitas fora da barbearia do Tiago (outra sala, outro espelho): não entram
+  for (const fora of ['corte-02', 'corte-04', 'corte-05']) assert.ok(!nomes.includes(fora), `${fora} não é da barbearia`);
+  assert.deepEqual(botoes.map((b) => Number(b.dataset.indice)), [0, 1, 2, 3, 4, 5, 6], 'índices em ordem, sem pular');
+  assert.doesNotMatch(document.querySelector('#trabalhos .cabeca-texto').textContent, /freestyle|infantil/i);
+});
+
+test('as 3 primeiras fotos da galeria são as de destaque (maiores na tela)', () => {
+  const tamanhos = [...document.querySelectorAll('#galeria img')].map((i) => i.getAttribute('sizes'));
+  assert.ok(tamanhos.slice(0, 3).every((t) => t.includes('33vw')), 'as 3 primeiras pedem a foto maior');
+  assert.ok(tamanhos[0].endsWith('92vw'), 'no celular a primeira ocupa a largura toda');
+  assert.ok(tamanhos.slice(3).every((t) => t.includes('25vw')), 'as outras seguem em 4 por fileira');
 });
 
 test('sem JavaScript o HTML já mostra os dois pares (botões escondidos)', () => {

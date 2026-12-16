@@ -695,9 +695,13 @@ section {
 
 .galeria {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* 12 colunas: as 3 primeiras fotos ocupam 4 cada (fileira de destaque), as outras 3 cada,
+     assim 7 fotos fecham 3 + 4 sem buraco no fim */
+  grid-template-columns: repeat(12, 1fr);
   gap: clamp(.7rem, 1.6vw, 1.3rem);
 }
+.galeria li { grid-column: span 3; }
+.galeria li:nth-child(-n+3) { grid-column: span 4; }
 .galeria button {
   display: block;
   width: 100%;
@@ -1998,7 +2002,10 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
   .ritual { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 1.2rem 1.2rem 1.5rem; border-radius: var(--raio); }
   .ritual-nome, .ritual-acao { justify-content: center; }
   .galeria { grid-template-columns: repeat(2, 1fr); }
-  .galeria.recolhida li:nth-child(n+7) { display: none; }
+  .galeria li, .galeria li:nth-child(-n+3) { grid-column: span 1; }
+  .galeria li:first-child { grid-column: 1 / -1; }
+  /* recolhida: a de destaque e mais 2 fileiras de 2 */
+  .galeria.recolhida li:nth-child(n+6) { display: none; }
   .galeria-toda { display: inline-flex; }
   .passos { grid-template-columns: 1fr; gap: 1.8rem; }
   .passos::before { display: none; }
