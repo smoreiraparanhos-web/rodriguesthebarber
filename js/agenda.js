@@ -272,7 +272,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     enviarTxt.textContent = { servico: 'Escolha o serviço', dia: 'Escolha o dia', hora: 'Escolha o horário', '': 'Agendar pelo WhatsApp' }[faltando];
     enviar.setAttribute('aria-disabled', String(!!faltando));
     enviar.classList.toggle('pronto', !faltando);
-    reservarTxt.textContent = { servico: 'Escolha o serviço', dia: 'Escolha o dia', hora: 'Escolha o horário', '': 'Marcar este horário' }[faltando];
+    reservarTxt.textContent = { servico: 'Escolha o serviço', dia: 'Escolha o dia', hora: 'Escolha o horário', '': 'Confirmar agendamento' }[faltando];
     reservarBtn.setAttribute('aria-disabled', String(!!faltando));
     reservarBtn.classList.toggle('pronto', !faltando);
     enviar.href = linkAgendamento({

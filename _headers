@@ -11,9 +11,30 @@
   X-Frame-Options: DENY
   Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-5bQyKfRGejrFDYdUE4cIVnwUvpP7eEXoW67so6WFe2g='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://bxajdvsbfnysuqbhroso.supabase.co; frame-src https://www.google.com https://maps.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
 
-# painel do Tiago: fora do Google
+# Páginas, scripts e estilos: o celular sempre confere se há versão nova antes de usar a
+# guardada (no-cache não proíbe guardar, só obriga a conferir). Sem isso, um celular que já
+# abriu o site seguia mostrando a agenda antiga por horas depois de publicar uma mudança.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/agendar
+  Cache-Control: no-cache
+/agendar.html
+  Cache-Control: no-cache
+/privacidade
+  Cache-Control: no-cache
+/privacidade.html
+  Cache-Control: no-cache
+/js/*
+  Cache-Control: no-cache
+/css/*
+  Cache-Control: no-cache
+
+# painel do Tiago: fora do Google, e sempre na versão mais nova
 /painel/*
   X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable

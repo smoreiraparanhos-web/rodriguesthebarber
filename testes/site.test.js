@@ -111,7 +111,7 @@ test('serviço mais longo só aparece onde cabe inteiro', async () => {
   assert.ok(!horas.includes('19:00') && horas.includes('18:30')); // termina até as 20h
 });
 
-test('reserva: um toque em Marcar ocupa o horário e já abre a mensagem para o Tiago', async () => {
+test('reserva: um toque em Confirmar agendamento ocupa o horário e já abre a mensagem para o Tiago', async () => {
   navegou.length = 0;
   abrirPagina();
   await iniciarAgenda();
@@ -119,6 +119,7 @@ test('reserva: um toque em Marcar ocupa o horário e já abre a mensagem para o 
   clicar(dia('2026-12-15'));
   clicar(hora('14:00'));
   assert.equal($('agenda-reservar').getAttribute('aria-disabled'), 'false');
+  assert.equal($('agenda-reservar-txt').textContent, 'Confirmar agendamento');
   await enviarFormulario();
   const r = chamadas.find((c) => c.funcao === 'reservar');
   assert.equal(r.corpo.p_inicio, '2026-12-15T14:00:00');
@@ -142,6 +143,7 @@ test('reserva: um toque em Marcar ocupa o horário e já abre a mensagem para o 
   assert.match(paraTiago, /Olá, Tiago! 👋 Acabei de marcar pelo site\.\n\n🔖 Pedido nº 4321\n💈 Serviço: Corte do jaca/);
   assert.match(paraTiago, /🙋 Nome: João da Silva/);
   assert.match($('agenda-feito').textContent, /Enviar para o Tiago no WhatsApp/);
+  assert.match($('agenda-feito').textContent, /Agendamento confirmado/);
   // e o outro link do comprovante é para remarcar ou cancelar
   assert.match(decodeURIComponent($('feito-whats').href), /preciso remarcar ou cancelar\.\n\n🔖 Pedido nº 4321/);
   assert.match($('feito-calendario').href, /^blob:/);
