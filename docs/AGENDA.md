@@ -1,7 +1,12 @@
 # Agenda online e painel do Tiago
 
-O cliente escolhe serviço, dia e horário no site, deixa nome e WhatsApp e o horário fica reservado.
-O Tiago recebe um aviso (WhatsApp ou e-mail) e vê tudo no painel, em `/painel/`.
+O cliente escolhe serviço, dia e horário no site, deixa nome e WhatsApp e o horário fica marcado na
+hora, sem confirmação e sem precisar mandar mensagem. O Tiago recebe um aviso no celular (notificação
+do próprio painel; WhatsApp ou e-mail são opcionais) e vê tudo no painel, em `/painel/`.
+
+Cliente que liga, manda mensagem ou chega na barbearia: no painel, um toque em **Cliente chegou**
+(no cartão "Agora") ou em **Ocupar 30 min** num horário livre, e o horário some do site na hora.
+Nome e telefone são opcionais.
 
 Enquanto `js/config.js` estiver vazio, nada disso liga: o site funciona como antes, só pelo WhatsApp.
 Se o banco sair do ar, o site também volta sozinho para o WhatsApp. Isso é de propósito: a agenda
@@ -13,7 +18,8 @@ online nunca pode ser o motivo de um cliente não conseguir marcar.
 Cliente no site ──(1) agenda_publica──▶ Supabase: só os horários ocupados, sem nomes
                 └─(2) reservar────────▶ Supabase: confere tudo e grava a reserva
                                             │
-                                            └─(3) webhook ──▶ função avisar-tiago ──▶ WhatsApp ou e-mail do Tiago
+                                            └─(3) webhook ──▶ função avisar-tiago ──▶ notificação no celular do Tiago
+                                                                                   (e WhatsApp ou e-mail, se ligados)
 Tiago no painel ──(4) login + consultas──▶ Supabase: só entra quem está na tabela admins
 ```
 
@@ -24,10 +30,11 @@ Tiago no painel ──(4) login + consultas──▶ Supabase: só entra quem es
 | `js/reserva.js` | Os dois pedidos que o site faz ao banco. |
 | `js/agenda.js` | A tela de agendamento, nos dois modos. |
 | `agendar.html`, `js/agendar.js`, `css/agendar.css` | A página só de agendamento (`/agendar`), o link do QR code. |
-| `painel/` | Painel do Tiago: pedidos para confirmar, a semana, o dia com horários livres, folgas e tempo de cada serviço. |
+| `painel/` | Painel do Tiago: reservas novas, o "Agora" com ocupar em um toque, a semana, o dia com horários livres, "Não veio", folgas e tempo de cada serviço. `sw.js` e `manifest.webmanifest` fazem o aviso no celular e a instalação na tela de início. |
+| `js/calendario.js` | O arquivo "Salvar no calendário do celular" do comprovante do cliente. |
 | `.github/workflows/manter-agenda.yml` | Consulta diária que impede o Supabase grátis de pausar. |
 | `supabase/functions/avisar-tiago/` | Aviso de reserva nova. |
-| `testes/` | 58 testes: banco, site, página de agendamento, painel e aviso. |
+| `testes/` | Testes do banco, site, página de agendamento, painel, service worker e aviso. |
 
 ## Página só de agendamento: rodriguesthebarber.com.br/agendar
 
@@ -93,10 +100,33 @@ da agenda anterior (veja `DESATIVACAO-AGENDA.md`).
    Cole em `js/config.js`. Nunca use a chave **secret** ou `service_role`: ela passa por cima de todas
    as regras e não pode ir para o site.
 
-Depois de publicar, teste: marque um horário pelo site, entre no painel com a conta do Tiago, confirme
-e cancele.
+Depois de publicar, teste: marque um horário pelo site, entre no painel com a conta do Tiago, veja a
+reserva em "Reservas novas", toque em "Ok, vi" e cancele.
 
-### 2. Aviso por e-mail (o mais simples)
+**Atualizar um banco que já está no ar:** rode o `supabase/agenda.sql` inteiro de novo no SQL Editor.
+Ele não apaga reservas. Na versão de dezembro de 2026 ele: passa as reservas "reservado" para
+"confirmado" (não existe mais confirmar), deixa o telefone opcional (cliente da casa), cria o status
+"faltou" e a coluna `visto_em` (o "Ok, vi" do painel), cria a tabela `avisos_celular` e troca a função
+`marcar_pelo_painel` (agora com tempo na cadeira) e cria `marcar_vistas`.
+
+### 2. Aviso no celular do Tiago (grátis, o recomendado)
+
+Usa a notificação do próprio navegador (Web Push), sem WhatsApp, sem número e sem custo. Chega mesmo
+com o painel fechado. No iPhone (iOS 16.4 ou mais novo), o painel precisa estar na Tela de Início.
+
+1. Publique a função `avisar-tiago` (`supabase functions deploy avisar-tiago --no-verify-jwt`).
+   Ela mesma cria o par de chaves VAPID na primeira vez e guarda na tabela `chave_aviso`, que só o
+   servidor lê. A chave privada nunca passa por chat, e-mail ou site de terceiros.
+2. Abra o endereço da função no navegador (`https://SEU-PROJETO.supabase.co/functions/v1/avisar-tiago`).
+   Ele mostra só a chave **pública**, que vai em `js/config.js`, em `AVISOS.vapidPublica`.
+   (Quem preferir pode pôr `VAPID_PUBLICA` e `VAPID_PRIVADA` nos segredos da função: eles valem antes da tabela.)
+3. Configure o webhook como no item 3 do aviso por e-mail, logo abaixo (se ainda não existir).
+4. No celular do Tiago, abra o painel (no iPhone, pela Tela de Início), toque em **Receber aviso
+   neste celular** e permita as notificações. Cada celular liga o seu.
+
+Se um celular for trocado ou desligar os avisos, a função apaga sozinha a inscrição que não existe mais.
+
+### 2b. Aviso por e-mail
 
 1. Crie conta no Resend (resend.com), verifique o domínio do site e gere uma API key.
 2. Instale o Supabase CLI no computador e rode, na pasta do repositório:

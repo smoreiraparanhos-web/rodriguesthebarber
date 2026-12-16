@@ -1,10 +1,18 @@
 // Monta e envia o aviso de reserva nova para o Tiago.
 // Separado do index.ts para poder ser testado sem o Supabase (testes/aviso.test.js).
+//
+// Três caminhos, nesta ordem de importância:
+//  1. notificação no celular (Web Push), em cada celular em que o Tiago ligou os avisos
+//     no painel. É o principal: chega na hora, de graça, e um toque abre o painel no dia;
+//  2. WhatsApp pela API oficial da Meta, se um dia for configurado;
+//  3. e-mail pelo Resend, como registro e reserva caso o celular falhe.
+
+import { enviarPush, gerarVapid, type Inscricao, type Vapid } from './webpush.ts';
 
 export type Reserva = {
   codigo: number;
   nome: string;
-  telefone: string; // só dígitos, com DDD
+  telefone: string | null; // só dígitos, com DDD (vazio só no que o Tiago marca no balcão)
   servico: string;
   inicio: string; // "2026-12-15T14:00:00", hora de Brasília
   origem: string;
@@ -24,7 +32,7 @@ export function quando(inicio: string) {
   return { dia: `${DIAS[semana]}, ${d}/${m}`, hora: min === '00' ? `${h}h` : `${h}h${min}` };
 }
 
-export const telefoneTexto = (t: string) => `(${t.slice(0, 2)}) ${t.slice(2, -4)}-${t.slice(-4)}`;
+export const telefoneTexto = (t: string | null) => (t ? `(${t.slice(0, 2)}) ${t.slice(2, -4)}-${t.slice(-4)}` : 'sem telefone');
 
 // As variáveis do modelo aprovado na Meta, na ordem {{1}} a {{6}} (veja docs/AGENDA.md).
 export function variaveis(r: Reserva) {
@@ -73,21 +81,115 @@ async function porEmail(r: Reserva, env: Ambiente, f: Fetch) {
   if (!resposta.ok) throw new Error(`E-mail respondeu ${resposta.status}: ${(await resposta.text()).slice(0, 300)}`);
 }
 
-// Tenta o WhatsApp; se não estiver configurado ou falhar, manda e-mail.
-// Devolve o que aconteceu, para aparecer nos registros (logs) da função.
+// ---------- celulares inscritos (tabela avisos_celular) ----------
+// A tabela só abre com a chave secreta do servidor, que o Supabase já entrega à função:
+// SUPABASE_SECRET_KEYS (chaves novas, vai no cabeçalho apikey) ou, em projeto antigo,
+// SUPABASE_SERVICE_ROLE_KEY (vai também como Bearer).
+function cabecalhoSecreto(env: Ambiente): Record<string, string> | null {
+  try {
+    const chave = JSON.parse(env('SUPABASE_SECRET_KEYS') || '{}').default;
+    if (chave) return { apikey: chave };
+  } catch { /* segue para a chave antiga */ }
+  const antiga = env('SUPABASE_SERVICE_ROLE_KEY');
+  return antiga ? { apikey: antiga, Authorization: `Bearer ${antiga}` } : null;
+}
+
+export function dadosDaNotificacao(r: Reserva) {
+  const { dia, hora } = quando(r.inicio);
+  const [nome, servico] = variaveis(r);
+  return {
+    titulo: `Reserva nova: ${dia} às ${hora}`,
+    texto: `${nome} · ${servico}`,
+    // um toque abre o painel já no dia da reserva
+    url: `/painel/?dia=${r.inicio.slice(0, 10)}`,
+    tag: `reserva-${r.codigo}`,
+  };
+}
+
+// O par VAPID mora na tabela chave_aviso, que só o servidor lê. Na primeira vez a função
+// cria o par e guarda; se duas chamadas criarem ao mesmo tempo, fica a primeira gravada e
+// as duas leem a mesma. VAPID_PUBLICA e VAPID_PRIVADA, se existirem como segredos, valem antes.
+export async function chaveVapid(env: Ambiente, f: Fetch = fetch): Promise<Vapid> {
+  const contato = env('VAPID_CONTATO') || 'https://rodriguesthebarber.com.br';
+  if (env('VAPID_PUBLICA') && env('VAPID_PRIVADA')) return { publica: env('VAPID_PUBLICA')!, privada: env('VAPID_PRIVADA')!, contato };
+  const base = env('SUPABASE_URL');
+  const cabecalho = cabecalhoSecreto(env);
+  if (!base || !cabecalho) throw new Error('sem SUPABASE_URL ou chave secreta para ler a chave dos avisos');
+  const tabela = `${base}/rest/v1/chave_aviso`;
+  const ler = async () => {
+    const resposta = await f(`${tabela}?select=publica,privada&id=eq.1`, { headers: cabecalho });
+    if (!resposta.ok) throw new Error(`Chave dos avisos respondeu ${resposta.status}: ${(await resposta.text()).slice(0, 200)}`);
+    return (JSON.parse(await resposta.text()) as { publica: string; privada: string }[])[0];
+  };
+  let par = await ler();
+  if (!par) {
+    const novo = await gerarVapid();
+    const gravar = await f(tabela, {
+      method: 'POST',
+      headers: { ...cabecalho, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' },
+      body: JSON.stringify({ id: 1, ...novo }),
+    });
+    if (!gravar.ok) throw new Error(`Gravar a chave dos avisos respondeu ${gravar.status}: ${(await gravar.text()).slice(0, 200)}`);
+    par = await ler();
+    if (!par) throw new Error('a chave dos avisos não ficou gravada');
+  }
+  return { ...par, contato };
+}
+
+async function porCelular(r: Reserva, env: Ambiente, f: Fetch) {
+  const base = env('SUPABASE_URL');
+  const cabecalho = cabecalhoSecreto(env);
+  if (!base || !cabecalho) throw new Error('sem SUPABASE_URL ou chave secreta para ler os celulares');
+  const tabela = `${base}/rest/v1/avisos_celular`;
+  const resposta = await f(`${tabela}?select=endpoint,p256dh,auth`, { headers: cabecalho });
+  if (!resposta.ok) throw new Error(`Lista de celulares respondeu ${resposta.status}: ${(await resposta.text()).slice(0, 200)}`);
+  const celulares = JSON.parse(await resposta.text()) as Inscricao[];
+  if (!celulares.length) return { entregues: 0, erros: ['nenhum celular com avisos ligados'] };
+  const vapid = await chaveVapid(env, f);
+  const dados = dadosDaNotificacao(r);
+  let entregues = 0;
+  const erros: string[] = [];
+  for (const c of celulares) {
+    try {
+      const status = await enviarPush(c, dados, vapid, f);
+      if (status >= 200 && status < 300) entregues++;
+      else if (status === 404 || status === 410) {
+        // o celular desligou os avisos ou o navegador foi reinstalado: a inscrição não volta mais
+        await f(`${tabela}?endpoint=eq.${encodeURIComponent(c.endpoint)}`, { method: 'DELETE', headers: cabecalho });
+        erros.push(`celular sem inscrição (${status}), apagado da lista`);
+      } else erros.push(`celular respondeu ${status}`);
+    } catch (e) { erros.push(`celular: ${(e as Error).message}`); }
+  }
+  return { entregues, erros };
+}
+
+// Manda por todos os caminhos configurados. Só acusa erro (para aparecer nos registros da
+// função) quando nenhum aviso chegou a lugar nenhum.
 export async function avisar(r: Reserva, env: Ambiente, f: Fetch = fetch) {
   if (r.origem !== 'site') return { enviado: 'nada', motivo: 'marcado pelo painel' };
+  // no Supabase a função sempre tem SUPABASE_URL e a chave secreta: dá para avisar no celular
+  const temCelular = Boolean(env('SUPABASE_URL') && cabecalhoSecreto(env));
   const temWhats = ['WHATSAPP_TOKEN', 'WHATSAPP_PHONE_ID', 'TIAGO_WHATSAPP'].every((n) => env(n));
   const temEmail = ['RESEND_API_KEY', 'AVISO_EMAIL_DE', 'AVISO_EMAIL_PARA'].every((n) => env(n));
+  if (!temCelular && !temWhats && !temEmail) return { enviado: 'nada', motivo: 'nenhum aviso configurado' };
   const erros: string[] = [];
+  let celulares = 0;
+  if (temCelular) {
+    try {
+      const x = await porCelular(r, env, f);
+      celulares = x.entregues;
+      erros.push(...x.erros);
+    } catch (e) { erros.push(String((e as Error).message)); }
+  }
+  let enviado = 'nada';
   if (temWhats) {
-    try { await porWhatsapp(r, env, f); return { enviado: 'whatsapp' }; } catch (e) { erros.push(String((e as Error).message)); }
+    try { await porWhatsapp(r, env, f); enviado = 'whatsapp'; } catch (e) { erros.push(String((e as Error).message)); }
   }
-  if (temEmail) {
-    try { await porEmail(r, env, f); return { enviado: 'email', erros }; } catch (e) { erros.push(String((e as Error).message)); }
+  if (enviado === 'nada' && temEmail) {
+    try { await porEmail(r, env, f); enviado = 'email'; } catch (e) { erros.push(String((e as Error).message)); }
   }
-  if (!temWhats && !temEmail) return { enviado: 'nada', motivo: 'nenhum aviso configurado' };
-  throw new Error(erros.join(' | '));
+  if (!celulares && enviado === 'nada') throw new Error(erros.join(' | '));
+  return { celulares, enviado, erros };
 }
 
 // compara o segredo do webhook sem vazar, pelo tempo de resposta, quantos caracteres acertou

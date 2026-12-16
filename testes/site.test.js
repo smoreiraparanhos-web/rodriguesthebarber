@@ -107,7 +107,7 @@ test('serviço mais longo só aparece onde cabe inteiro', async () => {
   assert.ok(!horas.includes('19:00') && horas.includes('18:30')); // termina até as 20h
 });
 
-test('reserva: manda o pedido certo, mostra a confirmação e o aviso pelo WhatsApp', async () => {
+test('reserva: manda o pedido certo e mostra o comprovante, sem pedir mensagem no WhatsApp', async () => {
   abrirPagina();
   await iniciarAgenda();
   clicar(servico('Corte do jaca'));
@@ -123,9 +123,36 @@ test('reserva: manda o pedido certo, mostra a confirmação e o aviso pelo Whats
   assert.equal(r.corpo.p_isca, '');
   assert.match(r.corpo.p_pedido, /^[0-9a-f-]{36}$/);
   assert.ok(visivel($('agenda-feito')) && $('agenda-form').hidden);
-  assert.match($('feito-texto').textContent, /Corte do jaca, amanhã, terça, 15\/12, às 14h\. Pedido nº 4321\./);
-  assert.match(decodeURIComponent($('feito-whats').href), /Pedido nº 4321/);
-  assert.equal(chamadas.filter((c) => c.funcao === 'agenda_publica').length, 2); // recarregou a agenda
+  // a escolha sai da tela e fica só o comprovante
+  assert.ok($('agenda').classList.contains('reservada'));
+  assert.equal($('feito-servico').textContent, 'Corte do jaca');
+  assert.equal($('feito-dia').textContent, 'Amanhã, terça, 15/12');
+  assert.equal($('feito-hora').textContent, '14h');
+  assert.equal($('feito-codigo').textContent, 'nº 4321');
+  assert.match($('agenda-feito').textContent, /Não precisa mandar mensagem/);
+  // o WhatsApp fica só para remarcar ou cancelar
+  assert.match(decodeURIComponent($('feito-whats').href), /preciso remarcar ou cancelar\.\n\n🔖 Pedido nº 4321/);
+  assert.match($('feito-calendario').href, /^blob:/);
+  // a agenda não é recarregada por baixo do comprovante (antes, o resumo voltava a "Escolha o horário")
+  assert.equal(chamadas.filter((c) => c.funcao === 'agenda_publica').length, 1);
+  clicar($('feito-outro'));
+  assert.ok(!$('agenda').classList.contains('reservada') && visivel($('agenda-form')));
+  assert.equal(chamadas.filter((c) => c.funcao === 'agenda_publica').length, 2);
+});
+
+test('quem já reservou neste aparelho encontra nome e WhatsApp preenchidos', async () => {
+  abrirPagina();
+  await iniciarAgenda();
+  clicar(servico('Corte do jaca'));
+  clicar(hora('14:00'));
+  await enviarFormulario({ nome: 'João da Silva', tel: '51 97777-1234' });
+  const guardado = localStorage.getItem('rodrigues-contato');
+  assert.deepEqual(JSON.parse(guardado), { nome: 'João da Silva', telefone: '51977771234' });
+  abrirPagina(); // cada página do jsdom tem o próprio armazenamento: leva o contato junto
+  localStorage.setItem('rodrigues-contato', guardado);
+  await iniciarAgenda();
+  assert.equal($('agenda-form').elements.nome.value, 'João da Silva');
+  assert.equal($('agenda-form').elements.telefone.value, '(51) 97777-1234');
 });
 
 test('dados errados não chegam ao banco', async () => {

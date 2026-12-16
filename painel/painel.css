@@ -152,10 +152,6 @@ button, input, select { font: inherit; color: inherit; }
 .avisar p { color: #f5f1e8; }
 .avisar .botao { text-align: center; }
 
-/* ---------- pedidos esperando confirmação ---------- */
-.pendentes { margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--linha); }
-.pendentes h2 { margin-top: 0; }
-.pendentes .item { border-color: var(--ouro); }
 
 /* ---------- próximos 7 dias ---------- */
 .rotulo-semana { font-family: var(--sans); font-style: normal; font-size: .85rem; font-weight: 600; color: var(--cinza); margin: 0 0 .5rem; }
@@ -186,3 +182,27 @@ button, input, select { font: inherit; color: inherit; }
 .servico-linha .botao-linha { justify-self: end; }
 .aba.alerta { position: relative; }
 .aba.alerta::after { content: ""; position: absolute; top: .55rem; right: .9rem; width: .5rem; height: .5rem; border-radius: 50%; background: var(--vermelho); }
+
+/* ---------- reservas novas do site (já marcadas; "Ok, vi" só tira o destaque) ---------- */
+.novas { margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--linha); }
+.novas-topo { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.novas h2 { margin: 0; }
+.novas .explica { margin: .35rem 0 .75rem; font-size: .9rem; }
+.novas .item { border-color: var(--ouro); }
+.selo.alerta { color: var(--vermelho); }
+.item.faltou { opacity: .55; }
+
+/* ---------- agora ---------- */
+.agora { margin-top: 0; border-color: var(--ouro); gap: .5rem; }
+.agora-rotulo { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--cinza); }
+.agora-texto { font-family: var(--serif); font-style: italic; font-size: 1.5rem; line-height: 1.15; color: var(--ouro-claro); }
+.agora-depois { color: var(--texto); font-size: .95rem; }
+.agora .botao { margin-top: .35rem; }
+.agora-nota { color: var(--cinza); font-size: .82rem; }
+
+/* ---------- aviso de reserva neste celular ---------- */
+.celular p { color: var(--texto); }
+.celular.ligado { padding: .75rem 1rem; border-style: dashed; }
+.celular.ligado p { color: var(--cinza); font-size: .88rem; }
+.celular.ligado .linha-botoes { grid-template-columns: auto; justify-content: start; }
+.celular.ligado .botao-linha { min-height: 40px; padding: .35rem .85rem; font-size: .9rem; }

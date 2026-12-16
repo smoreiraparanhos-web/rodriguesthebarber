@@ -103,19 +103,46 @@ create table if not exists public.agendamentos (
   codigo int generated always as (id % 10000) stored,
   pedido uuid not null unique,                 -- evita duplicar se o cliente tocar duas vezes
   nome text not null check (length(nome) between 2 and 60),
-  telefone text not null check (telefone ~ '^[0-9]{10,11}$'), -- DDD + número, só dígitos
+  -- DDD + número, só dígitos; vazio só quando o Tiago ocupa o horário de quem chegou sem marcar
+  telefone text check (telefone ~ '^[0-9]{10,11}$'),
   servico text not null check (length(servico) between 1 and 80),
   inicio timestamp not null,
   fim timestamp not null,
-  status text not null default 'reservado' check (status in ('reservado', 'confirmado', 'cancelado')),
+  -- confirmado: horário ocupado (pedido do site já entra assim); cancelado: liberado;
+  -- faltou: o cliente não apareceu (libera o horário e fica contado no painel)
+  status text not null default 'confirmado' check (status in ('confirmado', 'cancelado', 'faltou')),
   origem text not null default 'site' check (origem in ('site', 'painel')),
   criado_em timestamptz not null default now(),
   atualizado_em timestamptz not null default now(),
+  visto_em timestamptz,                        -- quando o Tiago viu a reserva nova no painel
   check (inicio < fim),
   -- o coração da agenda: duas reservas ativas não podem se cruzar no tempo
-  constraint sem_conflito exclude using gist (tsrange(inicio, fim) with &&) where (status <> 'cancelado')
+  constraint sem_conflito exclude using gist (tsrange(inicio, fim) with &&) where (status = 'confirmado')
 );
 alter table public.agendamentos enable row level security;
+
+-- Atualização de dez/2026 para um banco que já existia (num banco novo, só refaz as mesmas regras):
+--   * o pedido do site deixa de esperar confirmação: entra direto como confirmado;
+--   * o telefone fica opcional para quem o Tiago marca no balcão;
+--   * novo status "faltou" e a coluna visto_em (reserva nova que o Tiago ainda não viu).
+do $$
+begin
+  if not exists (select 1 from information_schema.columns
+                 where table_schema = 'public' and table_name = 'agendamentos' and column_name = 'visto_em') then
+    alter table public.agendamentos add column visto_em timestamptz;
+    -- o que já existia conta como visto: só o que chegar daqui em diante aparece como novo
+    update public.agendamentos set visto_em = criado_em;
+  end if;
+end $$;
+alter table public.agendamentos alter column telefone drop not null;
+alter table public.agendamentos alter column status set default 'confirmado';
+alter table public.agendamentos drop constraint if exists agendamentos_status_check;
+update public.agendamentos set status = 'confirmado' where status = 'reservado';
+alter table public.agendamentos add constraint agendamentos_status_check check (status in ('confirmado', 'cancelado', 'faltou'));
+alter table public.agendamentos drop constraint if exists sem_conflito;
+alter table public.agendamentos add constraint sem_conflito
+  exclude using gist (tsrange(inicio, fim) with &&) where (status = 'confirmado');
+
 create index if not exists agendamentos_inicio on public.agendamentos (inicio);
 create index if not exists agendamentos_criado on public.agendamentos (criado_em);
 
@@ -126,8 +153,9 @@ drop trigger if exists agendamentos_atualizado on public.agendamentos;
 create trigger agendamentos_atualizado before update on public.agendamentos
   for each row execute function public.marcar_atualizado();
 
--- O painel só pode mudar o status. Nome, telefone e horário de um pedido
--- do site ficam como o cliente mandou (para remarcar: cancela e bloqueia).
+-- O painel só pode mudar o status (e marcar como visto, pela função marcar_vistas).
+-- Nome, telefone e horário de um pedido do site ficam como o cliente mandou
+-- (para remarcar: cancela e marca de novo).
 create or replace function public.so_status() returns trigger
 language plpgsql set search_path = public as $$
 begin
@@ -141,14 +169,48 @@ drop trigger if exists agendamentos_so_status on public.agendamentos;
 create trigger agendamentos_so_status before update on public.agendamentos
   for each row execute function public.so_status();
 
+-- ---------- celulares que recebem aviso de reserva nova ----------
+-- Cada celular em que o Tiago toca "Receber avisos neste celular" no painel ganha uma
+-- linha aqui (Web Push: o endereço do serviço de notificação do aparelho e as duas
+-- chaves públicas com que a mensagem é cifrada). Só a função avisar-tiago lê esta
+-- tabela, com a chave secreta do servidor; o painel só grava e apaga a própria linha.
+create table if not exists public.avisos_celular (
+  endpoint text primary key check (endpoint ~ '^https://' and length(endpoint) <= 1000),
+  p256dh text not null check (length(p256dh) between 80 and 100),
+  auth text not null check (length(auth) between 16 and 30),
+  aparelho text not null default '' check (length(aparelho) <= 80),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  criado_em timestamptz not null default now()
+);
+alter table public.avisos_celular enable row level security;
+
+-- Par de chaves VAPID da barbearia (o "crachá" dos avisos no celular). Quem cria é a
+-- própria função avisar-tiago, na primeira vez que precisa; a chave privada nunca passa
+-- por chat, e-mail ou site de terceiros. Sem política de RLS e sem permissão para anon e
+-- authenticated: só a chave secreta do servidor, que a função usa, lê esta tabela.
+-- Apagar a linha troca o par e obriga a ligar os avisos de novo no celular.
+create table if not exists public.chave_aviso (
+  id smallint primary key default 1 check (id = 1),
+  publica text not null check (length(publica) = 87),
+  privada text not null check (length(privada) = 43),
+  criada_em timestamptz not null default now()
+);
+alter table public.chave_aviso enable row level security;
+
 -- ---------- permissões ----------
 -- O Supabase dá acesso às tabelas do schema public para anon e authenticated
 -- por padrão; aqui tiramos tudo e devolvemos só o necessário. A RLS é a
 -- segunda barreira: mesmo com permissão, só passa quem é admin.
-revoke all on public.admins, public.expediente, public.duracoes, public.bloqueios, public.agendamentos from anon, authenticated;
+revoke all on public.admins, public.expediente, public.duracoes, public.bloqueios, public.agendamentos, public.avisos_celular, public.chave_aviso from anon, authenticated;
 grant select on public.admins, public.expediente to authenticated;
 grant select, insert, update, delete on public.duracoes, public.bloqueios to authenticated;
 grant select, update (status) on public.agendamentos to authenticated;
+grant select, insert, update, delete on public.avisos_celular to authenticated;
+-- a função avisar-tiago entra com a chave secreta (papel service_role): lê os celulares,
+-- apaga inscrição morta e lê ou cria o par de chaves dos avisos. Projetos novos do
+-- Supabase não dão essa permissão sozinhos em tabela nova.
+grant select, delete on public.avisos_celular to service_role;
+grant select, insert on public.chave_aviso to service_role;
 
 drop policy if exists admin_le on public.admins;
 create policy admin_le on public.admins for select to authenticated using (user_id = auth.uid());
@@ -162,6 +224,9 @@ drop policy if exists admin_le on public.agendamentos;
 create policy admin_le on public.agendamentos for select to authenticated using (public.eh_admin());
 drop policy if exists admin_status on public.agendamentos;
 create policy admin_status on public.agendamentos for update to authenticated using (public.eh_admin()) with check (public.eh_admin());
+drop policy if exists admin_proprio on public.avisos_celular;
+create policy admin_proprio on public.avisos_celular for all to authenticated
+  using (public.eh_admin() and user_id = auth.uid()) with check (public.eh_admin() and user_id = auth.uid());
 
 -- =====================================================================
 -- Funções que o site chama
@@ -180,7 +245,7 @@ language sql stable security definer set search_path = public as $$
       select json_agg(json_build_object('inicio', o.inicio, 'fim', o.fim) order by o.inicio)
       from (
         select inicio, fim from agendamentos, janela
-          where status <> 'cancelado' and fim > de and inicio < ate
+          where status = 'confirmado' and fim > de and inicio < ate
         union all
         select inicio, fim from bloqueios, janela
           where fim > de and inicio < ate
@@ -201,6 +266,7 @@ $$;
 --   5. dentro do expediente, fora de feriado e de bloqueio;
 --   6. no máximo 2 horários futuros por telefone e 20 reservas por hora no site todo;
 --   7. a restrição sem_conflito decide quem chegou primeiro.
+-- A reserva já nasce confirmada e o Tiago recebe o aviso sozinho (função avisar-tiago).
 create or replace function public.reservar(
   p_pedido uuid,
   p_nome text,
@@ -264,7 +330,7 @@ begin
   end if;
 
   if (select count(*) from agendamentos
-      where telefone = v_tel and status <> 'cancelado' and origem = 'site' and inicio > v_agora) >= 2 then
+      where telefone = v_tel and status = 'confirmado' and origem = 'site' and inicio > v_agora) >= 2 then
     raise exception 'Você já tem dois horários marcados. Para marcar mais, fale com a barbearia no WhatsApp.' using errcode = 'P0001';
   end if;
   if (select count(*) from agendamentos where origem = 'site' and criado_em > now() - interval '1 hour') >= 20 then
@@ -272,8 +338,9 @@ begin
   end if;
 
   begin
-    insert into agendamentos (pedido, nome, telefone, servico, inicio, fim)
-    values (p_pedido, v_nome, v_tel, v_servico, p_inicio, v_fim)
+    -- entra confirmado: o horário é do cliente a partir daqui, sem ninguém precisar confirmar
+    insert into agendamentos (pedido, nome, telefone, servico, inicio, fim, status)
+    values (p_pedido, v_nome, v_tel, v_servico, p_inicio, v_fim, 'confirmado')
     returning * into v_reg;
   exception
     when exclusion_violation then
@@ -289,40 +356,67 @@ end $$;
 -- Funções que só o painel chama (o banco confere se quem chamou é admin)
 -- =====================================================================
 
--- O Tiago marca um horário para quem ligou ou chegou na porta. Ele manda
--- na própria agenda: pode marcar fora da janela de 14 dias e por cima de
--- um bloqueio. Só não pode cruzar com outra reserva ativa.
+-- O Tiago ocupa um horário para quem ligou, mandou mensagem ou chegou na porta.
+-- Feito para ser rápido no balcão: só o horário é obrigatório.
+--   * nome vazio vira "Cliente da casa"; telefone vazio fica sem telefone;
+--   * serviço vazio vira "Atendimento"; p_minutos (opcional) manda no tempo, senão
+--     vale o tempo do serviço (aba Tempos) ou 30 minutos.
+-- Ele manda na própria agenda: pode marcar fora da janela de 14 dias, em horário que
+-- já passou (o cliente que acabou de sentar) e por cima de um bloqueio. Só não pode
+-- cruzar com outra reserva ativa. O horário some do site na mesma hora.
+drop function if exists public.marcar_pelo_painel(text, text, text, timestamp);
 create or replace function public.marcar_pelo_painel(
   p_nome text,
   p_telefone text,
   p_servico text,
-  p_inicio timestamp
+  p_inicio timestamp,
+  p_minutos int default null
 ) returns json
 language plpgsql volatile security definer set search_path = public as $$
 declare
   v_nome text := regexp_replace(trim(coalesce(p_nome, '')), '\s+', ' ', 'g');
   v_tel text := regexp_replace(coalesce(p_telefone, ''), '\D', '', 'g');
   v_servico text := trim(coalesce(p_servico, ''));
+  v_minutos int;
   v_reg agendamentos;
 begin
   if not public.eh_admin() then raise exception 'Só a barbearia pode marcar pelo painel.' using errcode = '42501'; end if;
-  if length(v_nome) < 2 or length(v_nome) > 60 then raise exception 'Escreva o nome do cliente.' using errcode = 'P0001'; end if;
+  if v_nome = '' then v_nome := 'Cliente da casa'; end if;
+  if length(v_nome) < 2 or length(v_nome) > 60 then raise exception 'Escreva o nome do cliente, ou deixe em branco.' using errcode = 'P0001'; end if;
   if v_tel ~ '^55[0-9]{10,11}$' then v_tel := substr(v_tel, 3); end if;
-  if v_tel !~ '^[1-9][0-9][0-9]{8,9}$' then raise exception 'Confira o WhatsApp do cliente, com DDD.' using errcode = 'P0001'; end if;
-  if length(v_servico) < 1 or length(v_servico) > 80 then raise exception 'Escolha o serviço.' using errcode = 'P0001'; end if;
+  if v_tel = '' then v_tel := null;
+  elsif v_tel !~ '^[1-9][0-9][0-9]{8,9}$' then raise exception 'Confira o WhatsApp do cliente, com DDD, ou deixe em branco.' using errcode = 'P0001';
+  end if;
+  if v_servico = '' then v_servico := 'Atendimento'; end if;
+  if length(v_servico) > 80 then raise exception 'Escolha o serviço.' using errcode = 'P0001'; end if;
   if p_inicio is null or extract(second from p_inicio) <> 0 or extract(minute from p_inicio)::int % 30 <> 0 then
     raise exception 'Escolha um horário de 30 em 30 minutos.' using errcode = 'P0001';
   end if;
+  if p_minutos is not null and (p_minutos < 30 or p_minutos > 240 or p_minutos % 30 <> 0) then
+    raise exception 'O tempo vai de 30 minutos a 4 horas, de meia em meia hora.' using errcode = 'P0001';
+  end if;
+  v_minutos := coalesce(p_minutos, (select minutos from duracoes where servico = v_servico), 30);
   begin
-    insert into agendamentos (pedido, nome, telefone, servico, inicio, fim, status, origem)
-    values (gen_random_uuid(), v_nome, v_tel, v_servico, p_inicio,
-            p_inicio + make_interval(mins => coalesce((select minutos from duracoes where servico = v_servico), 30)),
-            'confirmado', 'painel')
+    insert into agendamentos (pedido, nome, telefone, servico, inicio, fim, status, origem, visto_em)
+    values (gen_random_uuid(), v_nome, v_tel, v_servico, p_inicio, p_inicio + make_interval(mins => v_minutos),
+            'confirmado', 'painel', now())
     returning * into v_reg;
   exception when exclusion_violation then
     raise exception 'Já tem cliente nesse horário.' using errcode = 'P0001';
   end;
-  return json_build_object('codigo', v_reg.codigo, 'inicio', v_reg.inicio, 'fim', v_reg.fim);
+  return json_build_object('id', v_reg.id, 'codigo', v_reg.codigo, 'inicio', v_reg.inicio, 'fim', v_reg.fim);
+end $$;
+
+-- "Ok, vi": tira o selo de novo de todas as reservas que o Tiago já viu no painel.
+-- A hora vem do servidor, não do relógio do celular.
+create or replace function public.marcar_vistas() returns int
+language plpgsql volatile security definer set search_path = public as $$
+declare v_qtd int;
+begin
+  if not public.eh_admin() then raise exception 'Só a barbearia pode fazer isso.' using errcode = '42501'; end if;
+  update agendamentos set visto_em = now() where visto_em is null;
+  get diagnostics v_qtd = row_count;
+  return v_qtd;
 end $$;
 
 -- Os dados dos clientes não ficam para sempre (veja privacidade.html#agenda):
@@ -343,6 +437,8 @@ end $$;
 revoke all on function public.agora_local(), public.eh_admin(), public.pascoa(int), public.eh_feriado(date),
   public.marcar_atualizado(), public.so_status(), public.agenda_publica(int),
   public.reservar(uuid, text, text, text, timestamp, text),
-  public.marcar_pelo_painel(text, text, text, timestamp), public.limpar_antigos() from public, anon, authenticated;
+  public.marcar_pelo_painel(text, text, text, timestamp, int), public.marcar_vistas(), public.limpar_antigos()
+  from public, anon, authenticated;
 grant execute on function public.agenda_publica(int), public.reservar(uuid, text, text, text, timestamp, text) to anon, authenticated;
-grant execute on function public.eh_admin(), public.marcar_pelo_painel(text, text, text, timestamp), public.limpar_antigos() to authenticated;
+grant execute on function public.eh_admin(), public.marcar_pelo_painel(text, text, text, timestamp, int),
+  public.marcar_vistas(), public.limpar_antigos() to authenticated;

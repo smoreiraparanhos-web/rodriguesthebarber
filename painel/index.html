@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <!-- Painel da barbearia. Só scripts do próprio site; o único site de fora é a agenda no Supabase. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://bxajdvsbfnysuqbhroso.supabase.co; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://bxajdvsbfnysuqbhroso.supabase.co; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,8 +11,13 @@
   <title>Painel · Rodrigues TheBarber</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-  <link rel="stylesheet" href="painel.css?v=48">
-  <script type="module" src="painel.js?v=48"></script>
+  <!-- instalável na tela de início: no iPhone é o único jeito de receber aviso de reserva -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Agenda">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="painel.css?v=49">
+  <script type="module" src="painel.js?v=49"></script>
 </head>
 <body>
   <header class="topo">
@@ -46,19 +51,42 @@
 
     <!-- agenda de um dia -->
     <section class="secao" id="aba-agenda" aria-labelledby="titulo-dia">
-      <!-- depois de confirmar ou cancelar: um toque avisa o cliente -->
+      <!-- depois de cancelar: um toque avisa o cliente, pelo WhatsApp deste celular -->
       <div class="cartao avisar" id="avisar" role="status" hidden>
         <p id="avisar-texto"></p>
         <div class="linha-botoes">
-          <a class="botao" id="avisar-link" target="_blank" rel="noopener noreferrer">Avisar no WhatsApp</a>
+          <a class="botao" id="avisar-link" target="_blank" rel="noopener noreferrer">Avisar pelo WhatsApp</a>
           <button class="botao-linha" type="button" id="avisar-fechar">Agora não</button>
         </div>
       </div>
 
-      <!-- pedidos do site que esperam o Tiago, de qualquer dia -->
-      <div class="pendentes" id="pendentes" hidden>
-        <h2 id="titulo-pendentes"></h2>
-        <ol class="lista" id="lista-pendentes"></ol>
+      <!-- reservas do site que o Tiago ainda não viu. Já estão marcadas: "Ok, vi" só tira o destaque -->
+      <div class="novas" id="novas" hidden>
+        <div class="novas-topo">
+          <h2 id="titulo-novas"></h2>
+          <button class="botao-linha pequeno" type="button" id="vi-novas">Ok, vi</button>
+        </div>
+        <p class="explica">Já estão na agenda. O cliente não precisa mandar mensagem.</p>
+        <ol class="lista" id="lista-novas"></ol>
+      </div>
+
+      <!-- hoje, agora: quem está na cadeira, até quando está livre, e um toque para ocupar -->
+      <div class="cartao agora" id="agora" hidden>
+        <p class="agora-rotulo">Agora</p>
+        <p class="agora-texto" id="agora-texto"></p>
+        <p class="agora-depois" id="agora-depois"></p>
+        <button class="botao" type="button" id="ocupar-agora"></button>
+        <p class="agora-nota">Para cliente que chegou, ligou ou mandou mensagem: o horário some do site na hora.</p>
+      </div>
+
+      <!-- aviso de reserva nova neste celular -->
+      <div class="cartao celular" id="celular" hidden>
+        <p id="celular-texto"></p>
+        <div class="linha-botoes">
+          <button class="botao" type="button" id="celular-ligar">Receber aviso neste celular</button>
+          <button class="botao-linha" type="button" id="celular-desligar" hidden>Desligar</button>
+        </div>
+        <p class="erro" id="celular-erro" role="alert" hidden></p>
       </div>
 
       <h2 class="rotulo-semana">Clientes nos próximos dias</h2>
@@ -79,10 +107,12 @@
 
       <form class="cartao" id="form-marcar" novalidate hidden>
         <h2>Marcar cliente neste dia</h2>
-        <label class="campo"><span>Nome</span><input name="nome" autocomplete="off" maxlength="60" required></label>
-        <label class="campo"><span>WhatsApp com DDD</span><input name="telefone" type="tel" inputmode="tel" autocomplete="off" maxlength="20" required></label>
-        <label class="campo"><span>Serviço</span><select name="servico" required></select></label>
+        <p class="explica">Só o horário é obrigatório. O resto ajuda a lembrar quem é.</p>
         <label class="campo"><span>Horário</span><select name="hora" required></select></label>
+        <label class="campo"><span>Tempo na cadeira</span><select name="minutos"></select></label>
+        <label class="campo"><span>Nome (opcional)</span><input name="nome" autocomplete="off" maxlength="60" placeholder="Cliente da casa"></label>
+        <label class="campo"><span>WhatsApp com DDD (opcional)</span><input name="telefone" type="tel" inputmode="tel" autocomplete="off" maxlength="20"></label>
+        <label class="campo"><span>Serviço (opcional)</span><select name="servico"></select></label>
         <p class="erro" role="alert" hidden></p>
         <div class="linha-botoes">
           <button class="botao" type="submit">Marcar</button>
@@ -138,7 +168,7 @@
       </div>
       <div class="item-acoes">
         <a class="botao-linha pequeno" data-acao="whats" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-        <button class="botao-linha pequeno" type="button" data-acao="confirmar">Confirmar</button>
+        <button class="botao-linha pequeno" type="button" data-acao="faltou">Não veio</button>
         <button class="botao-linha pequeno perigo" type="button" data-acao="cancelar">Cancelar</button>
       </div>
     </li>
