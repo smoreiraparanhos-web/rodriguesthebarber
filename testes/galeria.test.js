@@ -9,6 +9,7 @@ import { JSDOM } from 'jsdom';
 import { iniciarGaleria } from '../js/galeria.js?v=45';
 
 const HTML = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const CSS_TEXTO = await readFile(new URL('../css/style.css', import.meta.url), 'utf8');
 
 let carregando; // fotos pedidas e ainda não carregadas: src -> liberar()
 
@@ -131,6 +132,28 @@ test('as 3 primeiras fotos da galeria são as de destaque (maiores na tela)', ()
   assert.ok(tamanhos.slice(0, 3).every((t) => t.includes('33vw')), 'as 3 primeiras pedem a foto maior');
   assert.ok(tamanhos[0].endsWith('92vw'), 'no celular a primeira ocupa a largura toda');
   assert.ok(tamanhos.slice(3).every((t) => t.includes('25vw')), 'as outras seguem em 4 por fileira');
+});
+
+test('antes e depois: o que mudou vem em fichas com ícone, sem números, e fecha com o botão', () => {
+  const css = CSS_TEXTO;
+  const esperado = {
+    'antes-depois': [['Linha da testa', 'i-navalha'], ['Topo', 'i-pente'], ['Laterais', 'i-maquina'], ['Barba', 'i-barba']],
+    'antes-depois-barba': [['Cabelo', 'i-tesoura'], ['Laterais', 'i-maquina'], ['Barba', 'i-barba'], ['Rosto', 'i-espelho']],
+  };
+  for (const [id, fichas] of Object.entries(esperado)) {
+    const bloco = $(id);
+    assert.equal(bloco.querySelector('.ad-num'), null, `${id}: sem os números 01 a 04`);
+    const itens = [...bloco.querySelectorAll('.ad-detalhes > li')];
+    assert.deepEqual(itens.map((li) => [li.querySelector('h4').textContent, li.querySelector('.ad-ic use').getAttribute('href').slice(1)]), fichas);
+    for (const [, icone] of fichas) assert.ok(document.getElementById(icone), `${icone} existe no sprite`);
+    assert.ok(itens.every((li) => li.querySelector('.ad-ic').getAttribute('aria-hidden') === 'true'), 'ícone é enfeite');
+    const fecho = bloco.querySelector('.ad-fecho');
+    assert.ok(fecho.querySelector('.ad-frase') && fecho.querySelector('.botao.botao-ouro'), `${id}: frase e botão no fecho`);
+  }
+  // no computador duas fichas de cada lado da foto; em tela menor, grade embaixo dela
+  assert.match(css, /\.ad-detalhes li:nth-child\(1\) \{ grid-area: 1 \/ 1; \}/);
+  assert.match(css, /\.ad-detalhes li:nth-child\(4\) \{ grid-area: 2 \/ 3; \}/);
+  assert.doesNotMatch(css, /\.ad-num|\.ad-corpo/, 'sem sobras do desenho antigo');
 });
 
 test('sem JavaScript o HTML já mostra os dois pares (botões escondidos)', () => {
