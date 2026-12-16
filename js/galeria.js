@@ -4,6 +4,7 @@
 const movimento = () => matchMedia('(prefers-reduced-motion: no-preference)').matches;
 
 export function iniciarGaleria() {
+  iniciarAntesDepois();
   const galeria = document.getElementById('galeria');
   const dialogo = document.getElementById('foto-grande');
   if (!galeria || !dialogo) return;
@@ -28,24 +29,34 @@ export function iniciarGaleria() {
   let atual = 0;
   let origem = null;
 
+  // Foto e legenda trocam juntas, só depois que a foto nova carregou.
+  // Antes a legenda trocava na hora e a foto antiga ficava na tela até a nova chegar:
+  // no 4G dava "Corte infantil" em cima da foto do senhor.
+  let pedido = 0;
+  const decodificar = (el) => (el.decode ? el.decode() : Promise.resolve()).catch(() => {});
+
   function mostrar(i, lado = 0) {
     atual = (i + fotos.length) % fotos.length;
+    const este = ++pedido;
     const { nome, legenda: texto } = fotos[atual];
-    const trocar = () => {
-      img.src = `img/${nome}-900.webp`;
+    const src = `img/${nome}-900.webp`;
+    const anima = lado && movimento();
+
+    const nova = new Image();
+    nova.src = src;
+    img.style.setProperty('--lado', `${-lado * 14}px`);
+    img.classList.add('trocando'); // esconde a foto que está na tela
+    const saida = anima ? new Promise((r) => setTimeout(r, 160)) : null;
+
+    Promise.all([decodificar(nova), saida]).then(() => {
+      if (este !== pedido) return; // trocou de novo antes de carregar: vale a última
+      img.src = src;
       img.alt = texto;
       legenda.textContent = texto;
       conta.textContent = `${atual + 1} de ${fotos.length}`;
-    };
-    if (!lado || !movimento()) return trocar();
-    // sai para um lado e a próxima entra pelo outro
-    img.style.setProperty('--lado', `${-lado * 14}px`);
-    img.classList.add('trocando');
-    setTimeout(() => {
-      trocar();
       img.style.setProperty('--lado', `${lado * 14}px`);
-      img.decode().catch(() => {}).finally(() => requestAnimationFrame(() => img.classList.remove('trocando')));
-    }, 160);
+      decodificar(img).finally(() => requestAnimationFrame(() => img.classList.remove('trocando')));
+    });
   }
 
   galeria.addEventListener('click', (e) => {
@@ -75,4 +86,24 @@ export function iniciarGaleria() {
     if (Math.abs(dx) > 50) mostrar(atual + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
   });
 
+}
+
+// Antes e depois da prótese: botões "De frente" e "De lado" trocam o par de fotos.
+// Sem JavaScript os dois pares aparecem um embaixo do outro, e nada se perde.
+export function iniciarAntesDepois() {
+  const bloco = document.getElementById('antes-depois');
+  const vistas = bloco?.querySelector('.ad-vistas');
+  if (!vistas) return;
+  const botoes = [...vistas.querySelectorAll('button[aria-controls]')];
+  const pares = botoes.map((b) => document.getElementById(b.getAttribute('aria-controls')));
+  if (pares.length < 2 || pares.some((p) => !p)) return;
+
+  function mostrar(i) {
+    pares.forEach((par, j) => par.classList.toggle('ativa', j === i));
+    botoes.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+  }
+  botoes.forEach((b, i) => b.addEventListener('click', () => mostrar(i)));
+  mostrar(0);
+  bloco.classList.add('com-vistas');
+  vistas.hidden = false;
 }

@@ -32,10 +32,10 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/alfa-slab-one-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/abertura-cena.webp" imagesrcset="img/abertura-cena-480.webp 480w, img/abertura-cena.webp 940w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=55">
+  <link rel="stylesheet" href="css/style.css?v=56">
   <link rel="modulepreload" href="js/whatsapp.js?v=49">
   <link rel="modulepreload" href="js/horario.js?v=42">
-  <link rel="modulepreload" href="js/galeria.js?v=42">
+  <link rel="modulepreload" href="js/galeria.js?v=43">
   <link rel="modulepreload" href="js/mapa.js?v=42">
   <link rel="modulepreload" href="js/agenda.js?v=49">
   <link rel="modulepreload" href="js/efeitos.js?v=42">
@@ -278,24 +278,64 @@
           </button>
         </li>
         <li>
-          <button type="button" data-foto="corte-10" data-indice="9" data-legenda="Degradê com barba desenhada" aria-label="Ampliar foto: Degradê com barba desenhada">
-            <img src="img/corte-10-480.webp" srcset="img/corte-10-480.webp 480w, img/corte-10-900.webp 900w" sizes="(min-width: 760px) 25vw, 50vw" width="480" height="600" alt="Degradê com barba desenhada" loading="lazy" decoding="async">
-          </button>
-        </li>
-        <li>
-          <button type="button" data-foto="corte-12" data-indice="10" data-legenda="Degradê com topo texturizado, vista de lado" aria-label="Ampliar foto: Degradê com topo texturizado, vista de lado">
+          <button type="button" data-foto="corte-12" data-indice="9" data-legenda="Degradê com topo texturizado, vista de lado" aria-label="Ampliar foto: Degradê com topo texturizado, vista de lado">
             <img src="img/corte-12-480.webp" srcset="img/corte-12-480.webp 480w, img/corte-12-900.webp 900w" sizes="(min-width: 760px) 25vw, 50vw" width="480" height="600" alt="Degradê com topo texturizado, vista de lado" loading="lazy" decoding="async">
-          </button>
-        </li>
-        <li>
-          <button type="button" data-foto="corte-01" data-indice="11" data-legenda="Corte baixo com barba cheia" aria-label="Ampliar foto: Corte baixo com barba cheia">
-            <img src="img/corte-01-480.webp" srcset="img/corte-01-480.webp 480w, img/corte-01-900.webp 900w" sizes="(min-width: 760px) 25vw, 50vw" width="480" height="600" alt="Corte baixo com barba cheia" loading="lazy" decoding="async">
           </button>
         </li>
       </ul>
       <div class="galeria-pe">
-        <button type="button" class="botao botao-linha galeria-toda" id="galeria-toda" aria-controls="galeria" aria-expanded="false">Ver todas as 12 fotos</button>
+        <button type="button" class="botao botao-linha galeria-toda" id="galeria-toda" aria-controls="galeria" aria-expanded="false">Ver todas as 10 fotos</button>
         <a class="link-ouro link-insta" href="https://instagram.com/rodriguesthebarber4239" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-insta"/></svg>Mais cortes no Instagram</a>
+      </div>
+
+      <!-- Antes e depois da prótese capilar: o mesmo cliente, de frente e de lado.
+           Sem JavaScript as duas vistas aparecem uma embaixo da outra; com ele, os botões trocam a vista. -->
+      <div class="antes-depois" id="antes-depois" role="group" aria-labelledby="protese-titulo">
+        <header class="ad-cabeca">
+          <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-espelho"/></svg>Antes e depois</p>
+          <h3 id="protese-titulo" class="titulo ad-titulo">Prótese <em>capilar</em></h3>
+          <p class="cabeca-texto">Quando a entrada avança, o corte sozinho não devolve a moldura do rosto. A prótese devolve. Aqui ela é ajustada e cortada junto com o cabelo natural, até não dar para ver onde termina uma e começa o outro.</p>
+        </header>
+
+        <div class="ad-midia">
+          <div class="ad-vistas" role="group" aria-label="Escolher a vista" hidden>
+            <button type="button" class="ad-vista" aria-pressed="true" aria-controls="ad-frente">De frente</button>
+            <button type="button" class="ad-vista" aria-pressed="false" aria-controls="ad-lado">De lado</button>
+          </div>
+          <div class="ad-par" id="ad-frente" role="group" aria-label="De frente">
+            <figure class="ad-foto">
+              <img src="img/protese-antes-frente-400.webp" srcset="img/protese-antes-frente-400.webp 400w, img/protese-antes-frente-720.webp 720w" sizes="(min-width: 961px) 300px, 50vw" width="400" height="500" alt="Antes, de frente: entradas avançadas e topo ralo" loading="lazy" decoding="async">
+              <figcaption class="ad-selo">Antes</figcaption>
+            </figure>
+            <figure class="ad-foto">
+              <img src="img/protese-depois-frente-400.webp" srcset="img/protese-depois-frente-400.webp 400w, img/protese-depois-frente-720.webp 720w" sizes="(min-width: 961px) 300px, 50vw" width="400" height="500" alt="Depois, de frente: o mesmo cliente com a prótese, topo cheio e barba alinhada" loading="lazy" decoding="async">
+              <figcaption class="ad-selo ad-selo-depois">Depois</figcaption>
+            </figure>
+            <span class="ad-seta" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+          </div>
+          <div class="ad-par" id="ad-lado" role="group" aria-label="De lado">
+            <figure class="ad-foto">
+              <img src="img/protese-antes-lado-400.webp" srcset="img/protese-antes-lado-400.webp 400w, img/protese-antes-lado-720.webp 720w" sizes="(min-width: 961px) 300px, 50vw" width="400" height="500" alt="Antes, de lado: a entrada e o topo sem cabelo" loading="lazy" decoding="async">
+              <figcaption class="ad-selo">Antes</figcaption>
+            </figure>
+            <figure class="ad-foto">
+              <img src="img/protese-depois-lado-400.webp" srcset="img/protese-depois-lado-400.webp 400w, img/protese-depois-lado-720.webp 720w" sizes="(min-width: 961px) 300px, 50vw" width="400" height="500" alt="Depois, de lado: a prótese emendada no degradê das laterais" loading="lazy" decoding="async">
+              <figcaption class="ad-selo ad-selo-depois">Depois</figcaption>
+            </figure>
+            <span class="ad-seta" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+          </div>
+        </div>
+
+        <div class="ad-corpo">
+          <dl class="ad-detalhes">
+            <div><dt>Linha da testa</dt><dd>Desenhada de novo, acompanhando o formato do rosto.</dd></div>
+            <div><dt>Topo</dt><dd>Volume cheio, com textura e caimento para a frente.</dd></div>
+            <div><dt>Laterais</dt><dd>Degradê baixo que emenda na prótese sem degrau.</dd></div>
+            <div><dt>Barba</dt><dd>Contorno alinhado para fechar o novo desenho.</dd></div>
+          </dl>
+          <p class="ironia ad-frase">Mais que cabelo: é se reconhecer no espelho.</p>
+          <a class="botao botao-linha" href="https://api.whatsapp.com/send?phone=5551994659011&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20saber%20sobre%20pr%C3%B3tese%20capilar." target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Conversar sobre prótese<span class="sr"> pelo WhatsApp (abre o WhatsApp)</span></a>
+        </div>
       </div>
     </section>
 
@@ -606,6 +646,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=49" type="module"></script>
+  <script src="js/main.js?v=50" type="module"></script>
 </body>
 </html>
