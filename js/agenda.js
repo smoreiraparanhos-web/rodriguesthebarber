@@ -16,10 +16,10 @@
 //  - trocar de dia mantém o horário escolhido se ele existir no dia novo;
 //  - o botão de enviar diz o que falta e, tocado antes da hora, leva até o que falta;
 //  - quem já agendou encontra o último serviço marcado no topo, e o nome e o WhatsApp já preenchidos;
-//  - reservou: a tela vira um comprovante. O horário já está marcado e o Tiago já foi avisado,
-//    então o cliente não precisa mandar mensagem nem tocar em mais nada.
+//  - reservou: o horário já está ocupado no site e o mesmo toque abre o WhatsApp do cliente com a
+//    mensagem pronta para o número do Tiago; a tela vira um comprovante, com o botão de enviar.
 
-import { linkAgendamento, linkRemarcar, precoDoLink } from './whatsapp.js?v=49';
+import { linkAgendamento, linkRemarcar, linkReservaFeita, precoDoLink } from './whatsapp.js?v=60';
 import { proximosDias, feriado } from './horario.js?v=42';
 import { agendaOnline, carregarAgenda, criarReserva } from './reserva.js?v=47';
 import { arquivoCalendario } from './calendario.js?v=49';
@@ -89,6 +89,12 @@ function linhaServico({ servico, preco }) {
   b.append(criar('span', 'linha-marca'), nome, criar('span', 'linha-pontos'), criar('span', 'linha-preco', preco));
   b.setAttribute('aria-label', `${servico}, ${preco}`);
   return b;
+}
+
+// separado para os testes trocarem (o jsdom não navega)
+export const navegacao = { abrir: (url) => window.location.assign(url) };
+function abrirWhatsapp(url) {
+  try { navegacao.abrir(url); } catch { /* o botão do comprovante resolve */ }
 }
 
 export async function iniciarAgenda({ fonte = document } = {}) {
@@ -377,8 +383,12 @@ export async function iniciarAgenda({ fonte = document } = {}) {
       const r = await tentativa({ nome: nome.value.trim(), telefone: digitos, servico: pedido.servico, data: pedido.dia.data, min: pedido.hora, isca: form.elements.site.value });
       guardarUltimo(pedido.servico);
       guardarContato(nome.value.trim(), digitos);
-      mostrarComprovante({ ...pedido, codigo: r.codigo, nome: nome.value.trim(), duracao: duracao() });
+      const link = mostrarComprovante({ ...pedido, codigo: r.codigo, nome: nome.value.trim(), duracao: duracao() });
       tentativa = null;
+      // O mesmo toque que marcou abre o WhatsApp com a mensagem pronta para o Tiago. Ir na
+      // mesma aba (e não em janela nova) evita o bloqueio de pop-up dos celulares; ao voltar,
+      // o comprovante continua lá, com o botão para enviar de novo se o WhatsApp não abriu.
+      abrirWhatsapp(link);
     } catch (falha) {
       if (falha.paraCliente) {
         // horário tomado ou dado recusado pelo banco: a mensagem dele já foi escrita para o cliente
@@ -404,7 +414,10 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     $('feito-dia').textContent = dia.replace(/^./, (c) => c.toUpperCase());
     $('feito-hora').textContent = horario;
     $('feito-codigo').textContent = `nº ${p.codigo}`;
-    $('feito-whats').href = linkRemarcar({ codigo: p.codigo, servico: p.servico, dia, horario, nome: p.nome });
+    const dados = { codigo: p.codigo, servico: p.servico, dia, horario, nome: p.nome };
+    const paraTiago = linkReservaFeita(dados);
+    $('feito-tiago').href = paraTiago;
+    $('feito-whats').href = linkRemarcar(dados);
     if (linkCalendario) URL.revokeObjectURL(linkCalendario);
     linkCalendario = URL.createObjectURL(new Blob([arquivoCalendario({ codigo: p.codigo, servico: nomeCurto(p.servico), data: p.dia.data, min: p.hora, duracao: p.duracao })], { type: 'text/calendar;charset=utf-8' }));
     $('feito-calendario').href = linkCalendario;
@@ -413,6 +426,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     feito.hidden = false;
     feito.scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' });
     feito.focus({ preventScroll: true });
+    return paraTiago;
   }
 
   $('feito-outro').addEventListener('click', () => {
