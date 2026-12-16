@@ -121,8 +121,8 @@ export function iniciarAntesDepois() {
     palco.style.setProperty('--corte', `${corte}%`);
     regua.value = String(inteiro);
     regua.setAttribute('aria-valuetext', texto(inteiro));
-    palco.classList.toggle('so-depois', corte < 12);
-    palco.classList.toggle('so-antes', corte > 88);
+    palco.classList.toggle('so-depois', corte < 18);
+    palco.classList.toggle('so-antes', corte > 82);
   }
 
   function parar() { cancelAnimationFrame(animacao); animacao = 0; }
