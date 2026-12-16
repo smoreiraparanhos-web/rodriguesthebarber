@@ -60,7 +60,7 @@ export function linkAgendamento(dados) {
 //
 //   🔖 Pedido nº 427
 //   ...
-export function linkRemarcar({ codigo, servico = '', dia = '', horario = '', nome = '' }) {
+function linkComPedido(abertura, { codigo, servico = '', dia = '', horario = '', nome = '' }) {
   if (!/^\d{12,13}$/.test(NUMERO_WHATSAPP)) throw new Error('Número do WhatsApp inválido.');
   const linhas = [
     codigo && `🔖 Pedido nº ${Number(codigo)}`,
@@ -69,9 +69,19 @@ export function linkRemarcar({ codigo, servico = '', dia = '', horario = '', nom
     limpar(horario) && `🕐 Horário: ${limpar(horario)}`,
     limpar(nome) && `🙋 Nome: ${limpar(nome)}`,
   ].filter(Boolean);
-  const texto = `Olá! 👋 Marquei pelo site e preciso remarcar ou cancelar.\n\n${linhas.join('\n')}`;
+  const texto = `${abertura}\n\n${linhas.join('\n')}`;
   return `https://api.whatsapp.com/send?phone=${NUMERO_WHATSAPP}&text=${encodeURIComponent(texto)}`;
 }
+
+export const linkRemarcar = (dados) => linkComPedido('Olá! 👋 Marquei pelo site e preciso remarcar ou cancelar.', dados);
+
+// Logo depois de marcar: o horário já está ocupado no site, e esta mensagem é o aviso que
+// cai no WhatsApp do Tiago, enviada pelo próprio cliente (grátis, sem cadastro na Meta).
+//   Olá, Tiago! 👋 Acabei de marcar pelo site.
+//
+//   🔖 Pedido nº 427
+//   ...
+export const linkReservaFeita = (dados) => linkComPedido('Olá, Tiago! 👋 Acabei de marcar pelo site.', dados);
 
 export function prepararLinksAgendamento(raiz = document) {
   for (const link of raiz.querySelectorAll('a[data-agendar]')) {

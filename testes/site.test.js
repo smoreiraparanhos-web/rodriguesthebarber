@@ -7,7 +7,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 import { SUPABASE } from '../js/config.js?v=47';
-import { iniciarAgenda } from '../js/agenda.js?v=42';
+import { iniciarAgenda, navegacao } from '../js/agenda.js?v=42';
+
+// o jsdom não navega: guarda para onde o site mandaria o cliente
+const navegou = [];
+navegacao.abrir = (url) => navegou.push(url);
 
 const HTML = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const AGORA = Date.parse('2026-12-14T13:00:00Z'); // segunda, 10h em Brasília
@@ -107,7 +111,8 @@ test('serviço mais longo só aparece onde cabe inteiro', async () => {
   assert.ok(!horas.includes('19:00') && horas.includes('18:30')); // termina até as 20h
 });
 
-test('reserva: manda o pedido certo e mostra o comprovante, sem pedir mensagem no WhatsApp', async () => {
+test('reserva: um toque em Marcar ocupa o horário e já abre a mensagem para o Tiago', async () => {
+  navegou.length = 0;
   abrirPagina();
   await iniciarAgenda();
   clicar(servico('Corte do jaca'));
@@ -129,8 +134,15 @@ test('reserva: manda o pedido certo e mostra o comprovante, sem pedir mensagem n
   assert.equal($('feito-dia').textContent, 'Amanhã, terça, 15/12');
   assert.equal($('feito-hora').textContent, '14h');
   assert.equal($('feito-codigo').textContent, 'nº 4321');
-  assert.match($('agenda-feito').textContent, /Não precisa mandar mensagem/);
-  // o WhatsApp fica só para remarcar ou cancelar
+  // o mesmo toque abre o WhatsApp do cliente com a mensagem pronta para o número do Tiago
+  assert.equal(navegou.length, 1);
+  assert.equal(navegou[0], $('feito-tiago').href);
+  const paraTiago = decodeURIComponent(navegou[0]);
+  assert.match(paraTiago, /^https:\/\/api\.whatsapp\.com\/send\?phone=5551994659011&text=/);
+  assert.match(paraTiago, /Olá, Tiago! 👋 Acabei de marcar pelo site\.\n\n🔖 Pedido nº 4321\n💈 Serviço: Corte do jaca/);
+  assert.match(paraTiago, /🙋 Nome: João da Silva/);
+  assert.match($('agenda-feito').textContent, /Enviar para o Tiago no WhatsApp/);
+  // e o outro link do comprovante é para remarcar ou cancelar
   assert.match(decodeURIComponent($('feito-whats').href), /preciso remarcar ou cancelar\.\n\n🔖 Pedido nº 4321/);
   assert.match($('feito-calendario').href, /^blob:/);
   // a agenda não é recarregada por baixo do comprovante (antes, o resumo voltava a "Escolha o horário")
