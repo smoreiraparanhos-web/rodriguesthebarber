@@ -32,7 +32,7 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/alfa-slab-one-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/abertura-cena.webp" imagesrcset="img/abertura-cena-480.webp 480w, img/abertura-cena.webp 940w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=54">
+  <link rel="stylesheet" href="css/style.css?v=55">
   <link rel="modulepreload" href="js/whatsapp.js?v=49">
   <link rel="modulepreload" href="js/horario.js?v=42">
   <link rel="modulepreload" href="js/galeria.js?v=42">
@@ -326,7 +326,7 @@
       </header>
       <ol class="passos">
         <li><span class="passo-ic"><svg class="ic" aria-hidden="true"><use href="#i-conversa"/></svg></span><h3>Aqui a gente se conhece</h3><p>Nosso ambiente é de parceria e amizade. O relacionamento é a base, e cada visita reforça esse laço.</p></li>
-        <li><span class="passo-ic"><svg class="ic" aria-hidden="true"><use href="#i-tesoura"/></svg></span><h3>Você sabe o que vai ser feito</h3><p>Antes de começar, a gente indica o corte que combina com o seu rosto e com o seu dia a dia, e explica cada etapa. Sem surpresa no espelho.</p></li>
+        <li><span class="passo-ic"><svg class="ic" aria-hidden="true"><use href="#i-tesoura"/></svg></span><h3>Você sabe o que vai ser feito</h3><p>A gente indica o corte que combina com o seu rosto e com o seu dia a dia, conversa com você e explica cada etapa antes de começar.</p></li>
         <li><span class="passo-ic"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><h3>Só termina quando fica certo</h3><p>O acabamento só para quando o corte fica do jeito que você pediu, dentro do horário que você marcou.</p></li>
       </ol>
       <blockquote class="citacao">
@@ -412,15 +412,15 @@
         </header>
         <ul class="garantias">
           <li><svg class="ic" aria-hidden="true"><use href="#i-cadeira"/></svg><span><strong>Um cliente por vez</strong>A cadeira é sua do começo ao fim.</span></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg><span><strong>Hora marcada</strong>Chegou no horário, sentou na cadeira.</span></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-xicara"/></svg><span><strong>Sem horário?</strong>Se a cadeira estiver livre, a gente encaixa.</span></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg><span><strong>Hora marcada</strong>Chegou na hora, sentou na cadeira.</span></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-xicara"/></svg><span><strong>Chegou sem marcar?</strong>Se a cadeira estiver livre, a gente encaixa.</span></li>
         </ul>
       </div>
       <!-- Recado do Tiago: placa com a frase dele, logo antes do botão de agendar. -->
       <blockquote class="recado">
         <div class="recado-chapa">
           <p class="recado-faixa" aria-hidden="true">Aviso do barbeiro</p>
-          <p class="recado-grito">Essa crina tá pedindo <em>socorro.</em></p>
+          <p class="recado-grito">Tá na hora de alinhar o <em>visual.</em></p>
           <p class="recado-convite">Chega mais que aqui é <span class="recado-regua">na régua.</span></p>
           <footer>Tiago, o barbeiro</footer>
         </div>
@@ -451,6 +451,8 @@
             <div><dt><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg>Horário</dt><dd id="res-hora">Escolha o horário</dd></div>
             <div class="resumo-valor"><dt>Valor</dt><dd id="res-valor">—</dd></div>
           </dl>
+          <!-- regra da casa, pedida pelo Tiago: aparece antes de o cliente marcar -->
+          <p class="agenda-tolerancia"><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg><span><strong>Tolerância de atraso de 5 minutos.</strong> Passado esse tempo, o horário é cancelado e liberado para o próximo cliente.</span></p>
           <a class="botao botao-ouro agenda-enviar" id="agenda-enviar" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" aria-disabled="true"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg><span id="agenda-enviar-txt">Escolha o serviço</span></a>
           <form class="agenda-form" id="agenda-form" novalidate hidden>
             <label class="campo"><span>Seu nome</span><input id="ag-nome" name="nome" type="text" autocomplete="name" minlength="2" maxlength="60" required></label>
@@ -491,7 +493,7 @@
       <div class="cafe-texto">
         <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-xicara"/></svg>Da casa</p>
         <h2 id="cafe-titulo" class="cafe-titulo">Um café <em>antes do corte.</em></h2>
-        <p class="cafe-desc">Aqui a conversa começa no café, passa pela cadeira e termina no espelho, com o estilo em dia.</p>
+        <p class="cafe-desc">Aqui a conversa começa no nosso café com canela, passa pela cadeira e termina no espelho, com o estilo em dia.</p>
         <div class="cafe-acoes">
           <a class="botao botao-ouro botao-cafe" href="#agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar agora</a>
           <a class="conheca" href="#sobre"><span class="conheca-circulo"><svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></span><span>Ver a rotina</span></a>

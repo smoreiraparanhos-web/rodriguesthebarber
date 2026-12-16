@@ -1197,6 +1197,16 @@ section {
 .hora-opcao:disabled { opacity: .22; border-style: dashed; cursor: not-allowed; }
 .agenda-aviso { display: flex; align-items: center; gap: .45rem; margin: .1rem 0 .7rem; color: var(--ouro-claro); font-size: .86rem; line-height: 1.35; }
 .agenda-aviso .ic { flex: none; }
+/* tolerância de atraso: regra da casa, bem à vista no resumo, antes do botão */
+.agenda-tolerancia {
+  display: flex; align-items: flex-start; gap: .55rem;
+  margin: .9rem 0 0; padding: .7rem .85rem;
+  border: 1px solid var(--linha); border-left: 3px solid var(--ouro); border-radius: 10px;
+  background: rgba(201, 162, 74, .08);
+  color: var(--texto); font-size: .9rem; line-height: 1.4;
+}
+.agenda-tolerancia strong { color: var(--ouro-claro); }
+.agenda-tolerancia .ic { flex: none; margin-top: .1rem; color: var(--ouro-claro); }
 
 /* resumo: o comprovante do agendamento, sempre à vista */
 .agenda-resumo {
