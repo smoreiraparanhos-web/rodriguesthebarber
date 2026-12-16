@@ -1,7 +1,9 @@
-// Conversa com o banco da agenda. O site só usa duas funções do banco:
+// Conversa com o banco da agenda. O site só usa estas funções do banco:
 //   agenda_publica: o que está ocupado (sem nomes), a duração de cada serviço e o expediente;
-//   reservar:       cria a reserva. O banco confere tudo de novo, porque qualquer um pode chamá-lo.
-// Sem biblioteca: são dois pedidos HTTP, e o site continua sem código de terceiros.
+//   reservar:       cria a reserva. O banco confere tudo de novo, porque qualquer um pode chamá-lo;
+//   meus_horarios, desmarcar e remarcar: o cliente cuida do próprio horário, com o número de
+//                   pedido (uuid) que só ficou guardado no aparelho dele.
+// Sem biblioteca: são pedidos HTTP simples, e o site continua sem código de terceiros.
 
 import { SUPABASE } from './config.js?v=47';
 
@@ -74,14 +76,32 @@ function novoPedido() {
 
 // Um pedido por tentativa de reserva: se a resposta se perder e o cliente tocar de novo,
 // o banco reconhece o mesmo pedido e não cria uma segunda reserva.
+const inicioTexto = (data, min) => `${data}T${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}:00`;
+
+// O pedido fica junto da função (reservar.pedido): é ele que o aparelho guarda para depois
+// desmarcar ou remarcar.
 export function criarReserva() {
   const pedido = novoPedido();
-  return ({ nome, telefone, servico, data, min, isca }) => chamar('reservar', {
+  const reservar = ({ nome, telefone, servico, data, min, isca }) => chamar('reservar', {
     p_pedido: pedido,
     p_nome: nome,
     p_telefone: telefone,
     p_servico: servico,
-    p_inicio: `${data}T${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}:00`,
+    p_inicio: inicioTexto(data, min),
     p_isca: isca,
   });
+  reservar.pedido = pedido;
+  return reservar;
 }
+
+// horários deste aparelho que ainda vão acontecer: [{ pedido, codigo, nome, servico, data, min, fimMin }]
+export async function meusHorarios(pedidos) {
+  if (!pedidos.length) return [];
+  const lista = await chamar('meus_horarios', { p_pedidos: pedidos });
+  return (lista || []).map((h) => {
+    const a = separar(h.inicio);
+    return { pedido: h.pedido, codigo: h.codigo, nome: h.nome, servico: h.servico, data: a.data, min: a.min, fimMin: separar(h.fim).min };
+  });
+}
+export const desmarcar = (pedido) => chamar('desmarcar', { p_pedido: pedido });
+export const remarcar = (pedido, data, min) => chamar('remarcar', { p_pedido: pedido, p_inicio: inicioTexto(data, min) });

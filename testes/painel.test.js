@@ -163,6 +163,19 @@ test('reserva do site já chega marcada: selo de nova, sem botão de confirmar; 
   assert.match($('resumo-dia').textContent, /^1 cliente ·/);
 });
 
+test('o que o cliente mudou pelo site aparece no painel: remarcada mostra o horário antigo, desmarcada mostra quem desmarcou', async () => {
+  banco.reservas.push(
+    { id: 5, codigo: 5, nome: 'Rafa', telefone: '51944443333', servico: 'Corte do jaca', inicio: '2026-12-14T16:00:00', fim: '2026-12-14T16:30:00', status: 'confirmado', origem: 'site', visto_em: null, remarcado_de: '2026-12-14T15:00:00' },
+    { id: 6, codigo: 6, nome: 'Léo', telefone: '51933332222', servico: 'Corte do jaca', inicio: '2026-12-14T17:00:00', fim: '2026-12-14T17:30:00', status: 'cancelado', origem: 'site', visto_em: null, cancelado_por: 'cliente' });
+  await abrir({ logado: true });
+  const rafa = document.querySelector('#lista-dia li[data-id="5"]').querySelector('.item-selos').textContent;
+  assert.match(rafa, /^Remarcada/);
+  assert.match(rafa, /Era seg, 14\/12 às 15h/);
+  const leo = document.querySelector('#lista-dia li[data-id="6"]').querySelector('.item-selos').textContent;
+  assert.match(leo, /Cliente desmarcou/);
+  assert.doesNotMatch(leo, /^Nova/);
+});
+
 test('marcar cliente: horários ocupados aparecem bloqueados e o pedido vai certo', async () => {
   await abrir({ logado: true });
   clicar($('abrir-marcar'));

@@ -111,7 +111,7 @@ test('serviço mais longo só aparece onde cabe inteiro', async () => {
   assert.ok(!horas.includes('19:00') && horas.includes('18:30')); // termina até as 20h
 });
 
-test('reserva: um toque em Marcar ocupa o horário e já abre a mensagem para o Tiago', async () => {
+test('reserva: um toque em Confirmar agendamento ocupa o horário e já abre a mensagem para o Tiago', async () => {
   navegou.length = 0;
   abrirPagina();
   await iniciarAgenda();
@@ -119,6 +119,7 @@ test('reserva: um toque em Marcar ocupa o horário e já abre a mensagem para o 
   clicar(dia('2026-12-15'));
   clicar(hora('14:00'));
   assert.equal($('agenda-reservar').getAttribute('aria-disabled'), 'false');
+  assert.equal($('agenda-reservar-txt').textContent, 'Confirmar agendamento');
   await enviarFormulario();
   const r = chamadas.find((c) => c.funcao === 'reservar');
   assert.equal(r.corpo.p_inicio, '2026-12-15T14:00:00');
@@ -142,8 +143,10 @@ test('reserva: um toque em Marcar ocupa o horário e já abre a mensagem para o 
   assert.match(paraTiago, /Olá, Tiago! 👋 Acabei de marcar pelo site\.\n\n🔖 Pedido nº 4321\n💈 Serviço: Corte do jaca/);
   assert.match(paraTiago, /🙋 Nome: João da Silva/);
   assert.match($('agenda-feito').textContent, /Enviar para o Tiago no WhatsApp/);
-  // e o outro link do comprovante é para remarcar ou cancelar
-  assert.match(decodeURIComponent($('feito-whats').href), /preciso remarcar ou cancelar\.\n\n🔖 Pedido nº 4321/);
+  assert.match($('agenda-feito').textContent, /Agendamento confirmado/);
+  // e o comprovante já oferece remarcar ou desmarcar, com o pedido guardado neste aparelho
+  assert.ok(visivel($('feito-mudar')));
+  assert.deepEqual(JSON.parse(localStorage.getItem('rodrigues-pedidos')), [r.corpo.p_pedido]);
   assert.match($('feito-calendario').href, /^blob:/);
   // a agenda não é recarregada por baixo do comprovante (antes, o resumo voltava a "Escolha o horário")
   assert.equal(chamadas.filter((c) => c.funcao === 'agenda_publica').length, 1);
@@ -282,4 +285,114 @@ test('textos pedidos pelo Tiago: tolerância à vista antes do botão, sem "crin
   assert.equal(texto.match(/surpresa/gi)?.length, 1, '"surpresa" só na abertura da tabela de preços');
   assert.match(doc.querySelector('.recado-grito').textContent, /Tá na hora de alinhar o visual\./);
   assert.match(doc.querySelector('.cafe-desc').textContent, /café com canela/);
+});
+
+
+// ---------- o cliente cuida do próprio horário ----------
+const PEDIDO = '0f1e2d3c-4b5a-4968-8776-655443322110';
+const MEU = { pedido: PEDIDO, codigo: 12, nome: 'João da Silva', servico: 'Corte do jaca', inicio: '2026-12-15T14:00:00', fim: '2026-12-15T14:30:00' };
+function comMeuHorario(extra = () => null) {
+  responder = (f, corpo) => extra(f, corpo) || (f === 'agenda_publica'
+    ? { status: 200, json: { ocupados: [{ inicio: MEU.inicio, fim: MEU.fim }], duracoes: {}, expediente: {} } }
+    : f === 'meus_horarios' ? { status: 200, json: [MEU] }
+    : { status: 200, json: {} });
+  abrirPagina();
+  localStorage.setItem('rodrigues-pedidos', JSON.stringify([PEDIDO]));
+}
+const botaoMeu = (acao) => document.querySelector(`#agenda-meus [data-meu-acao="${acao}"]`);
+
+test('quem marcou neste aparelho vê o horário no topo da agenda, com Remarcar e Desmarcar', async () => {
+  comMeuHorario();
+  await iniciarAgenda();
+  const pedido = chamadas.find((c) => c.funcao === 'meus_horarios');
+  assert.deepEqual(pedido.corpo, { p_pedidos: [PEDIDO] });
+  assert.ok(visivel($('agenda-meus')));
+  assert.match($('agenda-meus').textContent, /Seu horário marcado/);
+  assert.match($('agenda-meus').textContent, /Corte do jaca.*amanhã, terça, 15\/12 às 14h.*Pedido nº 12/);
+  assert.ok(botaoMeu('remarcar') && botaoMeu('desmarcar'));
+});
+
+test('sem horário guardado no aparelho, o quadro não aparece e o banco nem é consultado', async () => {
+  abrirPagina();
+  await iniciarAgenda();
+  assert.ok($('agenda-meus').hidden);
+  assert.ok(!chamadas.some((c) => c.funcao === 'meus_horarios'));
+});
+
+test('desmarcar: pergunta uma vez, libera o horário e abre o aviso para o Tiago', async () => {
+  comMeuHorario((f) => f === 'desmarcar' && { status: 200, json: { codigo: 12, status: 'cancelado', pelo_cliente: true } });
+  navegou.length = 0;
+  await iniciarAgenda();
+  clicar(botaoMeu('desmarcar'));
+  assert.ok(!chamadas.some((c) => c.funcao === 'desmarcar')); // ainda não: falta o "Sim"
+  assert.match($('agenda-meus').textContent, /Desmarcar mesmo\?/);
+  clicar(botaoMeu('voltar'));
+  assert.ok(botaoMeu('desmarcar'));
+  clicar(botaoMeu('desmarcar'));
+  clicar(botaoMeu('sim'));
+  await new Promise((r) => setImmediate(r));
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(chamadas.find((c) => c.funcao === 'desmarcar').corpo, { p_pedido: PEDIDO });
+  assert.equal(navegou.length, 1);
+  const aviso = decodeURIComponent(navegou[0]);
+  assert.match(aviso, /^https:\/\/api\.whatsapp\.com\/send\?phone=5551994659011&text=/);
+  assert.match(aviso, /Precisei desmarcar meu horário pelo site\. Ele já está livre na agenda\.\n\n🔖 Pedido nº 12\n💈 Serviço: Corte do jaca\n📅 Dia: amanhã, terça, 15\/12 às 14h/);
+  assert.match($('agenda-meus').textContent, /Horário desmarcado/);
+  assert.equal(document.querySelector('#agenda-meus .agenda-enviar').href, navegou[0]);
+  assert.deepEqual(JSON.parse(localStorage.getItem('rodrigues-pedidos')), []);
+  assert.equal(chamadas.filter((c) => c.funcao === 'agenda_publica').length, 2); // a agenda recarrega com o horário livre
+});
+
+test('desmarcar sem conexão: avisa e oferece falar com o Tiago, sem tirar o horário da tela', async () => {
+  comMeuHorario((f) => f === 'desmarcar' && new Error('sem rede'));
+  navegou.length = 0;
+  await iniciarAgenda();
+  clicar(botaoMeu('desmarcar'));
+  clicar(botaoMeu('sim'));
+  await new Promise((r) => setImmediate(r));
+  await new Promise((r) => setImmediate(r));
+  assert.equal(navegou.length, 0);
+  assert.match($('agenda-meus').textContent, /Não conseguimos falar com a agenda agora/);
+  assert.match(decodeURIComponent(document.querySelector('#agenda-meus .agenda-erro a').href), /preciso remarcar ou cancelar/);
+  assert.deepEqual(JSON.parse(localStorage.getItem('rodrigues-pedidos')), [PEDIDO]);
+});
+
+test('remarcar: mesmo serviço, sem pedir nome de novo, e o aviso diz o horário de antes e o novo', async () => {
+  comMeuHorario((f) => f === 'remarcar' && { status: 200, json: { codigo: 12, inicio: '2026-12-15T14:30:00', fim: '2026-12-15T15:00:00', antes: MEU.inicio } });
+  navegou.length = 0;
+  await iniciarAgenda();
+  clicar(botaoMeu('remarcar'));
+  assert.ok($('agenda').classList.contains('remarcando'));
+  assert.match($('agenda-meus').textContent, /Remarcando Corte do jaca/);
+  // o dia do horário já vem marcado, e o horário dele mesmo conta como livre
+  assert.equal(document.querySelector('.dia-opcao[aria-pressed="true"]').dataset.data, '2026-12-15');
+  assert.ok(horasVisiveis().includes('14:00'));
+  assert.equal($('agenda-reservar-txt').textContent, 'Escolha o horário');
+  clicar(hora('14:30'));
+  assert.equal($('agenda-reservar-txt').textContent, 'Remarcar para este horário');
+  const form = $('agenda-form');
+  form.dispatchEvent(new window.Event('submit', { cancelable: true }));
+  await new Promise((r) => setImmediate(r));
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(chamadas.find((c) => c.funcao === 'remarcar').corpo, { p_pedido: PEDIDO, p_inicio: '2026-12-15T14:30:00' });
+  assert.ok(!chamadas.some((c) => c.funcao === 'reservar'));
+  assert.ok(visivel($('agenda-feito')));
+  assert.equal($('feito-titulo').textContent, 'Horário remarcado');
+  assert.match($('feito-sub').textContent, /de antes \(amanhã, terça, 15\/12 às 14h\) já está livre/);
+  assert.equal($('feito-hora').textContent, '14h30');
+  assert.equal(navegou.length, 1);
+  const aviso = decodeURIComponent(navegou[0]);
+  assert.match(aviso, /Remarquei meu horário pelo site\.\n\n🔖 Pedido nº 12\n💈 Serviço: Corte do jaca\n↩️ Antes: amanhã, terça, 15\/12 às 14h\n📅 Agora: amanhã, terça, 15\/12 às 14h30\n🙋 Nome: João da Silva/);
+  assert.ok(!$('agenda').classList.contains('remarcando'));
+});
+
+test('desistir de remarcar volta a agenda ao normal', async () => {
+  comMeuHorario();
+  await iniciarAgenda();
+  clicar(botaoMeu('remarcar'));
+  clicar(botaoMeu('desistir'));
+  assert.ok(!$('agenda').classList.contains('remarcando'));
+  assert.ok(!$('agenda-servicos').inert);
+  assert.ok(!horasVisiveis().includes('14:00')); // o horário dele volta a contar como ocupado
+  assert.match($('agenda-meus').textContent, /Seu horário marcado/);
 });

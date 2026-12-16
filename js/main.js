@@ -1,11 +1,11 @@
 // Rodrigues TheBarber: ponto de entrada. Cada módulo cuida de uma parte da página.
 // O agendamento reserva no banco quando js/config.js está preenchido; senão, segue pelo WhatsApp.
 
-import { prepararLinksAgendamento } from './whatsapp.js?v=60';
+import { prepararLinksAgendamento } from './whatsapp.js?v=62';
 import { iniciarHorario } from './horario.js?v=42';
 import { iniciarGaleria } from './galeria.js?v=45';
 import { iniciarMapa } from './mapa.js?v=42';
-import { iniciarAgenda } from './agenda.js?v=60';
+import { iniciarAgenda } from './agenda.js?v=62';
 import { iniciarEfeitos } from './efeitos.js?v=42';
 import { iniciarPrecos } from './precos.js?v=42';
 

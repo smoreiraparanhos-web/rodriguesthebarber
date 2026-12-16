@@ -286,3 +286,85 @@ test('atualização de um banco antigo: pedidos esperando viram confirmados e na
   assert.equal(funcoes, 1); // a versão antiga, de 4 campos, saiu
   await velho.close();
 });
+
+// ---------- o cliente cuida do próprio horário pelo site ----------
+const meus = (pedidos) => como('anon', null, 'select public.meus_horarios($1::uuid[]) as r', [pedidos]).then((x) => x.rows[0].r);
+const desmarcar = (pedido) => como('anon', null, 'select public.desmarcar($1) as r', [pedido]).then((x) => x.rows[0].r);
+const remarcar = (pedido, inicio) => como('anon', null, 'select public.remarcar($1, $2::timestamp) as r', [pedido, inicio]).then((x) => x.rows[0].r);
+
+test('o aparelho que marcou vê o próprio horário; quem não tem o pedido não vê nada', async () => {
+  const pedido = randomUUID();
+  const r = await reservar('2026-12-22 09:00', { pedido, tel: '51955550001', nome: 'Carlos Lima' });
+  const lista = await meus([pedido, randomUUID()]);
+  assert.equal(lista.length, 1);
+  assert.deepEqual(lista[0], { pedido, codigo: r.codigo, nome: 'Carlos Lima', servico: 'Corte infantil', inicio: '2026-12-22T09:00:00', fim: '2026-12-22T09:30:00' });
+  assert.deepEqual(await meus([randomUUID()]), []);
+});
+
+test('cliente desmarca: o horário volta para o site e o painel sabe que foi ele', async () => {
+  const pedido = randomUUID();
+  await reservar('2026-12-22 10:00', { pedido, tel: '51955550002' });
+  const d = await desmarcar(pedido);
+  assert.equal(d.status, 'cancelado');
+  assert.equal(d.pelo_cliente, true);
+  const [linha] = (await db.query('select status, cancelado_por from agendamentos where pedido = $1', [pedido])).rows;
+  assert.deepEqual(linha, { status: 'cancelado', cancelado_por: 'cliente' });
+  assert.deepEqual(await meus([pedido]), []);
+  // o horário ficou livre: outra pessoa marca
+  await reservar('2026-12-22 10:00', { tel: '51955550003' });
+  // desmarcar de novo (resposta perdida no celular) não dá erro nem muda nada
+  assert.equal((await desmarcar(pedido)).status, 'cancelado');
+  await falha(desmarcar(randomUUID()), /Não encontramos/);
+});
+
+test('cliente remarca para um horário livre, com o mesmo pedido, e o Tiago vê como novo', async () => {
+  const pedido = randomUUID();
+  const r = await reservar('2026-12-22 11:00', { pedido, tel: '51955550004' });
+  await db.query('update agendamentos set visto_em = now() where pedido = $1', [pedido]);
+  const n = await remarcar(pedido, '2026-12-23 15:30');
+  assert.deepEqual(n, { codigo: r.codigo, inicio: '2026-12-23T15:30:00', fim: '2026-12-23T16:00:00', antes: '2026-12-22T11:00:00' });
+  const [linha] = (await db.query('select status, inicio, remarcado_de, visto_em from agendamentos where pedido = $1', [pedido])).rows;
+  assert.equal(linha.status, 'confirmado');
+  assert.equal(linha.visto_em, null);
+  assert.equal(new Date(linha.remarcado_de).toISOString().slice(0, 16), '2026-12-22T11:00');
+  // o horário antigo ficou livre
+  await reservar('2026-12-22 11:00', { tel: '51955550005' });
+  // meia hora para frente, cruzando com o próprio horário, também pode
+  assert.equal((await remarcar(pedido, '2026-12-23 16:00')).inicio, '2026-12-23T16:00:00');
+});
+
+test('remarcar segue as regras de reservar e não toma horário de ninguém', async () => {
+  const pedido = randomUUID();
+  await reservar('2026-12-22 13:00', { pedido, tel: '51955550006' });
+  await reservar('2026-12-22 14:00', { tel: '51955550007' });
+  await falha(remarcar(pedido, '2026-12-22 14:00'), /acabou de marcar/);
+  await falha(remarcar(pedido, '2026-12-22 14:15'), /horário da lista/);
+  await falha(remarcar(pedido, '2026-12-14 10:00'), /já passou/);
+  await falha(remarcar(pedido, '2026-12-25 10:00'), /não atende/); // Natal
+  await falha(remarcar(randomUUID(), '2026-12-22 15:00'), /Não encontramos/);
+  // continua no horário de antes
+  assert.equal((await meus([pedido]))[0].inicio, '2026-12-22T13:00:00');
+  await desmarcar(pedido);
+  await falha(remarcar(pedido, '2026-12-22 15:00'), /foi cancelado/);
+});
+
+test('horário que já começou não se desmarca nem remarca pelo site', async () => {
+  const pedido = randomUUID();
+  await reservar('2026-12-15 09:00', { pedido, tel: '51955550008' });
+  await db.exec(`create or replace function public.agora_local() returns timestamp language sql stable as $$ select '2026-12-15 09:10'::timestamp $$;`);
+  try {
+    await falha(desmarcar(pedido), /já começou/);
+    await falha(remarcar(pedido, '2026-12-16 15:00'), /já começou/);
+  } finally {
+    await db.exec(`create or replace function public.agora_local() returns timestamp language sql stable as $$ select '${AGORA}'::timestamp $$;`);
+  }
+});
+
+test('o painel continua sem poder mudar o horário, mesmo com o remarcar existindo', async () => {
+  const pedido = randomUUID();
+  // direto no banco: o site já chegou ao limite de reservas por hora nestes testes
+  await db.query(`insert into agendamentos (pedido, nome, telefone, servico, inicio, fim) values ($1, 'Ana Souza', '51955550009', 'Corte infantil', '2026-12-22 16:00', '2026-12-22 16:30')`, [pedido]);
+  await falha(como('authenticated', TIAGO, `update agendamentos set inicio = '2026-12-22 17:00' where pedido = $1`, [pedido]), /permission denied|Só o status/);
+  // e quem não é a função remarcar não liga a chave por fora
+  await falha(db.query(`update agendamentos set inicio = '2026-12-22 17:00', fim = '2026-12-22 17:30' where pedido = $1`, [pedido]), /Só o status/);
+});

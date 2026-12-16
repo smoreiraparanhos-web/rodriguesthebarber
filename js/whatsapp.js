@@ -60,12 +60,13 @@ export function linkAgendamento(dados) {
 //
 //   🔖 Pedido nº 427
 //   ...
-function linkComPedido(abertura, { codigo, servico = '', dia = '', horario = '', nome = '' }) {
+function linkComPedido(abertura, { codigo, servico = '', dia = '', horario = '', nome = '', antes = '' }) {
   if (!/^\d{12,13}$/.test(NUMERO_WHATSAPP)) throw new Error('Número do WhatsApp inválido.');
   const linhas = [
     codigo && `🔖 Pedido nº ${Number(codigo)}`,
     limpar(servico) && `💈 Serviço: ${limpar(servico)}`,
-    limpar(dia) && `📅 Dia: ${limpar(dia)}`,
+    limpar(antes) && `↩️ Antes: ${limpar(antes)}`,
+    limpar(dia) && `📅 ${limpar(antes) ? 'Agora' : 'Dia'}: ${limpar(dia)}`,
     limpar(horario) && `🕐 Horário: ${limpar(horario)}`,
     limpar(nome) && `🙋 Nome: ${limpar(nome)}`,
   ].filter(Boolean);
@@ -82,6 +83,11 @@ export const linkRemarcar = (dados) => linkComPedido('Olá! 👋 Marquei pelo si
 //   🔖 Pedido nº 427
 //   ...
 export const linkReservaFeita = (dados) => linkComPedido('Olá, Tiago! 👋 Acabei de marcar pelo site.', dados);
+
+// O cliente desmarcou ou remarcou pelo site: o horário já mudou na agenda e esta mensagem
+// é o aviso para o Tiago, do mesmo jeito.
+export const linkDesmarcado = (dados) => linkComPedido('Olá, Tiago! 👋 Precisei desmarcar meu horário pelo site. Ele já está livre na agenda.', dados);
+export const linkRemarcado = (dados) => linkComPedido('Olá, Tiago! 👋 Remarquei meu horário pelo site.', dados);
 
 export function prepararLinksAgendamento(raiz = document) {
   for (const link of raiz.querySelectorAll('a[data-agendar]')) {
