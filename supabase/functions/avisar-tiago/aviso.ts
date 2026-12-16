@@ -7,7 +7,7 @@
 //  2. WhatsApp pela API oficial da Meta, se um dia for configurado;
 //  3. e-mail pelo Resend, como registro e reserva caso o celular falhe.
 
-import { enviarPush, type Inscricao, type Vapid } from './webpush.ts';
+import { enviarPush, gerarVapid, type Inscricao, type Vapid } from './webpush.ts';
 
 export type Reserva = {
   codigo: number;
@@ -106,6 +106,36 @@ export function dadosDaNotificacao(r: Reserva) {
   };
 }
 
+// O par VAPID mora na tabela chave_aviso, que só o servidor lê. Na primeira vez a função
+// cria o par e guarda; se duas chamadas criarem ao mesmo tempo, fica a primeira gravada e
+// as duas leem a mesma. VAPID_PUBLICA e VAPID_PRIVADA, se existirem como segredos, valem antes.
+export async function chaveVapid(env: Ambiente, f: Fetch = fetch): Promise<Vapid> {
+  const contato = env('VAPID_CONTATO') || 'https://rodriguesthebarber.com.br';
+  if (env('VAPID_PUBLICA') && env('VAPID_PRIVADA')) return { publica: env('VAPID_PUBLICA')!, privada: env('VAPID_PRIVADA')!, contato };
+  const base = env('SUPABASE_URL');
+  const cabecalho = cabecalhoSecreto(env);
+  if (!base || !cabecalho) throw new Error('sem SUPABASE_URL ou chave secreta para ler a chave dos avisos');
+  const tabela = `${base}/rest/v1/chave_aviso`;
+  const ler = async () => {
+    const resposta = await f(`${tabela}?select=publica,privada&id=eq.1`, { headers: cabecalho });
+    if (!resposta.ok) throw new Error(`Chave dos avisos respondeu ${resposta.status}: ${(await resposta.text()).slice(0, 200)}`);
+    return (JSON.parse(await resposta.text()) as { publica: string; privada: string }[])[0];
+  };
+  let par = await ler();
+  if (!par) {
+    const novo = await gerarVapid();
+    const gravar = await f(tabela, {
+      method: 'POST',
+      headers: { ...cabecalho, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' },
+      body: JSON.stringify({ id: 1, ...novo }),
+    });
+    if (!gravar.ok) throw new Error(`Gravar a chave dos avisos respondeu ${gravar.status}: ${(await gravar.text()).slice(0, 200)}`);
+    par = await ler();
+    if (!par) throw new Error('a chave dos avisos não ficou gravada');
+  }
+  return { ...par, contato };
+}
+
 async function porCelular(r: Reserva, env: Ambiente, f: Fetch) {
   const base = env('SUPABASE_URL');
   const cabecalho = cabecalhoSecreto(env);
@@ -114,7 +144,8 @@ async function porCelular(r: Reserva, env: Ambiente, f: Fetch) {
   const resposta = await f(`${tabela}?select=endpoint,p256dh,auth`, { headers: cabecalho });
   if (!resposta.ok) throw new Error(`Lista de celulares respondeu ${resposta.status}: ${(await resposta.text()).slice(0, 200)}`);
   const celulares = JSON.parse(await resposta.text()) as Inscricao[];
-  const vapid: Vapid = { publica: env('VAPID_PUBLICA')!, privada: env('VAPID_PRIVADA')!, contato: env('VAPID_CONTATO') || 'mailto:agenda@rodriguesthebarber.com.br' };
+  if (!celulares.length) return { entregues: 0, erros: ['nenhum celular com avisos ligados'] };
+  const vapid = await chaveVapid(env, f);
   const dados = dadosDaNotificacao(r);
   let entregues = 0;
   const erros: string[] = [];
@@ -129,7 +160,6 @@ async function porCelular(r: Reserva, env: Ambiente, f: Fetch) {
       } else erros.push(`celular respondeu ${status}`);
     } catch (e) { erros.push(`celular: ${(e as Error).message}`); }
   }
-  if (!celulares.length) erros.push('nenhum celular com avisos ligados');
   return { entregues, erros };
 }
 
@@ -137,7 +167,8 @@ async function porCelular(r: Reserva, env: Ambiente, f: Fetch) {
 // função) quando nenhum aviso chegou a lugar nenhum.
 export async function avisar(r: Reserva, env: Ambiente, f: Fetch = fetch) {
   if (r.origem !== 'site') return { enviado: 'nada', motivo: 'marcado pelo painel' };
-  const temCelular = ['VAPID_PUBLICA', 'VAPID_PRIVADA'].every((n) => env(n));
+  // no Supabase a função sempre tem SUPABASE_URL e a chave secreta: dá para avisar no celular
+  const temCelular = Boolean(env('SUPABASE_URL') && cabecalhoSecreto(env));
   const temWhats = ['WHATSAPP_TOKEN', 'WHATSAPP_PHONE_ID', 'TIAGO_WHATSAPP'].every((n) => env(n));
   const temEmail = ['RESEND_API_KEY', 'AVISO_EMAIL_DE', 'AVISO_EMAIL_PARA'].every((n) => env(n));
   if (!temCelular && !temWhats && !temEmail) return { enviado: 'nada', motivo: 'nenhum aviso configurado' };

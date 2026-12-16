@@ -114,16 +114,12 @@ Ele não apaga reservas. Na versão de dezembro de 2026 ele: passa as reservas "
 Usa a notificação do próprio navegador (Web Push), sem WhatsApp, sem número e sem custo. Chega mesmo
 com o painel fechado. No iPhone (iOS 16.4 ou mais novo), o painel precisa estar na Tela de Início.
 
-1. Gere um par de chaves VAPID (uma vez só). Com Node 20 ou mais novo:
-   ```
-   node -e "const {publicKey,privateKey}=require('crypto').generateKeyPairSync('ec',{namedCurve:'P-256'});const p=publicKey.export({format:'jwk'}),k=privateKey.export({format:'jwk'});console.log('PUBLICA',Buffer.concat([Buffer.from([4]),Buffer.from(p.x,'base64url'),Buffer.from(p.y,'base64url')]).toString('base64url'));console.log('PRIVADA',k.d)"
-   ```
-2. A chave **PUBLICA** vai em `js/config.js`, em `AVISOS.vapidPublica`. A **PRIVADA** vai só nos
-   segredos da função, nunca no repositório:
-   ```
-   supabase secrets set VAPID_PUBLICA=... VAPID_PRIVADA=... VAPID_CONTATO=mailto:seu-email
-   supabase functions deploy avisar-tiago --no-verify-jwt
-   ```
+1. Publique a função `avisar-tiago` (`supabase functions deploy avisar-tiago --no-verify-jwt`).
+   Ela mesma cria o par de chaves VAPID na primeira vez e guarda na tabela `chave_aviso`, que só o
+   servidor lê. A chave privada nunca passa por chat, e-mail ou site de terceiros.
+2. Abra o endereço da função no navegador (`https://SEU-PROJETO.supabase.co/functions/v1/avisar-tiago`).
+   Ele mostra só a chave **pública**, que vai em `js/config.js`, em `AVISOS.vapidPublica`.
+   (Quem preferir pode pôr `VAPID_PUBLICA` e `VAPID_PRIVADA` nos segredos da função: eles valem antes da tabela.)
 3. Configure o webhook como no item 3 do aviso por e-mail, logo abaixo (se ainda não existir).
 4. No celular do Tiago, abra o painel (no iPhone, pela Tela de Início), toque em **Receber aviso
    neste celular** e permita as notificações. Cada celular liga o seu.

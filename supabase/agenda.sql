@@ -184,15 +184,33 @@ create table if not exists public.avisos_celular (
 );
 alter table public.avisos_celular enable row level security;
 
+-- Par de chaves VAPID da barbearia (o "crachá" dos avisos no celular). Quem cria é a
+-- própria função avisar-tiago, na primeira vez que precisa; a chave privada nunca passa
+-- por chat, e-mail ou site de terceiros. Sem política de RLS e sem permissão para anon e
+-- authenticated: só a chave secreta do servidor, que a função usa, lê esta tabela.
+-- Apagar a linha troca o par e obriga a ligar os avisos de novo no celular.
+create table if not exists public.chave_aviso (
+  id smallint primary key default 1 check (id = 1),
+  publica text not null check (length(publica) = 87),
+  privada text not null check (length(privada) = 43),
+  criada_em timestamptz not null default now()
+);
+alter table public.chave_aviso enable row level security;
+
 -- ---------- permissões ----------
 -- O Supabase dá acesso às tabelas do schema public para anon e authenticated
 -- por padrão; aqui tiramos tudo e devolvemos só o necessário. A RLS é a
 -- segunda barreira: mesmo com permissão, só passa quem é admin.
-revoke all on public.admins, public.expediente, public.duracoes, public.bloqueios, public.agendamentos, public.avisos_celular from anon, authenticated;
+revoke all on public.admins, public.expediente, public.duracoes, public.bloqueios, public.agendamentos, public.avisos_celular, public.chave_aviso from anon, authenticated;
 grant select on public.admins, public.expediente to authenticated;
 grant select, insert, update, delete on public.duracoes, public.bloqueios to authenticated;
 grant select, update (status) on public.agendamentos to authenticated;
 grant select, insert, update, delete on public.avisos_celular to authenticated;
+-- a função avisar-tiago entra com a chave secreta (papel service_role): lê os celulares,
+-- apaga inscrição morta e lê ou cria o par de chaves dos avisos. Projetos novos do
+-- Supabase não dão essa permissão sozinhos em tabela nova.
+grant select, delete on public.avisos_celular to service_role;
+grant select, insert on public.chave_aviso to service_role;
 
 drop policy if exists admin_le on public.admins;
 create policy admin_le on public.admins for select to authenticated using (user_id = auth.uid());

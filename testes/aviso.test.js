@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPublicKey, verify } from 'node:crypto';
-import { avisar, variaveis, textoDoAviso, mesmoSegredo, dadosDaNotificacao } from '../supabase/functions/avisar-tiago/aviso.ts';
+import { avisar, variaveis, textoDoAviso, mesmoSegredo, dadosDaNotificacao, chaveVapid } from '../supabase/functions/avisar-tiago/aviso.ts';
 import { cifrar, assinaturaVapid, paraB64u, deB64u } from '../supabase/functions/avisar-tiago/webpush.ts';
 
 const reserva = { codigo: 427, nome: 'João\nPedro   da Silva', telefone: '51977771234', servico: 'Corte do jaca', inicio: '2026-12-15T14:30:00', origem: 'site' };
@@ -135,4 +135,52 @@ test('nenhum celular inscrito e nada mais configurado: erro nos registros', asyn
   const f = async () => ({ ok: true, status: 200, text: async () => '[]' });
   const env = { SUPABASE_URL: 'https://proj.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'antiga', VAPID_PUBLICA: vapid.publica, VAPID_PRIVADA: vapid.privada };
   await assert.rejects(avisar(reserva, amb(env), f), /nenhum celular com avisos ligados/);
+});
+
+test('sem chave guardada, a função cria o par uma vez, grava na tabela fechada e usa o que ficou gravado', async () => {
+  let guardada = null;
+  const chamadas = [];
+  const f = async (url, op = {}) => {
+    chamadas.push({ url, op });
+    if (url === 'https://proj.supabase.co/rest/v1/chave_aviso?select=publica,privada&id=eq.1') {
+      return { ok: true, status: 200, text: async () => JSON.stringify(guardada ? [guardada] : []) };
+    }
+    if (url === 'https://proj.supabase.co/rest/v1/chave_aviso' && op.method === 'POST') {
+      const { id, publica, privada } = JSON.parse(op.body);
+      if (!guardada) guardada = { publica, privada }; // ignore-duplicates: a primeira fica
+      assert.equal(id, 1);
+      return { ok: true, status: 201, text: async () => '' };
+    }
+    throw new Error(`chamada inesperada ${url}`);
+  };
+  const env = amb({ SUPABASE_URL: 'https://proj.supabase.co', SUPABASE_SECRET_KEYS: JSON.stringify({ default: 'sb_secret_x' }) });
+  const primeira = await chaveVapid(env, f);
+  assert.equal(primeira.publica.length, 87);
+  assert.equal(primeira.privada.length, 43);
+  assert.equal(primeira.contato, 'https://rodriguesthebarber.com.br');
+  const post = chamadas.find((c) => c.op.method === 'POST').op;
+  assert.equal(post.headers.apikey, 'sb_secret_x');
+  assert.match(post.headers.Prefer, /resolution=ignore-duplicates/);
+  // a chave criada assina de verdade
+  const cab = await assinaturaVapid('https://web.push.apple.com/x', primeira);
+  assert.match(cab, new RegExp(`k=${primeira.publica}$`));
+  // segunda vez: só lê, não cria outra
+  const antes = chamadas.length;
+  const segunda = await chaveVapid(env, f);
+  assert.deepEqual([segunda.publica, segunda.privada], [primeira.publica, primeira.privada]);
+  assert.equal(chamadas.length, antes + 1);
+});
+
+test('sem celular inscrito, nem mexe na chave; o e-mail segue indo', async () => {
+  const chamadas = [];
+  const f = async (url, op = {}) => {
+    chamadas.push(url);
+    if (url.includes('/avisos_celular?select=')) return { ok: true, status: 200, text: async () => '[]' };
+    return { ok: true, status: 200, text: async () => '' };
+  };
+  const env = { SUPABASE_URL: 'https://proj.supabase.co', SUPABASE_SECRET_KEYS: JSON.stringify({ default: 'k' }), ...email };
+  const r = await avisar(reserva, amb(env), f);
+  assert.equal(r.enviado, 'email');
+  assert.equal(r.celulares, 0);
+  assert.ok(!chamadas.some((u) => u.includes('chave_aviso')));
 });

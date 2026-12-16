@@ -7,7 +7,7 @@
 //  2. Para avisar, a função cifra a mensagem com essas chaves (RFC 8291, só o celular dele
 //     consegue ler) e manda para esse endereço.
 //  3. A função se identifica com a chave VAPID (RFC 8292): um par de chaves da barbearia.
-//     A pública fica no site (js/config.js), a privada só nos segredos do Supabase.
+//     A pública fica no site (js/config.js); a privada, só na tabela chave_aviso, que só o servidor lê.
 
 export type Inscricao = { endpoint: string; p256dh: string; auth: string };
 export type Vapid = { publica: string; privada: string; contato: string };
@@ -36,6 +36,14 @@ const juntar = (...partes: Uint8Array[]) => {
 async function hmac(chave: Uint8Array, dados: Uint8Array) {
   const k = await subtle.importKey('raw', chave, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return new Uint8Array(await subtle.sign('HMAC', k, dados));
+}
+
+// Par novo, no formato guardado: pública "crua" (65 bytes) e privada (o "d" do JWK), em base64url.
+export async function gerarVapid() {
+  const par = await subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']) as CryptoKeyPair;
+  const publica = paraB64u(new Uint8Array(await subtle.exportKey('raw', par.publicKey)));
+  const { d } = await subtle.exportKey('jwk', par.privateKey);
+  return { publica, privada: d as string };
 }
 
 // ---------- VAPID: o "crachá" da barbearia, um JWT assinado com ES256 ----------
