@@ -9,7 +9,7 @@ import { JSDOM } from 'jsdom';
 import { iniciarVideos } from '../js/videos.js?v=1';
 
 const raiz = new URL('../', import.meta.url);
-const HTML = await readFile(new URL('trabalhos.html', raiz), 'utf8');
+const HTML = await readFile(new URL('index.html', raiz), 'utf8');
 const HEADERS = await readFile(new URL('_headers', raiz), 'utf8');
 
 // abre a página com play/pause de mentira (o jsdom não toca vídeo) e um "olho" controlável

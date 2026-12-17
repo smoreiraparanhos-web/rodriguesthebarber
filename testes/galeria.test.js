@@ -8,7 +8,7 @@ import { readFile, access } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 import { iniciarGaleria } from '../js/galeria.js?v=45';
 
-const HTML = await readFile(new URL('../trabalhos.html', import.meta.url), 'utf8');
+const HTML = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const CSS_TEXTO = await readFile(new URL('../css/style.css', import.meta.url), 'utf8');
 
 let carregando; // fotos pedidas e ainda não carregadas: src -> liberar()
