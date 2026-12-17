@@ -634,7 +634,6 @@ section {
 .servico-nome small { margin-left: .3rem; color: var(--cinza); font-size: .88rem; }
 .servico-linha { flex: 1; min-width: 1rem; border-bottom: 1px dotted rgba(201, 162, 74, .5); transform: translateY(-.25em); }
 .servico-preco { font-family: var(--placa); font-weight: 400; font-size: 1.08em; white-space: nowrap; color: var(--ouro-claro); }
-.servico-preco.combinar { font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 700; color: var(--ouro-claro); }
 .servico-wpp { width: 1.05rem; height: 1.05rem; align-self: center; color: var(--ouro); opacity: .45; transition: opacity .2s; }
 .servico:hover { color: var(--ouro-claro); padding-left: .5rem; }
 .servico:hover .servico-wpp { opacity: 1; }
@@ -1852,8 +1851,7 @@ section {
   bottom: calc(.75rem + env(safe-area-inset-bottom, 0px));
   z-index: 30;
   display: none;
-  grid-template-columns: auto 1fr;
-  gap: .45rem;
+  grid-template-columns: 1fr;
   padding: .4rem;
   border: 1px solid rgba(201, 162, 74, .45);
   border-radius: var(--raio);
@@ -1878,7 +1876,6 @@ section {
   white-space: nowrap;
   text-decoration: none;
 }
-.barra-precos { color: var(--ouro-claro); border: 1px solid rgba(201, 162, 74, .6); }
 .barra-wpp { background: var(--folha); background-size: 200% 100%; color: var(--preto); }
 
 /* ---------- página de privacidade ---------- */

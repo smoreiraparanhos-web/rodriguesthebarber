@@ -30,7 +30,10 @@ function topoAoRolar() {
   atualizar();
 }
 
-// seções ganham .visivel uma vez, ao entrar na tela (a página atual já vem marcada no menu pelo HTML)
+// seções ganham .visivel uma vez, ao entrar na tela (a página atual já vem marcada no menu pelo HTML).
+// Conta a borda de cima entrando na tela, não uma porcentagem da seção: uma seção mais alta que a tela
+// (a galeria com os antes e depois, por exemplo) nunca chega a 18% visível e ficaria apagada para sempre.
+export const REVELAR = { threshold: 0, rootMargin: '0px 0px -12% 0px' };
 function secoes() {
   const revelar = new IntersectionObserver((entradas) => {
     for (const e of entradas) {
@@ -38,7 +41,7 @@ function secoes() {
       e.target.classList.add('visivel');
       revelar.unobserve(e.target);
     }
-  }, { threshold: 0.18 });
+  }, REVELAR);
   document.querySelectorAll('main section:not(.abertura)').forEach((s) => revelar.observe(s));
 }
 

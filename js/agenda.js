@@ -127,7 +127,8 @@ export async function iniciarAgenda({ fonte = document } = {}) {
 
   const estado = { servico: '', dia: null, hora: null };
   // modo online: ocupados por dia ({ 'AAAA-MM-DD': [[início, fim], ...] } em minutos) e duração de cada serviço
-  const online = { ativo: false, ocupados: {}, duracoes: {} };
+  // carregando: a agenda do banco ainda não chegou; nenhum horário aparece para não oferecer um que já está ocupado
+  const online = { ativo: false, carregando: false, ocupados: {}, duracoes: {} };
   // horários deste aparelho: lista (os que vão acontecer), remarcando (o que está mudando),
   // confirmar (pedido à espera do "Sim, desmarcar"), desmarcados (avisos da visita), erro
   const meus = { lista: [], remarcando: null, confirmar: null, ocupado: null, desmarcados: [], erro: null, atual: null };
@@ -213,7 +214,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   // horários livres de um dia: dentro do funcionamento, terminando até a hora de fechar e,
   // no modo online, sem cruzar com nada ocupado (o serviço inteiro precisa caber)
   function horasDoDia(d) {
-    if (!d?.horas) return new Set();
+    if (!d?.horas || online.carregando) return new Set();
     // online, a antecedência vale sempre (o banco exige 30 min); no WhatsApp, antes de abrir já dá para pedir as 9h
     const folga = online.ativo || d.horas.abre > 9 * 60 ? ANTECEDENCIA : 0;
     const inicio = d.hoje ? Math.ceil((d.horas.abre + folga) / INTERVALO) * INTERVALO : d.horas.abre;
@@ -246,6 +247,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     mes.textContent = MESES[m - 1];
     // avisos que explicam por que o dia tem menos horários
     const avisos = [];
+    if (online.carregando && d.horas) avisos.push('Buscando os horários livres…');
     if (online.ativo && d.horas && !livres.size) avisos.push(estado.servico && duracao() > INTERVALO ? 'Neste dia não cabe mais esse serviço. Escolha outro dia.' : 'Este dia já está lotado. Escolha outro.');
     if (d.hoje && livres.size) avisos.push(`Hoje, a partir das ${horaTexto(Math.min(...livres))}.`);
     if (d.semana === 0) avisos.push('Domingo a casa abre só de manhã.');
@@ -286,7 +288,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     res.servico.textContent = estado.servico ? nomeCurto(estado.servico) + (detalhe(estado.servico) ? ` · ${detalhe(estado.servico)}` : '') : 'Escolha o serviço';
     res.dia.textContent = estado.dia ? diaNaMensagem(estado.dia) : 'Escolha o dia';
     res.hora.textContent = estado.hora != null ? horaTexto(estado.hora) : 'Escolha o horário';
-    // valor só para serviço com preço fixo: sem "a combinar" na tela
+    // valor só para serviço com preço fixo; serviço sem preço não mostra valor
     const preco = precos.get(estado.servico) || '';
     res.valor.textContent = preco;
     $('resumo-valor').hidden = !preco;
@@ -794,13 +796,28 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   // Liga o modo online só depois que a agenda do banco chegou. Até lá (ou se não chegar),
   // tudo funciona como antes, pelo WhatsApp.
   if (!agendaOnline()) return;
+  // Enquanto a agenda do banco não chega: o texto já fala do jeito online, o botão do WhatsApp some
+  // e os horários esperam. Assim ninguém escolhe um horário já ocupado nem sai pelo WhatsApp sem
+  // reservar. Se o banco falhar, voltarAoWhatsapp devolve tudo.
+  const texto = $('ag-texto');
+  const textoWhatsapp = texto?.textContent || '';
+  if (texto?.dataset.online) texto.textContent = texto.dataset.online;
+  enviar.hidden = true;
+  online.carregando = true;
+  agenda.setAttribute('aria-busy', 'true');
+  if (estado.dia) escolherDia(estado.dia);
+  atualizar();
   try {
     Object.assign(online, await carregarAgenda(), { ativo: true });
   } catch {
+    online.carregando = false;
+    agenda.removeAttribute('aria-busy');
+    if (texto) texto.textContent = textoWhatsapp;
     voltarAoWhatsapp('A agenda online não respondeu agora. Você ainda pode agendar pelo WhatsApp.');
     return;
   }
-  enviar.hidden = true;
+  online.carregando = false;
+  agenda.removeAttribute('aria-busy');
   form.hidden = false;
   const contato = lerContato();
   if (contato.nome && !form.elements.nome.value) form.elements.nome.value = String(contato.nome).slice(0, 60);
@@ -818,8 +835,6 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     } catch { /* sem a lista, segue só com a agenda */ }
     mostrarMeus();
   }
-  const texto = $('ag-texto');
-  if (texto?.dataset.online) texto.textContent = texto.dataset.online;
   // agendar#achar: chega com o "Achar meu horário" aberto
   if (window.location.hash === '#achar') achar.open = true;
   if (estado.dia) escolherDia(estado.dia);
