@@ -39,10 +39,11 @@ function abrirPagina({ menosMovimento = false } = {}) {
   return { doc: w.document, w, tocados, entrar };
 }
 
-test('os dois vídeos e os pôsteres existem, são leves e a CSP libera vídeo do próprio site', async () => {
+test('o vídeo e o pôster existem, são leves e a CSP libera vídeo do próprio site', async () => {
   const dom = new JSDOM(HTML);
   const videos = [...dom.window.document.querySelectorAll('.rolo video')];
-  assert.equal(videos.length, 2);
+  assert.equal(videos.length, 1, 'só o vídeo dos clientes: o da casa tinha efeitos quebrados e marca d’água');
+  assert.doesNotMatch(HTML, /conheca-a-casa\.mp4/);
   for (const v of videos) {
     const arquivo = await stat(new URL(v.getAttribute('src'), raiz));
     assert.ok(arquivo.size < 4 * 1024 * 1024, `${v.getAttribute('src')} passa de 4 MB`);
@@ -68,17 +69,17 @@ test('com JavaScript: o botão da casa substitui os controles e o vídeo toca ao
   entrar(video);
   assert.deepEqual(tocados, [video]);
   assert.ok(rolo.classList.contains('tocando'));
-  assert.equal(botao.getAttribute('aria-label'), 'Pausar: Conheça a casa');
+  assert.equal(botao.getAttribute('aria-label'), 'Pausar: Quem senta na cadeira');
 
   entrar(video, false);
   assert.equal(video.paused, true, 'para quando sai da tela');
-  assert.equal(botao.getAttribute('aria-label'), 'Assistir: Conheça a casa');
+  assert.equal(botao.getAttribute('aria-label'), 'Assistir: Quem senta na cadeira');
 });
 
 test('se o cliente pausou, o vídeo não volta a tocar sozinho ao rolar', () => {
   const { doc, tocados, entrar, w } = abrirPagina();
   iniciarVideos();
-  const rolo = doc.querySelectorAll('.rolo')[1];
+  const rolo = doc.querySelector('.rolo');
   const video = rolo.querySelector('video');
   entrar(video);
   rolo.querySelector('.rolo-botao').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));

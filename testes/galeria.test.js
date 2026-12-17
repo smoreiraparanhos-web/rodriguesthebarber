@@ -136,7 +136,7 @@ test('as 3 primeiras fotos da galeria são as de destaque (maiores na tela)', ()
   assert.ok(tamanhos.slice(3).every((t) => t.includes('25vw')), 'as outras seguem em 4 por fileira');
 });
 
-test('antes e depois: o que mudou vem em fichas com ícone, sem números, e fecha com o botão', () => {
+test('antes e depois: o que mudou vem numa ficha ao lado da foto, com ícone pequeno, sem números, e fecha com o botão', () => {
   const css = CSS_TEXTO;
   const esperado = {
     'antes-depois': [['Linha da testa', 'i-navalha'], ['Topo', 'i-pente'], ['Laterais', 'i-maquina'], ['Barba', 'i-barba']],
@@ -152,9 +152,9 @@ test('antes e depois: o que mudou vem em fichas com ícone, sem números, e fech
     const fecho = bloco.querySelector('.ad-fecho');
     assert.ok(fecho.querySelector('.ad-frase') && fecho.querySelector('.botao.botao-ouro'), `${id}: frase e botão no fecho`);
   }
-  // no computador duas fichas de cada lado da foto; em tela menor, grade embaixo dela
-  assert.match(css, /\.ad-detalhes li:nth-child\(1\) \{ grid-area: 1 \/ 1; \}/);
-  assert.match(css, /\.ad-detalhes li:nth-child\(4\) \{ grid-area: 2 \/ 3; \}/);
+  // a ficha fica num bloco só, junto do fecho; sem caixas nem medalhões em volta do ícone
+  for (const id of Object.keys(esperado)) assert.ok($(id).querySelector('.ad-ficha > .ad-detalhes + .ad-fecho'), `${id}: ficha e fecho juntos`);
+  assert.doesNotMatch(css, /\.ad-detalhes li::after|\.ad-detalhes li:nth-child/, 'sem fios até a foto nem fichas espalhadas em volta dela');
   assert.doesNotMatch(css, /\.ad-num|\.ad-corpo/, 'sem sobras do desenho antigo');
 });
 
