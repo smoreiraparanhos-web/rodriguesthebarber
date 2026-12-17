@@ -139,3 +139,22 @@ test('menu: os links das páginas e o agendamento aparecem no menu, com descriç
   assert.equal(d.querySelector('#menu .menu-extra a.botao').getAttribute('href'), 'agendar');
   mock.restoreAll();
 });
+
+test('página inicial: mostra o trabalho da casa e deixa a tabela e a agenda nas páginas delas', () => {
+  const d = doc['index.html'];
+  // o que o cliente quer ver de cara: fotos, antes e depois, vídeos, avaliações e onde fica
+  for (const seletor of ['#galeria', '#protese-titulo', '#barba-titulo', '.rolos video', '#avaliacoes', '#sobre .passos', '#endereco', '.aviso-casa']) {
+    assert.ok(d.querySelector(seletor), `falta ${seletor} na página inicial`);
+  }
+  // a tabela de preços e a agenda ficam fora, com um link para cada página
+  assert.equal(d.querySelector('.tabela, #precos, .agendar, #agenda'), null);
+  assert.ok(d.querySelector('a.portal[href="servicos"]'));
+  assert.ok(d.querySelector('main a[href="agendar"]'));
+  // títulos em ordem: um h1 e nenhum salto de nível
+  const niveis = [...d.querySelectorAll('main :is(h1, h2, h3, h4)')].map((h) => Number(h.tagName[1]));
+  assert.equal(niveis.filter((n) => n === 1).length, 1);
+  niveis.reduce((antes, n) => { assert.ok(n <= antes + 1, `título pula de h${antes} para h${n}`); return n; });
+  // os ids não se repetem
+  const ids = [...d.querySelectorAll('[id]')].map((e) => e.id);
+  assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
+});
