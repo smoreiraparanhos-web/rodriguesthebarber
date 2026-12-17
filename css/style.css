@@ -2022,6 +2022,8 @@ section {
 /* início: o recado do Tiago ao lado do que a casa garante */
 .aviso-casa { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: clamp(1.8rem, 5vw, 4rem); }
 .aviso-casa .recado { justify-self: end; }
+/* logo depois das portas: o espaço entre as duas seções não dobra */
+.portas + .aviso-casa { padding-top: clamp(.5rem, 1.5vw, 1.2rem); }
 .aviso-lado { display: grid; justify-items: start; gap: 1.6rem; }
 @media (max-width: 960px) {
   .aviso-casa { grid-template-columns: minmax(0, 1fr); }
