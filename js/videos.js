@@ -19,6 +19,17 @@ export function iniciarVideos() {
 
   if (!sozinho || !('IntersectionObserver' in window)) return;
 
+  // começa a baixar um pouco antes de o vídeo chegar na tela: quando ele aparece, já tem o
+  // começo guardado e toca na hora, em vez de esperar a internet com a tela parada no pôster
+  const antes = new IntersectionObserver((entradas) => {
+    for (const e of entradas) {
+      if (!e.isIntersecting) continue;
+      e.target.preload = 'auto';
+      antes.unobserve(e.target);
+    }
+  }, { rootMargin: '0px 0px 900px 0px' });
+  for (const s of estados) antes.observe(s.video);
+
   // toca quando a maior parte do vídeo está na tela (no celular, o rolo que está à vista
   // na fileira); para quando sai, para não gastar bateria nem internet à toa
   const olho = new IntersectionObserver((entradas) => {
