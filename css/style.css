@@ -509,47 +509,27 @@ section {
 .abertura-faixa a:hover { color: var(--branco); }
 .faixa-status.aberto-agora { color: var(--ouro-claro); }
 
-/* lado direito: a cena da barbearia, encostada na borda direita da tela e esfumada nas
-   bordas para se fundir com a parede. Em preto e branco: a arte original tem luz roxa,
-   que puxava o site para salão. Quando chegar a foto real do Tiago trabalhando, ela entra
-   no mesmo arquivo (veja docs/FOTOS.md) e o filtro segue valendo. */
-.vitrine {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  right: 50%;
-  width: min(58vw, 1120px);
-  margin-right: -50vw;
-  pointer-events: none;
-}
+/* a foto do Tiago fica na sua própria coluna, inteira, sem texto por cima. Em preto e branco:
+   a foto original tem luz roxa, que puxava o site para salão. */
+.vitrine { position: relative; z-index: 1; grid-column: 2; grid-row: 1; align-self: center; pointer-events: none; }
 .cena {
+  display: block;
   width: 100%;
   height: auto;
-  filter: grayscale(1) contrast(1.12) brightness(.9);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%), linear-gradient(180deg, transparent 0, #000 9%, #000 84%, transparent);
+  filter: grayscale(1) contrast(1.1) brightness(.96);
+  /* só as bordas de fora se fundem com a parede; o rosto fica limpo */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 94%, transparent), linear-gradient(180deg, #000 0, #000 82%, transparent);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent 0, #000 16%), linear-gradient(180deg, transparent 0, #000 9%, #000 84%, transparent);
+  mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 94%, transparent), linear-gradient(180deg, #000 0, #000 82%, transparent);
   mask-composite: intersect;
 }
-/* computador: abertura centralizada na página, com a cena da barbearia atrás, escurecida e
-   esfumada dos dois lados para a frase ler bem por cima. Tablet e celular seguem com a cena
-   embaixo do texto (regras de até 960px). */
+/* computador: texto à esquerda e a foto à direita, lado a lado */
 @media (min-width: 961px) {
-  .abertura { grid-template-columns: minmax(0, 1fr); }
-  .abertura::before {
-    background:
-      radial-gradient(ellipse 45% 50% at 50% 38%, rgba(196, 154, 76, .09), transparent 70%),
-      linear-gradient(180deg, rgba(10, 8, 6, .2), rgba(10, 8, 6, .05) 60%, var(--preto)),
-      url("../img/parede.webp") center / cover no-repeat;
-  }
-  .abertura-texto { justify-self: center; }
-  .vitrine { right: auto; left: 50%; width: min(100vw, 1180px); margin-right: 0; margin-left: calc(-1 * min(50vw, 590px)); }
-  .cena {
-    filter: grayscale(1) contrast(1.1) brightness(.5);
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24%, #000 76%, transparent), linear-gradient(180deg, transparent 0, #000 9%, #000 80%, transparent);
-    mask-image: linear-gradient(90deg, transparent 0, #000 24%, #000 76%, transparent), linear-gradient(180deg, transparent 0, #000 9%, #000 80%, transparent);
-  }
-  .destaques { margin-left: 0; }
+  .abertura { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); column-gap: clamp(2rem, 4vw, 4.5rem); }
+  .abertura-texto { justify-items: start; text-align: left; }
+  .abertura .manchete { justify-items: start; font-size: clamp(2.6rem, 4.1vw, 4.3rem); }
+  .abertura .pincelada { margin-inline: 0; left: .05em; right: auto; }
+  .abertura-local, .abertura-acoes, .abertura-faixa { justify-content: flex-start; }
 }
 /* faixa com os quatro destaques da casa */
 .destaques {
@@ -559,7 +539,7 @@ section {
   grid-row: 2;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  margin-left: clamp(0px, 9vw, 8.5rem);
+  margin-top: 1rem;
   padding: 1.5rem 0;
   border: 1px solid var(--linha);
   border-top: 3px solid var(--poste);
@@ -2153,9 +2133,9 @@ section {
   .abertura { grid-template-columns: 1fr; grid-template-rows: auto; min-height: 0; padding-bottom: 1.5rem; }
   .abertura-texto { padding-bottom: 0; }
   .abertura > * { min-width: 0; }
-  .vitrine { position: relative; right: auto; width: auto; margin: 0 calc(-1 * var(--gutter)); }
+  .vitrine { grid-column: 1; grid-row: auto; margin: 0 calc(-1 * var(--gutter)); }
   .cena { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 85%, transparent); mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 85%, transparent); }
-  .destaques { grid-row: auto; grid-template-columns: repeat(2, 1fr); row-gap: 1.2rem; margin: -2rem 0 0; }
+  .destaques { grid-row: auto; grid-template-columns: repeat(2, 1fr); row-gap: 1.2rem; margin: 1rem 0 0; }
   .destaques li:nth-child(3) { border-left: 0; }
   .avaliacoes, .cafe, .endereco { grid-template-columns: 1fr; }
   .agendar-topo { grid-template-columns: 1fr; align-items: start; }
@@ -2237,7 +2217,7 @@ section {
   .conheca { gap: .5rem; font-size: .86rem; line-height: 1.25; }
   .conheca-circulo { width: 42px; height: 42px; }
   .abertura-faixa { flex-direction: row; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .86rem; }
-  .destaques { grid-template-columns: 1fr 1fr; gap: 0; row-gap: 0; margin: -1.5rem 0 0; padding: 0; border-radius: var(--raio); overflow: hidden; }
+  .destaques { grid-template-columns: 1fr 1fr; gap: 0; row-gap: 0; margin: .5rem 0 0; padding: 0; border-radius: var(--raio); overflow: hidden; }
   .destaques li + li { border-left: 0; border-image: none; }
   .destaques li:nth-child(even) { border-left: 1px solid var(--linha); }
   .destaques li:nth-child(n+3) { border-top: 1px solid var(--linha); }
