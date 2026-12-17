@@ -350,7 +350,7 @@ test('textos pedidos pelo Tiago: tolerância à vista antes do botão, sem "crin
   assert.doesNotMatch(texto + doc.body.textContent, /crina/i);
   assert.equal(texto.match(/surpresa/gi)?.length, 1, '"surpresa" só na abertura da tabela de preços');
   assert.match(INICIO.querySelector('.recado-grito').textContent, /Tá na hora de alinhar o visual\./);
-  assert.match(INICIO.querySelector('.cafe-desc').textContent, /café com canela/);
+  assert.match(INICIO.querySelector('.cafe-rota').textContent, /café com canela/);
 });
 
 
@@ -505,7 +505,7 @@ test('tabela de preços sem "a combinar": o Freestyle aparece sem preço', () =>
 });
 
 test('barra do celular: só o botão de agendar (os preços ficam no menu, na página Serviços)', async () => {
-  for (const arquivo of ['index.html', 'servicos.html', 'trabalhos.html', 'sobre.html', 'contato.html']) {
+  for (const arquivo of ['index.html', 'servicos.html']) {
     const doc = new JSDOM(await readFile(new URL(`../${arquivo}`, import.meta.url), 'utf8')).window.document;
     const links = [...doc.querySelectorAll('#barra-agendar a')];
     assert.deepEqual(links.map((a) => a.getAttribute('href')), ['agendar'], arquivo);

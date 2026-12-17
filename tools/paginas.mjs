@@ -2,7 +2,7 @@
 // (CSS, scripts e as versões ?v=), ícones, topo com o menu, rodapé com a barra do celular e o
 // script principal. A fonte é o index.html: mude lá e rode, da pasta do projeto,
 //
-//   node tools/paginas.mjs            copia para servicos.html, trabalhos.html, sobre.html e contato.html
+//   node tools/paginas.mjs            copia para servicos.html
 //   node tools/paginas.mjs --conferir só confere (é o que o teste faz) e diz qual página ficou diferente
 //
 // Cada parte fica entre <!-- comum:nome --> e <!-- /comum:nome -->. A página atual fica marcada no
@@ -11,7 +11,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export const PAGINAS = ['servicos.html', 'trabalhos.html', 'sobre.html', 'contato.html'];
+// as outras partes (trabalhos, sobre, contato) ficam na página inicial; os endereços antigos
+// levam até elas (veja _redirects). Só a tabela de preços tem página própria, aberta pelo menu.
+export const PAGINAS = ['servicos.html'];
 export const PARTES = ['recursos', 'icones', 'topo', 'rodape', 'scripts'];
 const raiz = new URL('../', import.meta.url);
 

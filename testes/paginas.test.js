@@ -58,7 +58,7 @@ test('o menu e o rodapé marcam só a página atual', () => {
     assert.ok(atuais.length >= 1, `${arquivo}: nenhum link marcado`);
     for (const a of atuais) assert.equal(a.dataset.pagina, pagina, `${arquivo}: marcou ${a.dataset.pagina}`);
     // todas as páginas no menu, na mesma ordem
-    assert.deepEqual([...d.querySelectorAll('#menu .menu-lista a')].map((a) => a.getAttribute('href')), ['./', 'servicos', 'trabalhos', 'sobre', 'contato']);
+    assert.deepEqual([...d.querySelectorAll('#menu .menu-lista a')].map((a) => a.getAttribute('href')), ['./', 'servicos', 'agendar', './#trabalhos', './#videos', './#sobre', './#avaliacoes', './#endereco']);
   }
 });
 
@@ -107,7 +107,7 @@ test('menu do celular: o botão aparece, abre e fecha com o rótulo certo', asyn
   botao.click();
   assert.ok(d.documentElement.classList.contains('menu-aberto'));
   assert.equal(botao.getAttribute('aria-expanded'), 'true');
-  assert.equal(botao.querySelector('.menu-rotulo').textContent, 'Fechar');
+  assert.equal(botao.querySelector('.menu-rotulo').textContent, 'Voltar');
   assert.equal(d.activeElement, d.querySelector('#menu a[aria-current="page"]'), 'o foco vai para a página atual');
   assert.ok(d.querySelector('main').inert, 'o resto da página sai do alcance');
   d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -120,7 +120,7 @@ test('menu do celular: o botão aparece, abre e fecha com o rótulo certo', asyn
 });
 
 test('menu do celular: tocar num link ou virar computador fecha', async () => {
-  const { d, virarComputador } = await abrirMenu('contato.html');
+  const { d, virarComputador } = await abrirMenu('servicos.html');
   const botao = d.querySelector('.menu-abrir');
   botao.click();
   const link = d.querySelector('#menu a[href="servicos"]');
