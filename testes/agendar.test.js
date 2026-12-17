@@ -7,7 +7,7 @@ import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
-import { SUPABASE } from '../js/config.js?v=47';
+import { SUPABASE } from '../js/config.js?v=48';
 
 const ler = (arquivo) => readFile(new URL(`../${arquivo}`, import.meta.url), 'utf8');
 const PAGINA = await ler('agendar.html');

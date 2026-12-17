@@ -27,7 +27,8 @@ jobs:
           # endereço e chave pública vêm do próprio site, então trocar o projeto não exige mexer aqui
           url=$(grep -oP "url:\s*'\K[^']+" js/config.js)
           chave=$(grep -oP "chave:\s*'\K[^']+" js/config.js)
-          if [ -z "$url" ] || [ -z "$chave" ]; then echo "js/config.js está sem endereço ou chave"; exit 1; fi
+          # agenda desligada (js/config.js vazio, só WhatsApp): não há o que manter acordado
+          if [ -z "$url" ] || [ -z "$chave" ]; then echo "Agenda online desligada: nada a consultar."; exit 0; fi
           curl --fail-with-body -sS --retry 3 --retry-delay 30 --retry-all-errors \
             -X POST "$url/rest/v1/rpc/agenda_publica" \
             -H "apikey: $chave" -H "Content-Type: application/json" -d '{"p_dias":1}' \

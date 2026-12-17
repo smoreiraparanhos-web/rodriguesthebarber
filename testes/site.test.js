@@ -8,7 +8,7 @@ import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
-import { SUPABASE } from '../js/config.js?v=47';
+import { SUPABASE } from '../js/config.js?v=48';
 import { iniciarAgenda as iniciarAgendaDe } from '../js/agenda.js?v=42';
 
 const HTML = await readFile(new URL('../agendar.html', import.meta.url), 'utf8');

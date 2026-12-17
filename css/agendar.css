@@ -446,6 +446,8 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 /* ---------- agenda com alvos maiores ---------- */
 
 .pagina-agendar .agenda-titulo { font-size: 1.45rem; }
+/* uma frase da casa em cada etapa, no pincel dourado do site */
+.agenda-sal { margin: -.35rem 0 .9rem; font-size: clamp(1.1rem, 4.4vw, 1.3rem); }
 .pagina-agendar .agenda-filtro { min-height: 48px; font-size: clamp(.86rem, 3.8vw, .98rem); }
 .pagina-agendar .linha-servico { min-height: 62px; padding-block: .7rem; }
 .pagina-agendar .linha-nome { font-size: 1.08rem; }
