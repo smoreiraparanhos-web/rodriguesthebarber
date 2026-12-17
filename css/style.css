@@ -1250,6 +1250,8 @@ section {
   margin-top: clamp(2rem, 5vw, 3rem);
 }
 .rolos-dica { display: none; }
+/* sem botão ao lado (página inicial), no computador o rodapé dos vídeos fica vazio: some */
+@media (min-width: 761px) { .rolos-pe:has(> .rolos-dica:only-child) { display: none; } }
 @media (hover: hover) and (pointer: fine) {
   .rolo-tela:hover { transform: translateY(-4px); border-color: var(--ouro-claro); }
 }
