@@ -1944,75 +1944,9 @@ section {
 /* a primeira seção de cada página interna desce o bastante para não ficar sob o topo fixo */
 .pagina-abre { padding-top: clamp(7rem, 12vw, 9rem); }
 
-/* cartão de página: foto da casa em preto e branco que ganha cor, placa com ícone, nome e chamada */
-.portal {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  height: 100%;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-  background: var(--carvao);
-  color: var(--texto);
-  text-decoration: none;
-  overflow: hidden;
-  transition: border-color .3s, transform .4s var(--sair), box-shadow .4s var(--sair);
-}
-.portal::before {
-  /* o poste de barbearia no alto do cartão */
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inset: 0 0 auto;
-  height: 5px;
-  background: var(--listras);
-}
-.portal-foto { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; }
-.portal-foto::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(10, 10, 9, 0) 45%, var(--carvao));
-}
-.portal-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: grayscale(1) contrast(1.08) brightness(.82); transition: filter .6s var(--sair), transform .8s var(--sair); }
-.portal-corpo { position: relative; display: grid; align-content: start; justify-items: start; gap: .5rem; padding: 0 1.4rem 1.5rem; margin-top: -1.9rem; }
-.portal-ic {
-  display: grid;
-  place-items: center;
-  width: 3.1rem;
-  height: 3.1rem;
-  border: 1px solid var(--ouro);
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #3a2e1a, var(--preto) 70%);
-  box-shadow: 0 0 0 4px var(--carvao);
-}
-.portal-ic .ic { width: 1.45rem; height: 1.45rem; stroke: var(--ouro-claro); }
-.portal-nome { margin-top: .2rem; font-family: var(--placa); font-weight: 400; font-size: clamp(1.45rem, 2.2vw, 1.75rem); letter-spacing: .01em; text-transform: uppercase; text-shadow: var(--sombra-titulo); color: var(--creme); }
-.portal-desc { font-size: 1.02rem; line-height: 1.55; }
-.portal-acao { display: inline-flex; align-items: center; gap: .5rem; margin-top: .3rem; color: var(--ouro-claro); font-size: .84rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-variation-settings: "wdth" 112; }
-.portal-acao .ic { width: 1.1rem; height: 1.1rem; transition: transform .35s var(--sair); }
-.portal:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 3px; }
-@media (hover: hover) and (pointer: fine) {
-  .portal:hover { border-color: rgba(196, 154, 76, .7); transform: translateY(-4px); box-shadow: 0 18px 40px rgba(0, 0, 0, .55); }
-  .portal:hover .portal-foto img { filter: none; transform: scale(1.04); }
-  .portal:hover .portal-acao .ic { transform: translateX(4px); }
-}
-
-/* início: as quatro páginas lado a lado */
-
-/* fim de cada página interna: a próxima página e o agendamento */
-.seguir { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "rotulo rotulo" "cartao agendar"; align-items: center; gap: 1rem clamp(1.5rem, 4vw, 3.5rem); padding-top: clamp(2.5rem, 5vw, 4rem); border-top: 1px solid var(--linha); }
-.seguir-rotulo { grid-area: rotulo; display: inline-flex; align-items: center; gap: .6rem; color: var(--ouro-claro); font-size: .84rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; font-variation-settings: "wdth" 112; }
-.seguir-rotulo .ic { width: 1.3rem; height: 1.3rem; stroke: var(--poste); }
-.seguir .portal { grid-area: cartao; }
-/* só o cartão, sem o bloco de agendar ao lado: centrado e mais estreito */
-.seguir-so { grid-template-columns: minmax(0, 1fr); grid-template-areas: "rotulo" "cartao"; justify-items: center; max-width: 52rem; margin-inline: auto; border-top: 0; }
-.seguir-so .portal { width: 100%; }
-.portal-largo { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto; }
-.portal-largo .portal-foto { aspect-ratio: auto; min-height: 220px; }
-.portal-largo .portal-foto::after { background: linear-gradient(90deg, rgba(10, 10, 9, 0) 55%, var(--carvao)); }
-.portal-largo .portal-corpo { align-content: center; margin: 0; padding: 1.6rem 1.6rem 1.6rem .4rem; }
-.seguir-agendar { grid-area: agendar; display: grid; justify-items: center; gap: 1rem; text-align: center; }
+/* fim de cada página interna: só o convite para agendar, centrado */
+.seguir { display: grid; justify-items: center; padding-top: clamp(2.5rem, 5vw, 4rem); border-top: 1px solid var(--linha); }
+.seguir-agendar { display: grid; justify-items: center; gap: 1rem; text-align: center; }
 
 /* rodapé: as páginas do site numa linha */
 .rodape-paginas { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.6rem; max-width: var(--largura); margin: 2.2rem auto 0; padding-top: 1.4rem; border-top: 1px solid var(--linha); }
@@ -2131,8 +2065,6 @@ section {
   html:not(.js) .menu-lista a { display: block; padding: .3rem 0; }
   html:not(.js) .menu-nome { font-family: var(--sans); font-size: .9rem; font-weight: 700; text-shadow: none; }
 
-  .seguir { grid-template-columns: minmax(0, 1fr); grid-template-areas: "rotulo" "cartao" "agendar"; }
-  .seguir-so { grid-template-areas: "rotulo" "cartao"; }
   .endereco-info .trilha ol { justify-content: center; }
 }
 @media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
@@ -2146,15 +2078,6 @@ section {
   .menu-aberto .menu-extra { transition-delay: .22s; }
 }
 @media (max-width: 760px) {
-  /* no celular os cartões das páginas viram linhas: foto pequena à esquerda, texto à direita */
-  .portal, .portal-largo { grid-template-columns: 7.5rem minmax(0, 1fr); grid-template-rows: auto; }
-  .portal-foto, .portal-largo .portal-foto { aspect-ratio: auto; min-height: 100%; }
-  .portal-foto::after, .portal-largo .portal-foto::after { background: linear-gradient(90deg, rgba(10, 10, 9, 0) 50%, var(--carvao)); }
-  .portal-corpo, .portal-largo .portal-corpo { align-content: center; gap: .3rem; margin: 0; padding: 1.1rem 1rem 1.1rem .3rem; }
-  .portal-ic { display: none; }
-  .portal-nome { font-size: 1.3rem; }
-  .portal-desc { font-size: .95rem; }
-  .portal-foto img { filter: grayscale(.4) contrast(1.05) brightness(.9); }
   .pagina-abre { padding-top: 6.5rem; }
 }
 

@@ -148,7 +148,8 @@ test('página inicial: mostra o trabalho da casa e deixa a tabela e a agenda nas
   }
   // a tabela de preços e a agenda ficam fora, com um link para cada página
   assert.equal(d.querySelector('.tabela, #precos, .agendar, #agenda'), null);
-  assert.ok(d.querySelector('a.portal[href="servicos"]'));
+  assert.ok(!d.querySelector('.portal, .portas'));
+  assert.ok(d.querySelector('header a[href="servicos"]'));
   assert.ok(d.querySelector('main a[href="agendar"]'));
   // títulos em ordem: um h1 e nenhum salto de nível
   const niveis = [...d.querySelectorAll('main :is(h1, h2, h3, h4)')].map((h) => Number(h.tagName[1]));
