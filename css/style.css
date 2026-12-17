@@ -509,47 +509,27 @@ section {
 .abertura-faixa a:hover { color: var(--branco); }
 .faixa-status.aberto-agora { color: var(--ouro-claro); }
 
-/* lado direito: a cena da barbearia, encostada na borda direita da tela e esfumada nas
-   bordas para se fundir com a parede. Em preto e branco: a arte original tem luz roxa,
-   que puxava o site para salão. Quando chegar a foto real do Tiago trabalhando, ela entra
-   no mesmo arquivo (veja docs/FOTOS.md) e o filtro segue valendo. */
-.vitrine {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  right: 50%;
-  width: min(58vw, 1120px);
-  margin-right: -50vw;
-  pointer-events: none;
-}
+/* a foto do Tiago fica na sua própria coluna, inteira, sem texto por cima. Em preto e branco:
+   a foto original tem luz roxa, que puxava o site para salão. */
+.vitrine { position: relative; z-index: 1; grid-column: 2; grid-row: 1; align-self: center; pointer-events: none; }
 .cena {
+  display: block;
   width: 100%;
   height: auto;
-  filter: grayscale(1) contrast(1.12) brightness(.9);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%), linear-gradient(180deg, transparent 0, #000 9%, #000 84%, transparent);
+  filter: grayscale(1) contrast(1.1) brightness(.96);
+  /* só as bordas de fora se fundem com a parede; o rosto fica limpo */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 94%, transparent), linear-gradient(180deg, #000 0, #000 82%, transparent);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent 0, #000 16%), linear-gradient(180deg, transparent 0, #000 9%, #000 84%, transparent);
+  mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 94%, transparent), linear-gradient(180deg, #000 0, #000 82%, transparent);
   mask-composite: intersect;
 }
-/* computador: abertura centralizada na página, com a cena da barbearia atrás, escurecida e
-   esfumada dos dois lados para a frase ler bem por cima. Tablet e celular seguem com a cena
-   embaixo do texto (regras de até 960px). */
+/* computador: texto à esquerda e a foto à direita, lado a lado */
 @media (min-width: 961px) {
-  .abertura { grid-template-columns: minmax(0, 1fr); }
-  .abertura::before {
-    background:
-      radial-gradient(ellipse 45% 50% at 50% 38%, rgba(196, 154, 76, .09), transparent 70%),
-      linear-gradient(180deg, rgba(10, 8, 6, .2), rgba(10, 8, 6, .05) 60%, var(--preto)),
-      url("../img/parede.webp") center / cover no-repeat;
-  }
-  .abertura-texto { justify-self: center; }
-  .vitrine { right: auto; left: 50%; width: min(100vw, 1180px); margin-right: 0; margin-left: calc(-1 * min(50vw, 590px)); }
-  .cena {
-    filter: grayscale(1) contrast(1.1) brightness(.5);
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24%, #000 76%, transparent), linear-gradient(180deg, transparent 0, #000 9%, #000 80%, transparent);
-    mask-image: linear-gradient(90deg, transparent 0, #000 24%, #000 76%, transparent), linear-gradient(180deg, transparent 0, #000 9%, #000 80%, transparent);
-  }
-  .destaques { margin-left: 0; }
+  .abertura { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); column-gap: clamp(2rem, 4vw, 4.5rem); }
+  .abertura-texto { justify-items: start; text-align: left; }
+  .abertura .manchete { justify-items: start; font-size: clamp(2.6rem, 4.1vw, 4.3rem); }
+  .abertura .pincelada { margin-inline: 0; left: .05em; right: auto; }
+  .abertura-local, .abertura-acoes, .abertura-faixa { justify-content: flex-start; }
 }
 /* faixa com os quatro destaques da casa */
 .destaques {
@@ -559,7 +539,7 @@ section {
   grid-row: 2;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  margin-left: clamp(0px, 9vw, 8.5rem);
+  margin-top: 1rem;
   padding: 1.5rem 0;
   border: 1px solid var(--linha);
   border-top: 3px solid var(--poste);
@@ -1040,7 +1020,7 @@ section {
   transition: transform .3s var(--sair);
 }
 .ad-ic .ic { width: 26px; height: 26px; stroke-width: 1.5; }
-.ad-detalhes h3 {
+.ad-detalhes :is(h3, h4) {
   margin: 0;
   color: var(--ouro-claro);
   font: 400 1.15rem/1.15 var(--placa);
@@ -1250,6 +1230,8 @@ section {
   margin-top: clamp(2rem, 5vw, 3rem);
 }
 .rolos-dica { display: none; }
+/* sem botão ao lado (página inicial), no computador o rodapé dos vídeos fica vazio: some */
+@media (min-width: 761px) { .rolos-pe:has(> .rolos-dica:only-child) { display: none; } }
 @media (hover: hover) and (pointer: fine) {
   .rolo-tela:hover { transform: translateY(-4px); border-color: var(--ouro-claro); }
 }
@@ -1337,7 +1319,7 @@ section {
   color: var(--ouro-claro);
   font-size: 1.6rem;
 }
-.passos h2 { font-family: var(--placa); font-weight: 400; font-size: clamp(1.25rem, 2.2vw, 1.45rem); line-height: 1.2; color: var(--ouro-claro); }
+.passos :is(h2, h3) { font-family: var(--placa); font-weight: 400; font-size: clamp(1.25rem, 2.2vw, 1.45rem); line-height: 1.2; color: var(--ouro-claro); }
 .passos p { max-width: 34ch; color: var(--texto); line-height: 1.65; }
 .citacao {
   max-width: 54ch;
@@ -1942,73 +1924,9 @@ section {
 /* a primeira seção de cada página interna desce o bastante para não ficar sob o topo fixo */
 .pagina-abre { padding-top: clamp(7rem, 12vw, 9rem); }
 
-/* cartão de página: foto da casa em preto e branco que ganha cor, placa com ícone, nome e chamada */
-.portal {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  height: 100%;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-  background: var(--carvao);
-  color: var(--texto);
-  text-decoration: none;
-  overflow: hidden;
-  transition: border-color .3s, transform .4s var(--sair), box-shadow .4s var(--sair);
-}
-.portal::before {
-  /* o poste de barbearia no alto do cartão */
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inset: 0 0 auto;
-  height: 5px;
-  background: var(--listras);
-}
-.portal-foto { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; }
-.portal-foto::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(10, 10, 9, 0) 45%, var(--carvao));
-}
-.portal-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: grayscale(1) contrast(1.08) brightness(.82); transition: filter .6s var(--sair), transform .8s var(--sair); }
-.portal-corpo { position: relative; display: grid; align-content: start; justify-items: start; gap: .5rem; padding: 0 1.4rem 1.5rem; margin-top: -1.9rem; }
-.portal-ic {
-  display: grid;
-  place-items: center;
-  width: 3.1rem;
-  height: 3.1rem;
-  border: 1px solid var(--ouro);
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #3a2e1a, var(--preto) 70%);
-  box-shadow: 0 0 0 4px var(--carvao);
-}
-.portal-ic .ic { width: 1.45rem; height: 1.45rem; stroke: var(--ouro-claro); }
-.portal-nome { margin-top: .2rem; font-family: var(--placa); font-weight: 400; font-size: clamp(1.45rem, 2.2vw, 1.75rem); letter-spacing: .01em; text-transform: uppercase; text-shadow: var(--sombra-titulo); color: var(--creme); }
-.portal-desc { font-size: 1.02rem; line-height: 1.55; }
-.portal-acao { display: inline-flex; align-items: center; gap: .5rem; margin-top: .3rem; color: var(--ouro-claro); font-size: .84rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-variation-settings: "wdth" 112; }
-.portal-acao .ic { width: 1.1rem; height: 1.1rem; transition: transform .35s var(--sair); }
-.portal:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 3px; }
-@media (hover: hover) and (pointer: fine) {
-  .portal:hover { border-color: rgba(196, 154, 76, .7); transform: translateY(-4px); box-shadow: 0 18px 40px rgba(0, 0, 0, .55); }
-  .portal:hover .portal-foto img { filter: none; transform: scale(1.04); }
-  .portal:hover .portal-acao .ic { transform: translateX(4px); }
-}
-
-/* início: as quatro páginas lado a lado */
-.portas-lista { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.9rem, 1.6vw, 1.4rem); margin: 0; padding: 0; list-style: none; }
-
-/* fim de cada página interna: a próxima página e o agendamento */
-.seguir { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "rotulo rotulo" "cartao agendar"; align-items: center; gap: 1rem clamp(1.5rem, 4vw, 3.5rem); padding-top: clamp(2.5rem, 5vw, 4rem); border-top: 1px solid var(--linha); }
-.seguir-rotulo { grid-area: rotulo; display: inline-flex; align-items: center; gap: .6rem; color: var(--ouro-claro); font-size: .84rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; font-variation-settings: "wdth" 112; }
-.seguir-rotulo .ic { width: 1.3rem; height: 1.3rem; stroke: var(--poste); }
-.seguir .portal { grid-area: cartao; }
-.portal-largo { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto; }
-.portal-largo .portal-foto { aspect-ratio: auto; min-height: 220px; }
-.portal-largo .portal-foto::after { background: linear-gradient(90deg, rgba(10, 10, 9, 0) 55%, var(--carvao)); }
-.portal-largo .portal-corpo { align-content: center; margin: 0; padding: 1.6rem 1.6rem 1.6rem .4rem; }
-.seguir-agendar { grid-area: agendar; display: grid; justify-items: center; gap: 1rem; text-align: center; }
+/* fim de cada página interna: só o convite para agendar, centrado */
+.seguir { display: grid; justify-items: center; padding-top: clamp(2.5rem, 5vw, 4rem); border-top: 1px solid var(--linha); }
+.seguir-agendar { display: grid; justify-items: center; gap: 1rem; text-align: center; }
 
 /* rodapé: as páginas do site numa linha */
 .rodape-paginas { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.6rem; max-width: var(--largura); margin: 2.2rem auto 0; padding-top: 1.4rem; border-top: 1px solid var(--linha); }
@@ -2019,8 +1937,6 @@ section {
 /* início: o recado do Tiago ao lado do que a casa garante */
 .aviso-casa { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: clamp(1.8rem, 5vw, 4rem); }
 .aviso-casa .recado { justify-self: end; }
-/* logo depois das portas: o espaço entre as duas seções não dobra */
-.portas + .aviso-casa { padding-top: clamp(.5rem, 1.5vw, 1.2rem); }
 .aviso-lado { display: grid; justify-items: start; gap: 1.6rem; }
 @media (max-width: 960px) {
   .aviso-casa { grid-template-columns: minmax(0, 1fr); }
@@ -2030,7 +1946,6 @@ section {
 }
 
 @media (max-width: 1080px) {
-  .portas-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* menu do celular e do tablet: uma tela inteira em cima da página, com a lista de páginas
@@ -2130,7 +2045,6 @@ section {
   html:not(.js) .menu-lista a { display: block; padding: .3rem 0; }
   html:not(.js) .menu-nome { font-family: var(--sans); font-size: .9rem; font-weight: 700; text-shadow: none; }
 
-  .seguir { grid-template-columns: minmax(0, 1fr); grid-template-areas: "rotulo" "cartao" "agendar"; }
   .endereco-info .trilha ol { justify-content: center; }
 }
 @media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
@@ -2144,16 +2058,6 @@ section {
   .menu-aberto .menu-extra { transition-delay: .22s; }
 }
 @media (max-width: 760px) {
-  /* no celular os cartões das páginas viram linhas: foto pequena à esquerda, texto à direita */
-  .portas-lista { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
-  .portal, .portal-largo { grid-template-columns: 7.5rem minmax(0, 1fr); grid-template-rows: auto; }
-  .portal-foto, .portal-largo .portal-foto { aspect-ratio: auto; min-height: 100%; }
-  .portal-foto::after, .portal-largo .portal-foto::after { background: linear-gradient(90deg, rgba(10, 10, 9, 0) 50%, var(--carvao)); }
-  .portal-corpo, .portal-largo .portal-corpo { align-content: center; gap: .3rem; margin: 0; padding: 1.1rem 1rem 1.1rem .3rem; }
-  .portal-ic { display: none; }
-  .portal-nome { font-size: 1.3rem; }
-  .portal-desc { font-size: .95rem; }
-  .portal-foto img { filter: grayscale(.4) contrast(1.05) brightness(.9); }
   .pagina-abre { padding-top: 6.5rem; }
 }
 
@@ -2229,9 +2133,9 @@ section {
   .abertura { grid-template-columns: 1fr; grid-template-rows: auto; min-height: 0; padding-bottom: 1.5rem; }
   .abertura-texto { padding-bottom: 0; }
   .abertura > * { min-width: 0; }
-  .vitrine { position: relative; right: auto; width: auto; margin: 0 calc(-1 * var(--gutter)); }
+  .vitrine { grid-column: 1; grid-row: auto; margin: 0 calc(-1 * var(--gutter)); }
   .cena { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 85%, transparent); mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 85%, transparent); }
-  .destaques { grid-row: auto; grid-template-columns: repeat(2, 1fr); row-gap: 1.2rem; margin: -2rem 0 0; }
+  .destaques { grid-row: auto; grid-template-columns: repeat(2, 1fr); row-gap: 1.2rem; margin: 1rem 0 0; }
   .destaques li:nth-child(3) { border-left: 0; }
   .avaliacoes, .cafe, .endereco { grid-template-columns: 1fr; }
   .agendar-topo { grid-template-columns: 1fr; align-items: start; }
@@ -2313,7 +2217,7 @@ section {
   .conheca { gap: .5rem; font-size: .86rem; line-height: 1.25; }
   .conheca-circulo { width: 42px; height: 42px; }
   .abertura-faixa { flex-direction: row; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .86rem; }
-  .destaques { grid-template-columns: 1fr 1fr; gap: 0; row-gap: 0; margin: -1.5rem 0 0; padding: 0; border-radius: var(--raio); overflow: hidden; }
+  .destaques { grid-template-columns: 1fr 1fr; gap: 0; row-gap: 0; margin: .5rem 0 0; padding: 0; border-radius: var(--raio); overflow: hidden; }
   .destaques li + li { border-left: 0; border-image: none; }
   .destaques li:nth-child(even) { border-left: 1px solid var(--linha); }
   .destaques li:nth-child(n+3) { border-top: 1px solid var(--linha); }
@@ -2345,7 +2249,7 @@ section {
   .ad-detalhes li { gap: .45rem; padding: 1.1rem .7rem 1rem; }
   .ad-ic { width: 50px; height: 50px; box-shadow: 0 0 0 4px rgba(10, 8, 6, .9), 0 0 0 5px rgba(201, 162, 74, .32); }
   .ad-ic .ic { width: 22px; height: 22px; }
-  .ad-detalhes h3 { font-size: 1rem; }
+  .ad-detalhes :is(h3, h4) { font-size: 1rem; }
   .ad-detalhes p { font-size: .9rem; line-height: 1.5; }
   .ad-fecho { gap: 1.1rem; padding-top: 1.4rem; }
   .ad-fecho .botao { width: 100%; max-width: 360px; justify-content: center; }
@@ -2354,7 +2258,7 @@ section {
   .passos { gap: 1.2rem; }
   .passos li { grid-template-columns: 52px 1fr; justify-items: start; column-gap: 1rem; row-gap: .25rem; text-align: left; }
   .passo-ic { grid-row: span 2; width: 52px; height: 52px; font-size: 1.2rem; box-shadow: 0 0 0 4px var(--carvao), 0 0 0 5px rgba(201, 162, 74, .3); }
-  .passos h2 { font-size: 1.12rem; }
+  .passos :is(h2, h3) { font-size: 1.12rem; }
   .passos p { font-size: .95rem; line-height: 1.55; }
   .citacao { margin-top: 2rem; padding-left: 1.1rem; border-left: 2px solid var(--ouro); text-align: left; }
   .citacao::before { display: none; }
