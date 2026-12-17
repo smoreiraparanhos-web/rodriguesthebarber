@@ -6,7 +6,7 @@
 //   achar_horario:  em outro aparelho, o WhatsApp e o número curto do pedido devolvem o pedido.
 // Sem biblioteca: são pedidos HTTP simples, e o site continua sem código de terceiros.
 
-import { SUPABASE } from './config.js?v=47';
+import { SUPABASE } from './config.js?v=48';
 
 const ESPERA = 8000; // ms: depois disso, o site desiste e oferece o WhatsApp
 

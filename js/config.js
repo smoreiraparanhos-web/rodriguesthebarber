@@ -8,9 +8,16 @@
 // chave: Project Settings > API Keys > a chave pública ("publishable" ou "anon").
 //        Ela é feita para ficar no navegador: quem protege os dados são as regras do banco
 //        (supabase/agenda.sql). Nunca coloque aqui a chave "secret" ou "service_role".
+//
+// Desligado em 17/12/2026, a pedido do Tiago: quem chega na barbearia ou liga não aparece no
+// banco, então o site podia guardar um horário em que a cadeira já estava ocupada. Agora o site
+// manda o pedido pronto no WhatsApp e o Tiago confirma ou sugere outro horário.
+// Para religar, os valores eram:
+//   url:   'https://bxajdvsbfnysuqbhroso.supabase.co'
+//   chave: 'sb_publishable_FEC9-VIl4NX_EV3gahnaDA_kVQ2B5Pi'
 export const SUPABASE = {
-  url: 'https://bxajdvsbfnysuqbhroso.supabase.co',
-  chave: 'sb_publishable_FEC9-VIl4NX_EV3gahnaDA_kVQ2B5Pi',
+  url: '',
+  chave: '',
 };
 
 // Aviso de reserva nova no celular do Tiago (Web Push), ligado no painel.

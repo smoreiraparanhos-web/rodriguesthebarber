@@ -30,11 +30,11 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/alfa-slab-one-latin.woff2" crossorigin>
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
   <link rel="stylesheet" href="css/style.css?v=87">
-  <link rel="stylesheet" href="css/agendar.css?v=47">
+  <link rel="stylesheet" href="css/agendar.css?v=48">
   <!-- a página Serviços traz a tabela de preços que monta a agenda: começa a baixar junto com o CSS -->
   <link rel="preload" as="fetch" href="servicos" crossorigin="anonymous">
-  <link rel="modulepreload" href="js/agenda.js?v=66">
-  <script type="module" src="js/agendar.js?v=66"></script>
+  <link rel="modulepreload" href="js/agenda.js?v=67">
+  <script type="module" src="js/agendar.js?v=67"></script>
 </head>
 <body class="pagina-agendar">
   <a class="skip" href="#conteudo">Pular para o agendamento</a>
@@ -90,6 +90,7 @@
         <!-- 1. serviço -->
         <div class="agenda-bloco agenda-bloco-servico" id="bloco-servico" data-etapa="servico">
           <h2 class="agenda-titulo" tabindex="-1">Qual serviço?</h2>
+          <p class="ironia agenda-sal">Boné não é corte. Escolha um de verdade.</p>
           <div class="agenda-filtros" id="agenda-filtros" role="group" aria-label="Tipo de serviço"></div>
           <div class="agenda-servicos" id="agenda-servicos"></div>
         </div>
@@ -109,6 +110,7 @@
         <!-- 2. dia e horário -->
         <div class="agenda-bloco agenda-bloco-dia" id="bloco-dia" data-etapa="horario">
           <h2 class="agenda-titulo" tabindex="-1">Qual dia?<span class="agenda-mes" id="agenda-mes"></span></h2>
+          <p class="ironia agenda-sal">Semana que vem vira mês que vem.</p>
           <div class="agenda-dias" id="agenda-dias" role="group" aria-label="Dia"></div>
         </div>
         <div class="agenda-bloco agenda-bloco-hora" id="bloco-hora" data-etapa="horario">
@@ -121,7 +123,8 @@
 
         <!-- 3. confirmar e, depois, o comprovante -->
         <div class="agenda-resumo" id="agenda-resumo" data-etapa="confirmar feito" aria-live="polite">
-          <h2 class="agenda-titulo resumo-titulo" tabindex="-1">Confira seu horário</h2>
+          <h2 class="agenda-titulo resumo-titulo" tabindex="-1">Confira o pedido</h2>
+          <p class="ironia agenda-sal">Falta um toque. O resto é com a navalha.</p>
           <dl class="resumo-linhas">
             <div><dt><svg class="ic" aria-hidden="true"><use href="#i-tesoura"/></svg>Serviço</dt><dd id="res-servico">Escolha o serviço</dd><button class="res-trocar" type="button" data-ir="servico">Trocar<span class="sr"> o serviço</span></button></div>
             <div><dt><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Dia</dt><dd id="res-dia">Escolha o dia</dd><button class="res-trocar" type="button" data-ir="horario">Trocar<span class="sr"> o dia</span></button></div>
