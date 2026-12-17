@@ -1,5 +1,7 @@
-// Testes da agenda do site (js/agenda.js) num navegador simulado (jsdom), com o banco imitado.
-// Conferem o caminho do cliente nos dois modos: só WhatsApp (sem js/config.js) e reserva online.
+// Testes da agenda (js/agenda.js) num navegador simulado (jsdom), com o banco imitado.
+// A agenda mora na página agendar.html, uma etapa de cada vez, e lê os serviços e preços da
+// tabela do index.html. Conferem o caminho do cliente nos dois modos: só WhatsApp (sem
+// js/config.js) e reserva online.
 // Rodar: cd testes && npm install && npm test
 
 import { test, beforeEach, afterEach, mock } from 'node:test';
@@ -7,17 +9,19 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 import { SUPABASE } from '../js/config.js?v=47';
-import { iniciarAgenda } from '../js/agenda.js?v=42';
+import { iniciarAgenda as iniciarAgendaDe } from '../js/agenda.js?v=42';
 
-const HTML = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const HTML = await readFile(new URL('../agendar.html', import.meta.url), 'utf8');
+const INDEX = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const SITE = new JSDOM(INDEX).window.document; // a tabela de preços, como a página busca do index
 const AGORA = Date.parse('2026-12-14T13:00:00Z'); // segunda, 10h em Brasília
 const HOJE = '2026-12-14';
 
 let chamadas; // pedidos que o site fez ao "banco"
 let responder; // (funcao, corpo) => { status, json } | Error
 
-function abrirPagina() {
-  const dom = new JSDOM(HTML, { url: 'https://rodriguesthebarber.com.br/', pretendToBeVisual: true });
+function abrirPagina(endereco = 'https://rodriguesthebarber.com.br/agendar') {
+  const dom = new JSDOM(HTML, { url: endereco, pretendToBeVisual: true });
   const w = dom.window;
   w.HTMLElement.prototype.scrollIntoView = () => {};
   w.matchMedia = () => ({ matches: true });
@@ -47,8 +51,11 @@ beforeEach(() => {
 });
 afterEach(() => mock.timers.reset());
 
+const iniciarAgenda = () => iniciarAgendaDe({ fonte: SITE });
 const $ = (id) => document.getElementById(id);
 const visivel = (el) => !el.hidden;
+// na tela: sem hidden e fora de etapa nenhuma escondida (a classe "fora" da etapa que não é a da vez)
+const estaNaTela = (el) => { for (let e = el; e; e = e.parentElement) if (e.hidden || e.classList.contains('fora')) return false; return true; };
 const clicar = (el) => el.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
 // horários como 'HH:MM', lidos do data-min de cada botão (o texto na tela é '14h', '14h30')
 const hhmm = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
@@ -232,40 +239,100 @@ test('dia lotado: a agenda já marca o próximo dia com horário', async () => {
   assert.equal(document.querySelector('.dia-opcao[aria-pressed="true"]').dataset.data, '2026-12-15');
 });
 
-test('online: o botão do topo, a tabela de preços e o Ritual levam à agenda com o serviço marcado', async () => {
-  abrirPagina();
-  await iniciarAgenda();
-  const linha = document.querySelector('#precos a[data-servico="Platinado"]');
-  assert.equal(linha.getAttribute('href'), '#agendar');
+test('página inicial: todo botão de agendar leva para /agendar, com o serviço da tabela no endereço', () => {
+  // vale com e sem banco: quem cai no WhatsApp, se a agenda não abrir, é a própria página /agendar
+  const linha = SITE.querySelector('#precos a[data-servico="Platinado"]');
+  assert.equal(linha.getAttribute('href'), 'agendar?servico=Platinado');
   assert.equal(linha.getAttribute('target'), null);
   assert.equal(linha.querySelector('use').getAttribute('href'), '#i-calendario');
-  clicar(linha);
-  assert.equal(servico('Platinado').getAttribute('aria-pressed'), 'true');
-  assert.equal($('res-servico').textContent, 'Platinado');
-  assert.equal(document.activeElement, $('bloco-hora'));
-
-  const topo = document.querySelector('.botao-topo');
-  assert.equal(topo.getAttribute('href'), '#agendar');
-  assert.equal(topo.querySelector('.ic-diagonal'), null);
-  assert.equal(topo.querySelector('.sr').textContent, '');
-
-  const ritual = document.querySelector('.ritual');
-  assert.equal(ritual.getAttribute('href'), '#agendar');
-  assert.equal(ritual.querySelector('[data-online]').textContent, 'Reservar o Ritual');
-  clicar(ritual);
-  assert.equal($('res-servico').textContent, 'Ritual Rodrigues');
+  for (const link of SITE.querySelectorAll('#precos a[data-servico], .ritual')) {
+    assert.equal(new URL(link.getAttribute('href'), 'https://x.br/').searchParams.get('servico'), link.dataset.servico);
+  }
+  assert.equal(SITE.querySelector('.botao-topo').getAttribute('href'), 'agendar');
+  assert.equal(SITE.querySelector('.barra-wpp').getAttribute('href'), 'agendar');
+  assert.equal(SITE.querySelector('.agendar-chamada .botao').getAttribute('href'), 'agendar');
+  // a agenda não mora mais na página inicial
+  assert.equal(SITE.getElementById('agenda'), null);
+  assert.equal(SITE.querySelector('a[href="#agendar"]'), null);
+  // o único caminho direto para o WhatsApp ali é o "Prefere conversar?"
+  const conversa = SITE.querySelector('.agendar-chamada a[data-conversa]');
+  assert.match(conversa.getAttribute('href'), /^https:\/\/wa\.me\/5551994659011/);
 });
 
-test('sem banco, ou com o banco fora do ar, esses botões seguem no WhatsApp', async () => {
-  for (const preparar of [() => { SUPABASE.url = ''; }, () => { responder = () => new TypeError('Failed to fetch'); }]) {
-    preparar();
-    abrirPagina();
-    await iniciarAgenda();
-    for (const link of document.querySelectorAll('.botao-topo, #precos a[data-agendar], .ritual')) {
-      assert.match(link.getAttribute('href'), /^https:\/\/wa\.me\//);
-      assert.equal(link.getAttribute('target'), '_blank');
-    }
-  }
+test('vindo da tabela (agendar?servico=...), a agenda abre já no dia e horário com o serviço marcado', async () => {
+  abrirPagina('https://rodriguesthebarber.com.br/agendar?servico=Platinado');
+  await iniciarAgenda();
+  assert.equal(servico('Platinado').getAttribute('aria-pressed'), 'true');
+  assert.equal($('res-servico').textContent, 'Platinado');
+  assert.equal($('agenda').dataset.passo, 'horario');
+  assert.ok(estaNaTela($('bloco-dia')) && estaNaTela($('bloco-hora')));
+  assert.ok(!estaNaTela($('bloco-servico')));
+  // serviço que não existe na tabela: começa do começo, sem nada marcado
+  abrirPagina('https://rodriguesthebarber.com.br/agendar?servico=Inventado');
+  await iniciarAgenda();
+  assert.equal($('agenda').dataset.passo, 'servico');
+  assert.equal(document.querySelector('.linha-servico[aria-pressed="true"]'), null);
+});
+
+test('uma etapa de cada vez: serviço, dia e horário, confirmar; Voltar e Trocar levam de volta', async () => {
+  abrirPagina();
+  await iniciarAgenda();
+  const agenda = $('agenda');
+  // 1. serviço: só a lista na tela, sem Voltar
+  assert.equal(agenda.dataset.passo, 'servico');
+  assert.ok(estaNaTela($('bloco-servico')));
+  assert.ok(!estaNaTela($('bloco-dia')) && !estaNaTela($('bloco-hora')) && !estaNaTela($('agenda-resumo')));
+  assert.ok($('agenda-voltar').hidden);
+  assert.equal(document.querySelector('.agenda-passo[aria-current="step"]').dataset.ir, 'servico');
+  // 2. escolheu o serviço: vai sozinho para o dia e o horário
+  clicar(servico('Corte do jaca'));
+  assert.equal(agenda.dataset.passo, 'horario');
+  assert.ok(!estaNaTela($('bloco-servico')) && estaNaTela($('bloco-dia')) && estaNaTela($('bloco-hora')));
+  assert.ok(!$('agenda-voltar').hidden);
+  assert.ok(document.querySelector('.agenda-passo[data-ir="servico"]').classList.contains('feito'));
+  assert.ok(document.querySelector('.agenda-passo[data-ir="confirmar"]').disabled, 'sem horário, não dá para pular para o fim');
+  // 3. escolheu o horário: vai para confirmar, com o resumo e o nome
+  clicar(dia('2026-12-15'));
+  clicar(hora('14:00'));
+  assert.equal(agenda.dataset.passo, 'confirmar');
+  assert.ok(estaNaTela($('agenda-resumo')) && estaNaTela($('agenda-form')));
+  assert.ok(!estaNaTela($('bloco-hora')));
+  assert.equal($('res-servico').textContent, 'Corte do jaca');
+  // Trocar o horário volta para a etapa 2 com o que já foi escolhido
+  clicar(document.querySelector('.res-trocar[data-ir="horario"]'));
+  assert.equal(agenda.dataset.passo, 'horario');
+  assert.equal(hora('14:00').getAttribute('aria-pressed'), 'true');
+  // com tudo escolhido, o Continuar leva de volta ao fim sem escolher de novo
+  assert.ok(!$('agenda-seguir').hidden);
+  clicar($('agenda-seguir'));
+  assert.equal(agenda.dataset.passo, 'confirmar');
+  // a barra das etapas também leva de volta ao serviço
+  clicar(document.querySelector('.agenda-passo[data-ir="servico"]'));
+  assert.equal(agenda.dataset.passo, 'servico');
+  assert.equal(servico('Corte do jaca').getAttribute('aria-pressed'), 'true');
+});
+
+test('o botão voltar do celular volta uma etapa, não sai da página', async () => {
+  abrirPagina();
+  await iniciarAgenda();
+  clicar(servico('Corte do jaca'));
+  assert.equal($('agenda').dataset.passo, 'horario');
+  window.history.back();
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal($('agenda').dataset.passo, 'servico');
+});
+
+test('sem "valor a combinar": serviço sem preço fixo não mostra linha de valor', async () => {
+  abrirPagina();
+  await iniciarAgenda();
+  clicar(servico('Freestyle e desenho'));
+  assert.ok($('resumo-valor').hidden);
+  assert.doesNotMatch($('agenda').textContent, /a combinar/i);
+  assert.equal(servico('Freestyle e desenho').getAttribute('aria-label'), 'Freestyle e desenho');
+  clicar(document.querySelector('.agenda-passo[data-ir="servico"]'));
+  clicar(servico('Platinado'));
+  assert.ok(!$('resumo-valor').hidden);
+  assert.match($('res-valor').textContent, /^R\$ \d/);
 });
 
 test('textos pedidos pelo Tiago: tolerância à vista antes do botão, sem "crina" e sem frase repetida', () => {
@@ -276,11 +343,11 @@ test('textos pedidos pelo Tiago: tolerância à vista antes do botão, sem "crin
   // vem antes dos dois botões de marcar (WhatsApp e reserva online)
   const posicao = aviso.compareDocumentPosition(doc.getElementById('agenda-enviar'));
   assert.ok(posicao & doc.defaultView.Node.DOCUMENT_POSITION_FOLLOWING);
-  const texto = doc.body.textContent;
-  assert.doesNotMatch(texto, /crina/i);
+  const texto = SITE.body.textContent;
+  assert.doesNotMatch(texto + doc.body.textContent, /crina/i);
   assert.equal(texto.match(/surpresa/gi)?.length, 1, '"surpresa" só na abertura da tabela de preços');
-  assert.match(doc.querySelector('.recado-grito').textContent, /Tá na hora de alinhar o visual\./);
-  assert.match(doc.querySelector('.cafe-desc').textContent, /café com canela/);
+  assert.match(SITE.querySelector('.recado-grito').textContent, /Tá na hora de alinhar o visual\./);
+  assert.match(SITE.querySelector('.cafe-desc').textContent, /café com canela/);
 });
 
 

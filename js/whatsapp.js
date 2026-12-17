@@ -1,9 +1,9 @@
 // Agendamento pelo WhatsApp: um único ponto monta todos os links do site.
 //
-// Cada link de agendamento no index.html tem o atributo data-agendar e,
-// quando é de um serviço específico, data-servico="Nome do serviço".
-// O preço vai junto na mensagem e é lido do próprio link (o mesmo que o cliente vê na tabela).
-// Sem JavaScript, o href escrito no HTML (wa.me sem mensagem) continua funcionando.
+// Cada link que abre o WhatsApp para agendar tem o atributo data-agendar e, quando é de um
+// serviço específico, data-servico="Nome do serviço". Os botões de agendar do site levam à
+// página /agendar; estes links ficam para quem prefere conversar e para quando a agenda não
+// carrega. Sem JavaScript, o href escrito no HTML (wa.me sem mensagem) continua funcionando.
 
 // Número comercial da barbearia, só dígitos: 55 (Brasil) + 51 (DDD) + número.
 export const NUMERO_WHATSAPP = '5551994659011';
@@ -15,10 +15,11 @@ const LIMITE = 80;
 
 const limpar = (texto) => String(texto ?? '').replace(/\s+/g, ' ').trim().slice(0, LIMITE);
 
-// Preço como aparece na tabela, normalizado: "R$ 35", "R$ 100" ou "a combinar".
+// Preço como aparece na tabela, normalizado: "R$ 35", "R$ 100". Serviço sem preço fixo
+// ("a combinar" na tabela) volta vazio: a agenda e a mensagem não mostram valor nenhum.
 export function precoDoLink(link) {
   const texto = limpar(link.querySelector('.servico-preco, .ritual-preco')?.textContent);
-  return texto.replace(/^R\$\s*/, 'R$ ');
+  return /^R\$/.test(texto) ? texto.replace(/^R\$\s*/, 'R$ ') : '';
 }
 
 // Mensagem com um ícone e uma informação por linha. Sem *negrito*: na caixa de texto, antes de

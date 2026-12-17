@@ -12,6 +12,7 @@ import { SUPABASE } from '../js/config.js?v=47';
 const ler = (arquivo) => readFile(new URL(`../${arquivo}`, import.meta.url), 'utf8');
 const PAGINA = await ler('agendar.html');
 const SITE = await ler('index.html');
+const AGENDAR_JS = await ler('js/agendar.js');
 const AGORA = Date.parse('2026-12-14T13:00:00Z'); // segunda, 10h em Brasília
 const ENDERECO = 'https://rodriguesthebarber.com.br/agendar';
 
@@ -93,7 +94,7 @@ test('ícones da agenda chegam do index.html, sem repetir os que a página já t
 test('index.html fora do ar: fica o botão do WhatsApp com a mensagem pronta', async () => {
   responderSite = () => ({ status: 503, texto: '' });
   await abrirPagina();
-  assert.equal($('agenda'), null);
+  assert.ok($('agenda').hidden, 'a agenda fica escondida, sem serviços para mostrar');
   assert.ok(!$('agendar-direto').hidden);
   assert.match($('agendar-direto').href, /^https:\/\/api\.whatsapp\.com\/send\?phone=5551994659011&text=/);
   assert.ok($('agendar-conversa').hidden);
@@ -102,7 +103,7 @@ test('index.html fora do ar: fica o botão do WhatsApp com a mensagem pronta', a
 test('sem rede: também fica o botão do WhatsApp', async () => {
   responderSite = () => new TypeError('Failed to fetch');
   await abrirPagina();
-  assert.equal($('agenda'), null);
+  assert.ok($('agenda').hidden);
   assert.ok(!$('agendar-direto').hidden);
 });
 
@@ -117,7 +118,7 @@ test('com a agenda ligada ao banco, a página reserva como a página inicial', a
   await abrirPagina();
   assert.ok(!$('agenda-form').hidden, 'aparece o formulário de reserva');
   assert.ok($('agenda-enviar').hidden, 'some o botão do WhatsApp da agenda');
-  assert.match($('ag-texto').textContent, /reservado na hora/);
+  assert.match($('ag-texto').textContent, /marcado na hora/);
 });
 
 test('o HTML da página segue as regras do site', () => {
@@ -128,13 +129,13 @@ test('o HTML da página segue as regras do site', () => {
   assert.match(csp, /script-src 'self';/);
   assert.match(csp, /connect-src 'self' https:\/\/[a-z0-9]+\.supabase\.co;/);
   assert.equal(doc.querySelector('link[rel="canonical"]').href, ENDERECO);
-  // sem JavaScript, os ícones da página existem
-  for (const u of doc.querySelectorAll('use')) assert.ok(doc.getElementById(u.getAttribute('href').slice(1)), u.getAttribute('href'));
-  // o mesmo ?v= do CSS e do módulo da agenda na página inicial e nesta: quem aumentar lá aumenta aqui
-  for (const arquivo of ['css/style.css', 'js/agenda.js']) {
-    const versao = (html) => html.match(new RegExp(`${arquivo.replace(/[./]/g, '\\$&')}\\?v=(\\d+)`))[1];
-    assert.equal(versao(PAGINA), versao(SITE), arquivo);
-  }
+  // sem JavaScript, os ícones da página existem (os da agenda chegam do index.html junto com ela)
+  for (const u of doc.querySelectorAll('use:not(#agenda use)')) assert.ok(doc.getElementById(u.getAttribute('href').slice(1)), u.getAttribute('href'));
+  // o mesmo ?v= do CSS na página inicial e nesta, e do módulo da agenda no aviso antecipado
+  // (modulepreload) e no import do js/agendar.js: quem aumentar num lugar aumenta no outro
+  const versao = (texto, arquivo) => texto.match(new RegExp(`${arquivo.replace(/[./]/g, '\\$&')}\\?v=(\\d+)`))[1];
+  assert.equal(versao(PAGINA, 'css/style.css'), versao(SITE, 'css/style.css'));
+  assert.equal(versao(PAGINA, 'js/agenda.js'), versao(AGENDAR_JS, 'agenda.js'));
 });
 
 test('horário e endereço da página batem com os do index.html', () => {

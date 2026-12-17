@@ -1,15 +1,14 @@
 // Página só de agendamento (agendar.html): rodriguesthebarber.com.br/agendar.
 //
-// Ela não repete nada do index.html. Busca a página inicial e reaproveita de lá a agenda
-// (serviço, dia, horário e resumo) e a tabela de preços, então mudar um preço ou um serviço
-// no index.html já muda aqui também. A agenda é o mesmo js/agenda.js: no modo WhatsApp ou,
-// com js/config.js preenchido, reservando de verdade.
+// A agenda mora aqui, uma etapa de cada vez (veja js/agenda.js). Os serviços e os preços não
+// se repetem: a página busca o index.html e lê de lá a tabela de preços, então mudar um preço
+// ou um serviço no index.html já muda aqui também. Os ícones que faltam vêm junto.
 //
 // Se o index.html não chegar (sem rede, erro no servidor), a página fica como veio do servidor:
 // o botão grande "Agendar pelo WhatsApp", que funciona até sem JavaScript.
 
-import { prepararLinksAgendamento } from './whatsapp.js?v=63';
-import { iniciarAgenda } from './agenda.js?v=64';
+import { prepararLinksAgendamento } from './whatsapp.js?v=64';
+import { iniciarAgenda } from './agenda.js?v=65';
 
 async function buscarSite(endereco) {
   const resposta = await fetch(endereco, { credentials: 'same-origin' });
@@ -26,17 +25,19 @@ function copiarIcones(site) {
 }
 
 export async function iniciarPaginaAgendar() {
-  // os links que já estão na página levam a mensagem pronta, mesmo se a agenda não carregar
+  // os links que já estão na página levam a mensagem pronta, mesmo se a agenda não carregar;
+  // vindo da tabela de preços (agendar?servico=...), o botão do WhatsApp já leva o serviço
+  const servico = new URLSearchParams(location.search).get('servico');
+  const direto = document.getElementById('agendar-direto');
+  if (servico && direto) direto.dataset.servico = servico;
   prepararLinksAgendamento();
 
-  const lugar = document.getElementById('agenda-lugar');
-  if (!lugar) return;
+  const agenda = document.getElementById('agenda');
+  if (!agenda) return;
   try {
-    const site = await buscarSite(new URL(lugar.dataset.fonte || './', location.href));
-    const agenda = site.getElementById('agenda');
-    if (!agenda || !site.getElementById('precos')) throw new Error('A página inicial veio sem a agenda.');
+    const site = await buscarSite(new URL(agenda.dataset.fonte || './', location.href));
+    if (!site.getElementById('precos')) throw new Error('A página inicial veio sem a tabela de preços.');
     copiarIcones(site);
-    lugar.replaceWith(document.importNode(agenda, true));
     await iniciarAgenda({ fonte: site });
     document.getElementById('agendar-conversa')?.removeAttribute('hidden');
   } catch (erro) {

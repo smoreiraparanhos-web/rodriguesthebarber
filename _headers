@@ -9,7 +9,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
   X-Frame-Options: DENY
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-5bQyKfRGejrFDYdUE4cIVnwUvpP7eEXoW67so6WFe2g='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://bxajdvsbfnysuqbhroso.supabase.co; frame-src https://www.google.com https://maps.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-5bQyKfRGejrFDYdUE4cIVnwUvpP7eEXoW67so6WFe2g='; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://bxajdvsbfnysuqbhroso.supabase.co; frame-src https://www.google.com https://maps.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
 
 # Páginas, scripts e estilos: o celular sempre confere se há versão nova antes de usar a
 # guardada (no-cache não proíbe guardar, só obriga a conferir). Sem isso, um celular que já
@@ -35,6 +35,9 @@
 /painel/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache
+
+/video/*
+  Cache-Control: public, max-age=604800
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
