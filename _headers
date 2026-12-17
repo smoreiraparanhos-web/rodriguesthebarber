@@ -22,6 +22,22 @@
   Cache-Control: no-cache
 /agendar.html
   Cache-Control: no-cache
+/servicos
+  Cache-Control: no-cache
+/servicos.html
+  Cache-Control: no-cache
+/trabalhos
+  Cache-Control: no-cache
+/trabalhos.html
+  Cache-Control: no-cache
+/sobre
+  Cache-Control: no-cache
+/sobre.html
+  Cache-Control: no-cache
+/contato
+  Cache-Control: no-cache
+/contato.html
+  Cache-Control: no-cache
 /privacidade
   Cache-Control: no-cache
 /privacidade.html

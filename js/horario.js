@@ -87,20 +87,26 @@ function atualizar(el) {
   const aberto = !!hoje && agora.minuto >= hoje.abre && agora.minuto < hoje.fecha;
   const proxima = hoje && agora.minuto < hoje.abre ? `hoje às ${hh(hoje.abre)}` : proximaAbertura(agora);
 
-  if (aberto) {
-    const falta = hoje.fecha - agora.minuto;
-    const h = Math.floor(falta / 60);
-    const m = falta % 60;
-    el.aberto.textContent = `Fecha em ${h ? `${h}h ` : ''}${m ? `${m}min` : ''}`.trim();
-  } else {
-    el.aberto.textContent = `Abre ${proxima}`;
+  if (el.aberto) {
+    if (aberto) {
+      const falta = hoje.fecha - agora.minuto;
+      const h = Math.floor(falta / 60);
+      const m = falta % 60;
+      el.aberto.textContent = `Fecha em ${h ? `${h}h ` : ''}${m ? `${m}min` : ''}`.trim();
+    } else {
+      el.aberto.textContent = `Abre ${proxima}`;
+    }
+    el.aberto.classList.toggle('fechado', !aberto);
   }
-  el.aberto.classList.toggle('fechado', !aberto);
 
   const feriadoHoje = feriado(agora.data);
-  el.faixa.textContent = aberto ? `Aberto agora, até as ${hh(hoje.fecha)}`
-    : feriadoHoje ? `Fechado hoje (${feriadoHoje}), abre ${proxima}` : `Fechado, abre ${proxima}`;
-  el.faixa.classList.toggle('aberto-agora', aberto);
+  if (el.faixa) {
+    el.faixa.textContent = aberto ? `Aberto agora, até as ${hh(hoje.fecha)}`
+      : feriadoHoje ? `Fechado hoje (${feriadoHoje}), abre ${proxima}` : `Fechado, abre ${proxima}`;
+    el.faixa.classList.toggle('aberto-agora', aberto);
+  }
+  // a placa da porta e a régua do dia só existem na página de contato
+  if (!el.placa) return;
 
   el.placa.classList.toggle('aberta', aberto);
   el.placaTxt.textContent = aberto ? 'Aberto' : 'Fechado';
@@ -143,9 +149,13 @@ export function iniciarHorario() {
     placaSub: $('placa-sub'), barra: document.querySelector('.dia-barra'), marcas: $('dia-marcas'),
     linhas: document.querySelectorAll('.horas tr[data-semana], .horas tr[data-feriado]'),
   };
-  if (Object.values(el).some((x) => !x)) return;
+  // cada página tem a sua parte: a faixa da abertura (início) ou a porta com placa e régua (contato)
+  const porta = [el.aberto, el.placa, el.placaTxt, el.placaSub, el.barra, el.marcas];
+  if (porta.some((x) => !x)) Object.assign(el, { aberto: null, placa: null });
+  if (!el.faixa && !el.placa) return;
   atualizar(el);
   setInterval(() => atualizar(el), 30000);
+  if (!el.placa) return;
 
   // passar o ponteiro ou tocar na placa faz ela balançar de novo
   const balancar = () => {

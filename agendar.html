@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <!-- Página só de agendamento: o link único para o QR code da placa, o WhatsApp, o Google e o Instagram
        (rodriguesthebarber.com.br/agendar). Mesma política de segurança do index.html, sem script na página:
-       só os módulos do próprio site, que buscam o index.html para montar a agenda (connect-src 'self'). -->
+       só os módulos do próprio site, que buscam a página Serviços para montar a agenda (connect-src 'self'). -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://bxajdvsbfnysuqbhroso.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -29,16 +29,16 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/roboto-slab-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="fonts/alfa-slab-one-latin.woff2" crossorigin>
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=66">
+  <link rel="stylesheet" href="css/style.css?v=67">
   <link rel="stylesheet" href="css/agendar.css?v=46">
-  <!-- o index.html traz a tabela de preços e a agenda: começa a baixar junto com o CSS -->
-  <link rel="preload" as="fetch" href="./" crossorigin="anonymous">
+  <!-- a página Serviços traz a tabela de preços que monta a agenda: começa a baixar junto com o CSS -->
+  <link rel="preload" as="fetch" href="servicos" crossorigin="anonymous">
   <link rel="modulepreload" href="js/agenda.js?v=65">
-  <script type="module" src="js/agendar.js?v=64"></script>
+  <script type="module" src="js/agendar.js?v=65"></script>
 </head>
 <body class="pagina-agendar">
   <a class="skip" href="#conteudo">Pular para o agendamento</a>
-  <!-- os ícones desta página; os que faltam (tesoura, check...) chegam do index.html junto com a tabela de preços -->
+  <!-- os ícones desta página; os que faltam (tesoura, check...) chegam da página Serviços junto com a tabela de preços -->
   <svg class="sprite" aria-hidden="true" focusable="false">
     <symbol id="i-calendario" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol>
     <symbol id="i-wpp" viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></symbol>
@@ -68,10 +68,10 @@
       <a class="botao botao-ouro botao-grande agendar-direto" id="agendar-direto" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
 
       <!-- A agenda, uma etapa de cada vez: 1. serviço, 2. dia e horário, 3. confirmar.
-           Os serviços e os preços vêm da tabela de preços do index.html (js/agendar.js busca a página),
+           Os serviços e os preços vêm da tabela de preços da página Serviços (js/agendar.js busca servicos.html),
            então mudar um preço lá muda aqui também. js/agenda.js mostra só a etapa da vez e o botão
-           voltar do celular volta uma etapa. data-fonte: de onde vem o index.html, relativo a esta página. -->
-      <div class="agenda" id="agenda" data-fonte="./" hidden>
+           voltar do celular volta uma etapa. data-fonte: endereço da página Serviços, relativo a esta. -->
+      <div class="agenda" id="agenda" data-fonte="servicos" hidden>
         <div class="agenda-topo">
           <button class="agenda-voltar" id="agenda-voltar" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-voltar"/></svg>Voltar</button>
           <ol class="agenda-passos" id="agenda-passos" aria-label="Etapas do agendamento">

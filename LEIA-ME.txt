@@ -1,7 +1,13 @@
 RODRIGUES THEBARBER — SITE
 
 O QUE TEM NESTA PASTA
-index.html               página única do site
+index.html               página inicial (abertura, as quatro portas para as páginas, recado do Tiago, café)
+servicos.html            Serviços: a tabela da casa com preços; cada serviço abre a agenda já marcado
+trabalhos.html           Trabalhos (no menu, "Evidências"): galeria, antes e depois e vídeos
+sobre.html               Sobre: o jeito da casa, avaliações e o café
+contato.html             Contato: endereço, mapa, horário e WhatsApp
+agendar.html             agenda (rodriguesthebarber.com.br/agendar), monta os serviços a partir de servicos.html
+tools/paginas.mjs        copia topo, menu, rodapé e ícones do index.html para as outras páginas
 privacidade.html         política de privacidade
 favicon.svg              ícone da aba do navegador
 apple-touch-icon.png     ícone quando o site é salvo na tela inicial do celular
@@ -10,6 +16,7 @@ css/style.css            visual (cores, fontes, animações)
 fonts/                   fontes do site (licenças livres OFL e Apache, arquivos OFL-*.txt e LICENSE-*.txt)
 img/                     fotos otimizadas em WebP
 js/main.js               ponto de entrada: liga os módulos abaixo
+js/menu.js               menu do celular (botão Menu, tela cheia com as páginas)
 js/whatsapp.js           número do WhatsApp e mensagem de agendamento
 js/horario.js            horário de funcionamento, feriados e placa Aberto/Fechado
 js/galeria.js            galeria e foto ampliada
@@ -61,20 +68,22 @@ Cada linha só aparece se o cliente escolheu aquilo:
 Sem horário escolhido (botões da tabela de preços), a pergunta final é
 "Quais horários estão livres?".
 Para mudar o número ou o texto da mensagem: js/whatsapp.js.
-Todo link de agendamento no index.html tem o atributo data-agendar; os de
-um serviço têm também data-servico="Nome do serviço". Para criar um botão
-novo de agendamento, basta copiar um desses links.
+Os botões "Agendar" levam a /agendar. Na página Serviços, cada serviço leva a
+/agendar?servico=Nome, e a agenda abre com ele marcado. Os links que abrem
+o WhatsApp direto têm o atributo data-agendar (e data-servico, se for de um
+serviço): js/whatsapp.js põe a mensagem pronta neles.
 
 PREÇOS E SERVIÇOS
-Ficam no index.html, na seção "Tabela da casa". Ao mudar o nome de um
-serviço, mude também o data-servico do mesmo link (é o texto que vai
-na mensagem). Se mudar o maior ou o menor preço, ajuste "priceRange"
+Ficam no servicos.html, na seção "Tabela da casa". A agenda (/agendar) e o
+painel do Tiago leem os serviços e preços de lá. Ao mudar o nome de um
+serviço, mude também o data-servico e o ?servico= do mesmo link. Se mudar o maior ou o menor preço, ajuste "priceRange"
 no bloco ld+json do <head>.
 
 HORÁRIO DE FUNCIONAMENTO
 Segunda a sábado 9h–20h e domingo 9h–12h, horário de Brasília.
-Se mudar, atualize os três lugares: a tabela "horas" no index.html
-(Onde fica), o rodapé e o bloco ld+json do <head>, e SEMANA em js/horario.js.
+Se mudar, atualize: a tabela "horas" no contato.html (Onde fica), o rodapé e
+a nota do menu no index.html (depois rode node tools/paginas.mjs), o bloco
+ld+json do <head> do index.html, o agendar.html e SEMANA em js/horario.js.
 Feriados: a casa fecha nos feriados nacionais, na Sexta-feira Santa e no
 20 de Setembro, e abre nos pontos facultativos (Carnaval, Corpus Christi).
 A lista fica em FERIADOS_FIXOS, em js/horario.js, e vale para todos os anos.
@@ -83,16 +92,25 @@ Exceções, no formato 'AAAA-MM-DD':
   FERIADOS_ABERTOS  abrir num feriado específico
 
 AVALIAÇÕES
-Transcritas de prints reais do Google, escritas direto no index.html
+Transcritas de prints reais do Google, escritas direto no sobre.html
 (seção "avaliacoes"). Onde o cliente escreveu o nome do barbeiro, aparece
 [o barbeiro] entre colchetes, sinal de que só essa palavra foi trocada.
-A nota e o total ("73 avaliações") aparecem na seção de avaliações e na
-faixa da abertura: atualize os dois quando mudarem no Google.
+A nota e o total ("73 avaliações") aparecem na seção de avaliações
+(sobre.html) e na faixa da abertura (index.html): atualize os dois quando
+mudarem no Google.
 
 ATUALIZAÇÕES E CACHE DO NAVEGADOR
 Sempre que mudar CSS ou JS, aumente o número ?v= em todos os lugares onde
-ele aparece (index.html, privacidade.html e os imports de js/main.js e
-js/agenda.js), por exemplo ?v=32 vira ?v=33.
+ele aparece (index.html, agendar.html, privacidade.html, 404.html e os
+imports de js/main.js e js/agenda.js), por exemplo ?v=32 vira ?v=33. Depois
+rode node tools/paginas.mjs para levar as versões do index.html às outras
+páginas (o teste testes/paginas.test.js avisa se esquecer).
+
+PARTES QUE SE REPETEM EM TODAS AS PÁGINAS
+Topo com o menu, rodapé, barra do celular, ícones e scripts ficam entre
+<!-- comum:nome --> e <!-- /comum:nome -->. Mude só no index.html e rode,
+da pasta do projeto: node tools/paginas.mjs. A página atual fica marcada
+no menu pelo <body data-pagina="...">.
 
 FOTOS DO CAFÉ
 Provisórias, do banco gratuito Pexels (uso comercial liberado, sem crédito):
@@ -128,7 +146,8 @@ todas as seções, e deve ser mantido em qualquer seção nova:
     pelo cliente e ficam escurecidas no CSS para não competir com o texto;
   - poste de barbearia: nas faixas listradas;
   - ícones de ferramentas (tesoura, navalha, máquina, pente, cadeira...)
-    num círculo dourado, todos no bloco <svg class="sprite"> do index.html;
+    num círculo dourado, todos no bloco <svg class="sprite"> do index.html
+    (copiado às outras páginas por tools/paginas.mjs);
   - a parte final de cada título vai entre <em> e fica em latão,
     como a manchete da abertura;
   - cada título tem embaixo uma faixa curta com as listras do poste e

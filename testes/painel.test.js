@@ -8,7 +8,7 @@ import { JSDOM } from 'jsdom';
 import { SUPABASE, AVISOS } from '../js/config.js?v=49';
 
 const PAGINA = await readFile(new URL('../painel/index.html', import.meta.url), 'utf8');
-const SITE = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const SITE = await readFile(new URL('../servicos.html', import.meta.url), 'utf8');
 const AGORA = Date.parse('2026-12-14T13:00:00Z'); // segunda, 10h em Brasília
 let vez = 0;
 
@@ -54,7 +54,7 @@ beforeEach(() => {
   };
   AVISOS.vapidPublica = '';
   globalThis.fetch = async (url, opcoes = {}) => {
-    if (!url.startsWith('https://')) return { ok: true, status: 200, text: async () => SITE }; // ../index.html
+    if (!url.startsWith('https://')) return { ok: true, status: 200, text: async () => SITE }; // ../servicos.html
     const u = new URL(url);
     const caminho = u.pathname + u.search;
     const corpo = opcoes.body ? JSON.parse(opcoes.body) : undefined;

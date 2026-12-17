@@ -1,5 +1,5 @@
-// Comportamentos visuais: entrada da abertura, topo ao rolar, revelação das seções,
-// menu da seção atual e barra fixa do celular.
+// Comportamentos visuais: entrada da abertura, topo ao rolar, revelação das seções
+// e barra fixa do celular.
 // Toda animação contínua respeita "reduzir movimento" do sistema.
 
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
@@ -18,6 +18,7 @@ function entradaDaAbertura() {
 function topoAoRolar() {
   const topo = $('#topo');
   const progresso = $('#progresso');
+  if (!topo || !progresso) return;
   let pedido = false;
   const atualizar = () => {
     pedido = false;
@@ -29,7 +30,7 @@ function topoAoRolar() {
   atualizar();
 }
 
-// seções ganham .visivel uma vez, ao entrar na tela; o menu marca a seção do meio da tela
+// seções ganham .visivel uma vez, ao entrar na tela (a página atual já vem marcada no menu pelo HTML)
 function secoes() {
   const revelar = new IntersectionObserver((entradas) => {
     for (const e of entradas) {
@@ -39,18 +40,6 @@ function secoes() {
     }
   }, { threshold: 0.18 });
   document.querySelectorAll('main section:not(.abertura)').forEach((s) => revelar.observe(s));
-
-  const links = [...document.querySelectorAll('.menu a')];
-  const espiao = new IntersectionObserver((entradas) => {
-    for (const e of entradas) {
-      if (!e.isIntersecting) continue;
-      for (const a of links) {
-        if (a.hash === `#${e.target.id}`) a.setAttribute('aria-current', 'true');
-        else a.removeAttribute('aria-current');
-      }
-    }
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  document.querySelectorAll('main section[id]').forEach((s) => espiao.observe(s));
 }
 
 // barra fixa do celular: some onde já há como agendar (abertura, preços, agendamento) e no rodapé

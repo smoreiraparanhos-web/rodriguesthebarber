@@ -13,7 +13,9 @@ import { iniciarAgenda as iniciarAgendaDe } from '../js/agenda.js?v=42';
 
 const HTML = await readFile(new URL('../agendar.html', import.meta.url), 'utf8');
 const INDEX = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const SITE = new JSDOM(INDEX).window.document; // a tabela de preços, como a página busca do index
+const SERVICOS = await readFile(new URL('../servicos.html', import.meta.url), 'utf8');
+const SITE = new JSDOM(SERVICOS).window.document; // a tabela de preços, como a agenda busca da página Serviços
+const INICIO = new JSDOM(INDEX).window.document; // a página inicial
 const AGORA = Date.parse('2026-12-14T13:00:00Z'); // segunda, 10h em Brasília
 const HOJE = '2026-12-14';
 
@@ -239,7 +241,7 @@ test('dia lotado: a agenda já marca o próximo dia com horário', async () => {
   assert.equal(document.querySelector('.dia-opcao[aria-pressed="true"]').dataset.data, '2026-12-15');
 });
 
-test('página inicial: todo botão de agendar leva para /agendar, com o serviço da tabela no endereço', () => {
+test('todo botão de agendar leva para /agendar, e os da tabela de Serviços com o serviço no endereço', () => {
   // vale com e sem banco: quem cai no WhatsApp, se a agenda não abrir, é a própria página /agendar
   const linha = SITE.querySelector('#precos a[data-servico="Platinado"]');
   assert.equal(linha.getAttribute('href'), 'agendar?servico=Platinado');
@@ -248,14 +250,15 @@ test('página inicial: todo botão de agendar leva para /agendar, com o serviço
   for (const link of SITE.querySelectorAll('#precos a[data-servico], .ritual')) {
     assert.equal(new URL(link.getAttribute('href'), 'https://x.br/').searchParams.get('servico'), link.dataset.servico);
   }
-  assert.equal(SITE.querySelector('.botao-topo').getAttribute('href'), 'agendar');
-  assert.equal(SITE.querySelector('.barra-wpp').getAttribute('href'), 'agendar');
-  assert.equal(SITE.querySelector('.agendar-chamada .botao').getAttribute('href'), 'agendar');
-  // a agenda não mora mais na página inicial
+  assert.equal(INICIO.querySelector('.botao-topo').getAttribute('href'), 'agendar');
+  assert.equal(INICIO.querySelector('.barra-wpp').getAttribute('href'), 'agendar');
+  assert.equal(INICIO.querySelector('.agendar-chamada .botao').getAttribute('href'), 'agendar');
+  // nem a página inicial nem a de Serviços têm a agenda: ela mora em /agendar
   assert.equal(SITE.getElementById('agenda'), null);
-  assert.equal(SITE.querySelector('a[href="#agendar"]'), null);
+  assert.equal(INICIO.getElementById('agenda'), null);
+  assert.equal(INICIO.querySelector('a[href="#agendar"]'), null);
   // o único caminho direto para o WhatsApp ali é o "Prefere conversar?"
-  const conversa = SITE.querySelector('.agendar-chamada a[data-conversa]');
+  const conversa = INICIO.querySelector('.agendar-chamada a[data-conversa]');
   assert.match(conversa.getAttribute('href'), /^https:\/\/wa\.me\/5551994659011/);
 });
 
@@ -343,11 +346,11 @@ test('textos pedidos pelo Tiago: tolerância à vista antes do botão, sem "crin
   // vem antes dos dois botões de marcar (WhatsApp e reserva online)
   const posicao = aviso.compareDocumentPosition(doc.getElementById('agenda-enviar'));
   assert.ok(posicao & doc.defaultView.Node.DOCUMENT_POSITION_FOLLOWING);
-  const texto = SITE.body.textContent;
+  const texto = SITE.body.textContent + INICIO.body.textContent;
   assert.doesNotMatch(texto + doc.body.textContent, /crina/i);
   assert.equal(texto.match(/surpresa/gi)?.length, 1, '"surpresa" só na abertura da tabela de preços');
-  assert.match(SITE.querySelector('.recado-grito').textContent, /Tá na hora de alinhar o visual\./);
-  assert.match(SITE.querySelector('.cafe-desc').textContent, /café com canela/);
+  assert.match(INICIO.querySelector('.recado-grito').textContent, /Tá na hora de alinhar o visual\./);
+  assert.match(INICIO.querySelector('.cafe-desc').textContent, /café com canela/);
 });
 
 
