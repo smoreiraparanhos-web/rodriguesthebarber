@@ -1,6 +1,7 @@
 // Tabela de preços no celular: em vez de 17 linhas uma embaixo da outra, abas por grupo
 // (Cortes, Barba, Pigmentação, Luzes). As abas só aparecem até 760 px (veja o CSS);
 // no computador, e sem JavaScript, a tabela inteira continua à vista.
+// Página: servicos.html.
 
 export function iniciarPrecos() {
   const tabela = document.querySelector('#precos .tabela');
@@ -32,5 +33,8 @@ export function iniciarPrecos() {
 
   tabela.before(abas);
   tabela.classList.add('com-abas');
-  mostrar(0);
+  // quem chega por um atalho do início (servicos#grupo-2, por exemplo) já cai na aba certa
+  const doEndereco = () => Math.max(0, grupos.findIndex((g) => location.hash && g.querySelector('h3')?.id === location.hash.slice(1)));
+  mostrar(doEndereco());
+  addEventListener('hashchange', () => mostrar(doEndereco()));
 }

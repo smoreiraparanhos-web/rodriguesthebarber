@@ -1,6 +1,6 @@
 // Testes da página só de agendamento (agendar.html, js/agendar.js) num navegador simulado (jsdom).
-// Conferem que ela monta a agenda a partir do index.html, sem repetir serviços nem preços,
-// e que, se o index.html não chegar, fica o botão do WhatsApp.
+// Conferem que ela monta a agenda a partir da tabela da página Serviços (servicos.html), sem repetir
+// serviços nem preços, e que, se essa página não chegar, fica o botão do WhatsApp.
 // Rodar: cd testes && npm install && npm test
 
 import { test, beforeEach, afterEach, mock } from 'node:test';
@@ -11,7 +11,8 @@ import { SUPABASE } from '../js/config.js?v=47';
 
 const ler = (arquivo) => readFile(new URL(`../${arquivo}`, import.meta.url), 'utf8');
 const PAGINA = await ler('agendar.html');
-const SITE = await ler('index.html');
+const SITE = await ler('servicos.html'); // de onde a agenda tira serviços e preços
+const INICIO = await ler('index.html');
 const AGENDAR_JS = await ler('js/agendar.js');
 const AGORA = Date.parse('2026-12-14T13:00:00Z'); // segunda, 10h em Brasília
 const ENDERECO = 'https://rodriguesthebarber.com.br/agendar';
@@ -55,9 +56,9 @@ const $ = (id) => document.getElementById(id);
 const clicar = (el) => el.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
 const servicosDoSite = [...new JSDOM(SITE).window.document.querySelectorAll('#precos [data-servico]')].map((a) => a.dataset.servico);
 
-test('monta a agenda com os serviços e preços do index.html, sem repetir nada', async () => {
+test('monta a agenda com os serviços e preços da página Serviços, sem repetir nada', async () => {
   await abrirPagina();
-  assert.deepEqual(buscas, ['https://rodriguesthebarber.com.br/']);
+  assert.deepEqual(buscas, ['https://rodriguesthebarber.com.br/servicos']);
   assert.ok(!$('agenda').hidden, 'a agenda aparece');
   assert.ok($('agendar-direto').hidden, 'o botão de reserva sai quando a agenda aparece');
   assert.ok(!$('agendar-conversa').hidden, 'o link para só conversar aparece');
@@ -83,7 +84,7 @@ test('escolha completa: a mensagem sai pronta no WhatsApp com serviço, valor, d
   assert.equal($('agenda-enviar').getAttribute('aria-disabled'), 'false');
 });
 
-test('ícones da agenda chegam do index.html, sem repetir os que a página já tem', async () => {
+test('ícones da agenda chegam da página Serviços, sem repetir os que a página já tem', async () => {
   await abrirPagina();
   const usados = new Set([...document.querySelectorAll('use')].map((u) => u.getAttribute('href').slice(1)));
   for (const id of usados) assert.ok(document.getElementById(id), `falta o ícone ${id}`);
@@ -91,7 +92,7 @@ test('ícones da agenda chegam do index.html, sem repetir os que a página já t
   assert.equal(new Set(ids).size, ids.length, 'nenhum ícone repetido');
 });
 
-test('index.html fora do ar: fica o botão do WhatsApp com a mensagem pronta', async () => {
+test('página Serviços fora do ar: fica o botão do WhatsApp com a mensagem pronta', async () => {
   responderSite = () => ({ status: 503, texto: '' });
   await abrirPagina();
   assert.ok($('agenda').hidden, 'a agenda fica escondida, sem serviços para mostrar');
@@ -129,7 +130,7 @@ test('o HTML da página segue as regras do site', () => {
   assert.match(csp, /script-src 'self';/);
   assert.match(csp, /connect-src 'self' https:\/\/[a-z0-9]+\.supabase\.co;/);
   assert.equal(doc.querySelector('link[rel="canonical"]').href, ENDERECO);
-  // sem JavaScript, os ícones da página existem (os da agenda chegam do index.html junto com ela)
+  // sem JavaScript, os ícones da página existem (os da agenda chegam da página Serviços junto com a tabela)
   for (const u of doc.querySelectorAll('use:not(#agenda use)')) assert.ok(doc.getElementById(u.getAttribute('href').slice(1)), u.getAttribute('href'));
   // o mesmo ?v= do CSS na página inicial e nesta, e do módulo da agenda no aviso antecipado
   // (modulepreload) e no import do js/agendar.js: quem aumentar num lugar aumenta no outro
@@ -139,7 +140,7 @@ test('o HTML da página segue as regras do site', () => {
 });
 
 test('horário e endereço da página batem com os do index.html', () => {
-  const ld = JSON.parse(new JSDOM(SITE).window.document.querySelector('script[type="application/ld+json"]').textContent);
+  const ld = JSON.parse(new JSDOM(INICIO).window.document.querySelector('script[type="application/ld+json"]').textContent);
   const semana = ld.openingHoursSpecification.find((h) => Array.isArray(h.dayOfWeek));
   const domingo = ld.openingHoursSpecification.find((h) => h.dayOfWeek === 'Sunday');
   const h = (hhmm) => `${Number(hhmm.slice(0, 2))}h`;

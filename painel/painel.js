@@ -117,7 +117,7 @@ async function abrirPainel() {
 // serviços: lidos da tabela de preços do próprio site, o mesmo lugar que o cliente vê
 async function carregarServicos() {
   try {
-    const html = await (await fetch('../index.html', { cache: 'no-cache' })).text();
+    const html = await (await fetch('../servicos.html', { cache: 'no-cache' })).text();
     const doc = new DOMParser().parseFromString(html, 'text/html');
     estado.servicos = [...new Set([...doc.querySelectorAll('#precos [data-servico]')].map((a) => a.dataset.servico))];
   } catch { estado.servicos = []; }

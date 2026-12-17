@@ -8,7 +8,7 @@ import { readFile, access } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 import { iniciarGaleria } from '../js/galeria.js?v=45';
 
-const HTML = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const HTML = await readFile(new URL('../trabalhos.html', import.meta.url), 'utf8');
 const CSS_TEXTO = await readFile(new URL('../css/style.css', import.meta.url), 'utf8');
 
 let carregando; // fotos pedidas e ainda não carregadas: src -> liberar()
@@ -116,7 +116,9 @@ test('antes e depois: "De lado" troca o par de fotos e marca o botão', () => {
 });
 
 test('a galeria conta 7 fotos, só da barbearia, e não repete as do antes e depois', () => {
-  assert.equal($('galeria-toda').textContent, 'Ver todas as 7 fotos');
+  // na página Trabalhos a galeria já mostra as 7, sem o botão "Ver todas"
+  assert.equal($('galeria-toda'), null);
+  assert.ok(!$('galeria').classList.contains('recolhida'));
   const botoes = [...document.querySelectorAll('#galeria button[data-foto]')];
   const nomes = botoes.map((b) => b.dataset.foto);
   assert.equal(new Set(nomes).size, 7);
@@ -144,7 +146,7 @@ test('antes e depois: o que mudou vem em fichas com ícone, sem números, e fech
     const bloco = $(id);
     assert.equal(bloco.querySelector('.ad-num'), null, `${id}: sem os números 01 a 04`);
     const itens = [...bloco.querySelectorAll('.ad-detalhes > li')];
-    assert.deepEqual(itens.map((li) => [li.querySelector('h4').textContent, li.querySelector('.ad-ic use').getAttribute('href').slice(1)]), fichas);
+    assert.deepEqual(itens.map((li) => [li.querySelector('h3').textContent, li.querySelector('.ad-ic use').getAttribute('href').slice(1)]), fichas);
     for (const [, icone] of fichas) assert.ok(document.getElementById(icone), `${icone} existe no sprite`);
     assert.ok(itens.every((li) => li.querySelector('.ad-ic').getAttribute('aria-hidden') === 'true'), 'ícone é enfeite');
     const fecho = bloco.querySelector('.ad-fecho');
