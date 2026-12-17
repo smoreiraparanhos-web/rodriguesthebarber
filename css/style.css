@@ -1629,6 +1629,25 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 .feito-outro { justify-self: center; padding: .4rem .6rem; border: 0; background: none; color: var(--cinza); font: 500 .88rem var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .feito-outro:hover { color: var(--ouro-claro); }
 .feito-duvida { justify-self: center; font-size: .88rem; text-align: center; }
+
+/* "Já marcou? Achar meu horário": fechado por padrão, discreto embaixo do resumo */
+.agenda-achar { border-top: 1px dashed var(--linha); padding-top: .9rem; }
+.agenda-achar[hidden], .agenda.reservada .agenda-achar, .agenda.remarcando .agenda-achar { display: none; }
+.agenda-achar summary {
+  display: flex; align-items: center; justify-content: center; gap: .45rem;
+  min-height: 44px; color: var(--ouro-claro); font-size: .92rem; font-weight: 600;
+  cursor: pointer; list-style: none; text-align: center;
+}
+.agenda-achar summary::-webkit-details-marker { display: none; }
+.agenda-achar summary::after { content: ""; width: .5rem; height: .5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s var(--sair); }
+.agenda-achar[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.agenda-achar summary:hover { color: var(--branco); }
+.agenda-achar summary:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 3px; border-radius: 8px; }
+.achar-form { display: grid; gap: .8rem; padding-top: .7rem; }
+.achar-ajuda { margin: 0; color: var(--cinza); font-size: .88rem; line-height: 1.45; text-align: center; }
+.achar-botao { justify-self: stretch; min-height: 48px; }
+.achar-botao:disabled { cursor: progress; opacity: .7; }
+.achar-tiago { justify-self: center; font-size: .85rem; }
 @media (prefers-reduced-motion: no-preference) {
   .agenda-feito:not([hidden]) { animation: pronto .6s var(--sair); }
 }

@@ -2,7 +2,8 @@
 //   agenda_publica: o que está ocupado (sem nomes), a duração de cada serviço e o expediente;
 //   reservar:       cria a reserva. O banco confere tudo de novo, porque qualquer um pode chamá-lo;
 //   meus_horarios, desmarcar e remarcar: o cliente cuida do próprio horário, com o número de
-//                   pedido (uuid) que só ficou guardado no aparelho dele.
+//                   pedido (uuid) que só ficou guardado no aparelho dele;
+//   achar_horario:  em outro aparelho, o WhatsApp e o número curto do pedido devolvem o pedido.
 // Sem biblioteca: são pedidos HTTP simples, e o site continua sem código de terceiros.
 
 import { SUPABASE } from './config.js?v=47';
@@ -95,13 +96,20 @@ export function criarReserva() {
 }
 
 // horários deste aparelho que ainda vão acontecer: [{ pedido, codigo, nome, servico, data, min, fimMin }]
+const umHorario = (h) => {
+  const a = separar(h.inicio);
+  return { pedido: h.pedido, codigo: h.codigo, nome: h.nome, servico: h.servico, data: a.data, min: a.min, fimMin: separar(h.fim).min };
+};
 export async function meusHorarios(pedidos) {
   if (!pedidos.length) return [];
   const lista = await chamar('meus_horarios', { p_pedidos: pedidos });
-  return (lista || []).map((h) => {
-    const a = separar(h.inicio);
-    return { pedido: h.pedido, codigo: h.codigo, nome: h.nome, servico: h.servico, data: a.data, min: a.min, fimMin: separar(h.fim).min };
-  });
+  return (lista || []).map(umHorario);
+}
+// o banco responde { erro } em vez de falhar, para anotar a tentativa errada (veja agenda.sql)
+export async function acharHorario(telefone, codigo) {
+  const r = await chamar('achar_horario', { p_telefone: telefone, p_codigo: codigo });
+  if (r?.erro) throw new ErroAgenda(r.erro, { paraCliente: true });
+  return umHorario(r);
 }
 export const desmarcar = (pedido) => chamar('desmarcar', { p_pedido: pedido });
 export const remarcar = (pedido, data, min) => chamar('remarcar', { p_pedido: pedido, p_inicio: inicioTexto(data, min) });

@@ -9,7 +9,7 @@
 // o botão grande "Agendar pelo WhatsApp", que funciona até sem JavaScript.
 
 import { prepararLinksAgendamento } from './whatsapp.js?v=63';
-import { iniciarAgenda } from './agenda.js?v=63';
+import { iniciarAgenda } from './agenda.js?v=64';
 
 async function buscarSite(endereco) {
   const resposta = await fetch(endereco, { credentials: 'same-origin' });

@@ -32,12 +32,12 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/alfa-slab-one-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/abertura-cena.webp" imagesrcset="img/abertura-cena-480.webp 480w, img/abertura-cena.webp 940w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=63">
+  <link rel="stylesheet" href="css/style.css?v=64">
   <link rel="modulepreload" href="js/whatsapp.js?v=63">
   <link rel="modulepreload" href="js/horario.js?v=42">
   <link rel="modulepreload" href="js/galeria.js?v=45">
   <link rel="modulepreload" href="js/mapa.js?v=42">
-  <link rel="modulepreload" href="js/agenda.js?v=63">
+  <link rel="modulepreload" href="js/agenda.js?v=64">
   <link rel="modulepreload" href="js/efeitos.js?v=42">
   <!-- marca que o JavaScript roda; se os módulos não confirmarem em 3 s (erro de rede, navegador antigo),
        tira a marca e todo o conteúdo aparece sem animação. Ao mudar, gere o novo sha256 (docs/SEGURANCA.md). -->
@@ -564,6 +564,18 @@
           </div>
           <p class="agenda-nota" id="agenda-nota">A barbearia confirma o horário na conversa.</p>
           <p class="agenda-nota" id="agenda-nota-online" hidden>O horário fica marcado na hora. Seu nome e WhatsApp servem só para a barbearia falar com você sobre ele. <a class="link-ouro" href="privacidade.html#agenda">Privacidade</a></p>
+          <!-- Achar o horário em outro celular ou navegador: fica fechado, só abre para quem precisa -->
+          <details class="agenda-achar" id="agenda-achar" hidden>
+            <summary>Já marcou? Achar meu horário</summary>
+            <form class="achar-form" id="achar-form" novalidate>
+              <p class="achar-ajuda">Use o WhatsApp com que você marcou e o número do pedido, que aparece na confirmação.</p>
+              <label class="campo"><span>WhatsApp com DDD</span><input id="achar-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(51) 99999-9999" maxlength="20" required></label>
+              <label class="campo"><span>Número do pedido</span><input id="achar-codigo" name="codigo" type="text" inputmode="numeric" autocomplete="off" placeholder="Ex.: 427" maxlength="4" required></label>
+              <p class="agenda-erro" id="achar-erro" role="alert" hidden></p>
+              <button class="botao-mudar achar-botao" id="achar-botao" type="submit">Achar meu horário</button>
+              <a class="achar-tiago link-ouro" href="https://wa.me/5551994659011">Não tem o número? Fale com o Tiago</a>
+            </form>
+          </details>
         </div>
       </div>
     </section>

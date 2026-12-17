@@ -368,3 +368,32 @@ test('o painel continua sem poder mudar o horário, mesmo com o remarcar existin
   // e quem não é a função remarcar não liga a chave por fora
   await falha(db.query(`update agendamentos set inicio = '2026-12-22 17:00', fim = '2026-12-22 17:30' where pedido = $1`, [pedido]), /Só o status/);
 });
+
+test('achar o horário em outro aparelho: WhatsApp e número do pedido juntos devolvem o pedido', async () => {
+  // marcadas direto no banco: o limite de 20 reservas por hora do site já foi usado pelos outros testes
+  const marcar = async (inicio, fim, tel, nome = 'Rui Prado') => {
+    const pedido = randomUUID();
+    const { rows } = await db.query("insert into agendamentos (pedido, nome, telefone, servico, inicio, fim) values ($1, $2, $3, 'Corte', $4, $5) returning codigo", [pedido, nome, tel, inicio, fim]);
+    return { pedido, codigo: rows[0].codigo };
+  };
+  const { pedido, codigo } = await marcar('2026-12-24 09:00', '2026-12-24 09:30', '51955550031');
+  const r = { codigo };
+  const achar = (tel, codigo) => como('anon', null, 'select public.achar_horario($1, $2) as r', [tel, codigo]).then((x) => x.rows[0].r);
+  const achado = await achar('+55 (51) 95555-0031', r.codigo);
+  assert.equal(achado.pedido, pedido);
+  assert.equal(achado.nome, 'Rui Prado');
+  // telefone certo e número errado, ou o contrário: nada
+  assert.match((await achar('51955550031', r.codigo + 1)).erro, /Não achamos/);
+  assert.match((await achar('51955550099', r.codigo)).erro, /Não achamos/);
+  // desmarcado não volta
+  await desmarcar(pedido);
+  assert.match((await achar('51955550031', r.codigo)).erro, /Não achamos/);
+  // quem fica chutando é barrado por um tempo, mesmo acertando depois
+  const outro = await marcar('2026-12-24 10:00', '2026-12-24 10:30', '51955550032', 'Ana');
+  for (let i = 0; i < 10; i += 1) await achar('51900000000', i);
+  assert.match((await achar('51955550032', outro.codigo)).erro, /Muitas buscas/);
+  await db.exec('delete from achar_tentativas');
+  assert.ok((await achar('51955550032', outro.codigo)).pedido);
+  // a tabela de tentativas não é visível para o site
+  await falha(como('anon', null, 'select * from public.achar_tentativas'), /permission denied/);
+});

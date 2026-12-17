@@ -16,15 +16,17 @@
 //  - trocar de dia mantém o horário escolhido se ele existir no dia novo;
 //  - o botão de enviar diz o que falta e, tocado antes da hora, leva até o que falta;
 //  - quem já agendou encontra o último serviço marcado no topo, e o nome e o WhatsApp já preenchidos;
-//  - reservou: o horário já está ocupado no site e o mesmo toque abre o WhatsApp do cliente com a
-//    mensagem pronta para o número do Tiago; a tela vira um comprovante, com o botão de enviar;
+//  - reservou: um toque e o horário já está ocupado no site; o Tiago recebe o aviso sozinho no
+//    celular e a tela vira um comprovante;
 //  - não vai poder ir: no topo da agenda (e no comprovante) aparece o horário marcado neste
 //    aparelho, com Remarcar e Desmarcar. O banco muda na hora (o horário antigo volta para o
-//    site e o painel mostra o que o cliente fez) e o WhatsApp abre com o aviso para o Tiago.
+//    site e o painel mostra o que o cliente fez) e o Tiago recebe o aviso sozinho;
+//  - trocou de celular ou de navegador: "Já marcou? Achar meu horário", embaixo do resumo, traz
+//    o horário de volta com o WhatsApp e o número do pedido.
 
 import { linkAgendamento, linkRemarcar, linkReservaFeita, precoDoLink } from './whatsapp.js?v=63';
 import { proximosDias, feriado } from './horario.js?v=42';
-import { agendaOnline, carregarAgenda, criarReserva, meusHorarios, desmarcar, remarcar } from './reserva.js?v=62';
+import { agendaOnline, carregarAgenda, criarReserva, meusHorarios, desmarcar, remarcar, acharHorario } from './reserva.js?v=63';
 import { arquivoCalendario } from './calendario.js?v=49';
 
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
@@ -368,6 +370,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     enviar.hidden = false;
     $('agenda-nota').hidden = false;
     $('agenda-nota-online').hidden = true;
+    $('agenda-achar').hidden = true;
     if (estado.dia) escolherDia(estado.dia);
     atualizar();
     if (mensagem) {
@@ -547,6 +550,43 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     caixaMeus.hidden = !lista.children.length;
   }
 
+  // ---------- achar o horário em outro aparelho: WhatsApp + número do pedido ----------
+  const achar = $('agenda-achar');
+  const acharForm = $('achar-form');
+  const acharErro = $('achar-erro');
+  const acharBotao = $('achar-botao');
+  const mostrarErroAchar = (texto) => { acharErro.textContent = texto; acharErro.hidden = !texto; };
+  acharForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (acharBotao.disabled) return;
+    let tel = acharForm.elements.telefone.value.replace(/\D/g, '');
+    if (/^55\d{10,11}$/.test(tel)) tel = tel.slice(2);
+    const codigo = acharForm.elements.codigo.value.replace(/\D/g, '');
+    if (!/^\d{10,11}$/.test(tel)) { mostrarErroAchar('Confira o WhatsApp, com DDD. Por exemplo: (51) 99999-9999.'); acharForm.elements.telefone.focus(); return; }
+    if (!codigo) { mostrarErroAchar('Escreva o número do pedido.'); acharForm.elements.codigo.focus(); return; }
+    mostrarErroAchar('');
+    acharBotao.disabled = true;
+    acharBotao.textContent = 'Procurando...';
+    try {
+      const h = await acharHorario(tel, Number(codigo));
+      guardarPedidos([...lerPedidos().filter((x) => x !== h.pedido), h.pedido]);
+      meus.lista = [...meus.lista.filter((x) => x.pedido !== h.pedido), h].sort((a, b) => a.data.localeCompare(b.data) || a.min - b.min);
+      meus.desmarcados = [];
+      meus.erro = null;
+      acharForm.elements.codigo.value = '';
+      achar.open = false;
+      mostrarMeus();
+      caixaMeus.scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' });
+      $('meus-titulo').setAttribute('tabindex', '-1');
+      $('meus-titulo').focus({ preventScroll: true });
+    } catch (falha) {
+      mostrarErroAchar(falha.paraCliente ? falha.message : 'Não conseguimos falar com a agenda agora. Tente de novo em instantes.');
+    } finally {
+      acharBotao.disabled = false;
+      acharBotao.textContent = 'Achar meu horário';
+    }
+  });
+
   function entrarRemarcar(h) {
     meus.remarcando = h;
     meus.confirmar = null;
@@ -697,6 +737,8 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   if (/^\d{10,11}$/.test(contato.telefone || '') && !form.elements.telefone.value) form.elements.telefone.value = telefoneTexto(contato.telefone);
   $('agenda-nota').hidden = true;
   $('agenda-nota-online').hidden = false;
+  $('agenda-achar').hidden = false;
+  if (/^\d{10,11}$/.test(contato.telefone || '')) $('achar-tel').value = telefoneTexto(contato.telefone);
   const pedidos = lerPedidos();
   if (pedidos.length) {
     try {

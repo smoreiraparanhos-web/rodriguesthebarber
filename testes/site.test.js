@@ -381,3 +381,48 @@ test('desistir de remarcar volta a agenda ao normal', async () => {
   assert.ok(!horasVisiveis().includes('14:00')); // o horário dele volta a contar como ocupado
   assert.match($('agenda-meus').textContent, /Seu horário marcado/);
 });
+
+test('achar o horário em outro aparelho: fica fechado e, com WhatsApp e número do pedido, traz o cartão de volta', async () => {
+  let respostaAchar = { status: 200, json: { erro: 'Não achamos horário marcado com esse WhatsApp e esse número de pedido. Confira os dois.' } };
+  responder = (f) => (f === 'agenda_publica'
+    ? { status: 200, json: { ocupados: [{ inicio: MEU.inicio, fim: MEU.fim }], duracoes: {}, expediente: {} } }
+    : f === 'achar_horario' ? respostaAchar : { status: 200, json: {} });
+  abrirPagina();
+  await iniciarAgenda();
+  const achar = $('agenda-achar');
+  assert.ok(visivel(achar));
+  assert.equal(achar.open, false); // fechado: a agenda continua limpa
+  assert.ok($('agenda-meus').hidden);
+  const form = $('achar-form');
+  const tentar = async (tel, codigo) => {
+    form.elements.telefone.value = tel;
+    form.elements.codigo.value = codigo;
+    form.dispatchEvent(new window.Event('submit', { cancelable: true }));
+    await new Promise((r) => setImmediate(r));
+    await new Promise((r) => setImmediate(r));
+  };
+  // telefone incompleto não chega ao banco
+  await tentar('9999', '12');
+  assert.ok(!chamadas.some((c) => c.funcao === 'achar_horario'));
+  assert.match($('achar-erro').textContent, /Confira o WhatsApp/);
+  // número errado: o banco explica
+  await tentar('+55 (51) 97777-1234', '13');
+  assert.deepEqual(chamadas.find((c) => c.funcao === 'achar_horario').corpo, { p_telefone: '51977771234', p_codigo: 13 });
+  assert.match($('achar-erro').textContent, /Não achamos/);
+  // certo: o cartão aparece com Remarcar e Desmarcar e fica guardado neste aparelho
+  respostaAchar = { status: 200, json: MEU };
+  await tentar('(51) 97777-1234', '12');
+  assert.ok($('achar-erro').hidden);
+  assert.equal(achar.open, false);
+  assert.ok(visivel($('agenda-meus')));
+  assert.match($('agenda-meus').textContent, /Corte do jaca.*amanhã, terça, 15\/12 às 14h.*Pedido nº 12/);
+  assert.ok(botaoMeu('remarcar') && botaoMeu('desmarcar'));
+  assert.deepEqual(JSON.parse(localStorage.getItem('rodrigues-pedidos')), [PEDIDO]);
+});
+
+test('sem banco, o "Achar meu horário" nem aparece', async () => {
+  SUPABASE.url = '';
+  abrirPagina();
+  await iniciarAgenda();
+  assert.ok($('agenda-achar').hidden);
+});

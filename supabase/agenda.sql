@@ -394,6 +394,40 @@ language sql stable security definer set search_path = public as $$
     and fim > public.agora_local()
 $$;
 
+-- Achar o horário em outro aparelho ou navegador (o celular perdeu o pedido): o cliente
+-- digita o WhatsApp com que marcou e o número do pedido. Os dois juntos devolvem o pedido,
+-- que passa a ficar guardado no aparelho novo. Para ninguém sair chutando números, cada
+-- erro fica anotado, e depois de 10 erros em 15 minutos (somando todo mundo) a busca para
+-- por um tempo. Erro não levanta exceção para a anotação não ser desfeita.
+create table if not exists public.achar_tentativas (
+  em timestamptz not null default now()
+);
+alter table public.achar_tentativas enable row level security;
+revoke all on public.achar_tentativas from anon, authenticated;
+
+create or replace function public.achar_horario(p_telefone text, p_codigo int) returns json
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_tel text := regexp_replace(coalesce(p_telefone, ''), '\D', '', 'g');
+  v_reg agendamentos;
+begin
+  if v_tel ~ '^55[0-9]{10,11}$' then v_tel := substr(v_tel, 3); end if;
+  if (select count(*) from achar_tentativas where em > now() - interval '15 minutes') >= 10 then
+    return json_build_object('erro', 'Muitas buscas agora. Tente daqui a pouco ou fale com o Tiago no WhatsApp.');
+  end if;
+  select * into v_reg from agendamentos
+   where telefone = v_tel and codigo = p_codigo and origem = 'site'
+     and status = 'confirmado' and fim > public.agora_local()
+   limit 1;
+  if not found then
+    insert into achar_tentativas default values;
+    delete from achar_tentativas where em < now() - interval '1 day';
+    return json_build_object('erro', 'Não achamos horário marcado com esse WhatsApp e esse número de pedido. Confira os dois.');
+  end if;
+  return json_build_object('pedido', v_reg.pedido, 'codigo', v_reg.codigo, 'nome', v_reg.nome,
+                           'servico', v_reg.servico, 'inicio', v_reg.inicio, 'fim', v_reg.fim);
+end $$;
+
 -- O cliente desmarca: o horário volta na hora para o site e, no painel, fica riscado com
 -- "Cliente desmarcou". Pedir de novo não muda nada (o celular pode ter perdido a resposta).
 create or replace function public.desmarcar(p_pedido uuid) returns json
@@ -539,10 +573,12 @@ revoke all on function public.agora_local(), public.eh_admin(), public.pascoa(in
   public.marcar_atualizado(), public.so_status(), public.agenda_publica(int),
   public.reservar(uuid, text, text, text, timestamp, text), public.checar_horario(timestamp, text),
   public.meus_horarios(uuid[]), public.desmarcar(uuid), public.remarcar(uuid, timestamp),
+  public.achar_horario(text, int),
   public.marcar_pelo_painel(text, text, text, timestamp, int), public.marcar_vistas(), public.limpar_antigos()
   from public, anon, authenticated;
 grant execute on function public.agenda_publica(int), public.reservar(uuid, text, text, text, timestamp, text),
-  public.meus_horarios(uuid[]), public.desmarcar(uuid), public.remarcar(uuid, timestamp) to anon, authenticated;
+  public.meus_horarios(uuid[]), public.desmarcar(uuid), public.remarcar(uuid, timestamp),
+  public.achar_horario(text, int) to anon, authenticated;
 grant execute on function public.eh_admin(), public.marcar_pelo_painel(text, text, text, timestamp, int),
   public.marcar_vistas(), public.limpar_antigos() to authenticated;
 
