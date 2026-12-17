@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <!-- Mesma política de segurança do index.html, sem scripts: esta página não precisa de nenhum. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data: https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Privacidade | Rodrigues TheBarber</title>
@@ -19,11 +19,11 @@
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
   <header class="topo rolou">
-    <a class="marca" href="./" aria-label="Rodrigues TheBarber, voltar ao site">
+    <a class="marca" href="index.html" aria-label="Rodrigues TheBarber, voltar ao site">
       <span class="marca-selo" aria-hidden="true"><svg class="marca-coroa" viewBox="0 0 30 18"><path d="M3 16 1.6 5.5 8.5 10 15 2l6.5 8 6.9-4.5L27 16z"/><path d="M4 16h22"/></svg><span class="marca-r">R</span></span>
       <span class="marca-nome">Rodrigues<small>The Barber</small></span>
     </a>
-    <a class="botao botao-linha botao-topo" href="./">Voltar ao site</a>
+    <a class="botao botao-linha botao-topo" href="index.html">Voltar ao site</a>
   </header>
 
   <main id="conteudo" class="legal">
@@ -78,7 +78,7 @@
   <footer class="rodape rodape-legal">
     <div class="rodape-base">
       <p>© 2026 Rodrigues TheBarber</p>
-      <a href="./" class="topo-link">Voltar ao site</a>
+      <a href="index.html" class="topo-link">Voltar ao site</a>
     </div>
   </footer>
 </body>

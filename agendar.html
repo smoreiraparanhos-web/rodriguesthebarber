@@ -5,7 +5,7 @@
   <!-- Página só de agendamento: o link único para o QR code da placa, o WhatsApp, o Google e o Instagram
        (rodriguesthebarber.com.br/agendar). Mesma política de segurança do index.html, sem script na página:
        só os módulos do próprio site, que buscam a página Serviços para montar a agenda (connect-src 'self'). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://bxajdvsbfnysuqbhroso.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://raw.githubusercontent.com; connect-src 'self' https://bxajdvsbfnysuqbhroso.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Agendar horário | Rodrigues TheBarber</title>
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="css/style.css?v=75">
   <link rel="stylesheet" href="css/agendar.css?v=46">
   <!-- a página Serviços traz a tabela de preços que monta a agenda: começa a baixar junto com o CSS -->
-  <link rel="preload" as="fetch" href="servicos" crossorigin="anonymous">
+  <link rel="preload" as="fetch" href="servicos.html" crossorigin="anonymous">
   <link rel="modulepreload" href="js/agenda.js?v=66">
   <script type="module" src="js/agendar.js?v=66"></script>
 </head>
@@ -48,11 +48,11 @@
   </svg>
 
   <header class="topo rolou">
-    <a class="marca" href="./" aria-label="Rodrigues TheBarber, ver o site">
+    <a class="marca" href="index.html" aria-label="Rodrigues TheBarber, ver o site">
       <span class="marca-selo" aria-hidden="true"><svg class="marca-coroa" viewBox="0 0 30 18"><path d="M3 16 1.6 5.5 8.5 10 15 2l6.5 8 6.9-4.5L27 16z"/><path d="M4 16h22"/></svg><span class="marca-r">R</span></span>
       <span class="marca-nome">Rodrigues<small>The Barber</small></span>
     </a>
-    <a class="botao botao-linha botao-topo" href="./">Ver o site</a>
+    <a class="botao botao-linha botao-topo" href="index.html">Ver o site</a>
   </header>
 
   <main id="conteudo">
@@ -71,7 +71,7 @@
            Os serviços e os preços vêm da tabela de preços da página Serviços (js/agendar.js busca servicos.html),
            então mudar um preço lá muda aqui também. js/agenda.js mostra só a etapa da vez e o botão
            voltar do celular volta uma etapa. data-fonte: endereço da página Serviços, relativo a esta. -->
-      <div class="agenda" id="agenda" data-fonte="servicos" hidden>
+      <div class="agenda" id="agenda" data-fonte="servicos.html" hidden>
         <div class="agenda-topo">
           <button class="agenda-voltar" id="agenda-voltar" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-voltar"/></svg>Voltar</button>
           <ol class="agenda-passos" id="agenda-passos" aria-label="Etapas do agendamento">

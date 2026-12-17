@@ -6,7 +6,7 @@
        Só scripts, estilos, fontes e imagens do próprio site; o único site de fora é o mapa do Google,
        carregado quando a pessoa pede. A meta não aceita frame-ancestors (veja docs/SEGURANCA.md).
        Ao mudar o script pequeno logo abaixo, gere o novo sha256 (comando em docs/SEGURANCA.md). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5bQyKfRGejrFDYdUE4cIVnwUvpP7eEXoW67so6WFe2g='; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://bxajdvsbfnysuqbhroso.supabase.co; frame-src https://www.google.com https://maps.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5bQyKfRGejrFDYdUE4cIVnwUvpP7eEXoW67so6WFe2g='; style-src 'self'; font-src 'self'; img-src 'self' data: https://raw.githubusercontent.com; media-src 'self' https://raw.githubusercontent.com; connect-src 'self' https://bxajdvsbfnysuqbhroso.supabase.co; frame-src https://www.google.com https://maps.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Rodrigues TheBarber | Barbearia em Eldorado do Sul</title>
@@ -115,7 +115,7 @@
 
   <!-- comum:topo (igual em todas as páginas: edite no index.html e rode "node tools/paginas.mjs") -->
   <header class="topo" id="topo">
-    <a class="marca" href="./" aria-label="Rodrigues TheBarber, página inicial">
+    <a class="marca" href="index.html" aria-label="Rodrigues TheBarber, página inicial">
       <span class="marca-selo" aria-hidden="true"><svg class="marca-coroa" viewBox="0 0 30 18"><path d="M3 16 1.6 5.5 8.5 10 15 2l6.5 8 6.9-4.5L27 16z"/><path d="M4 16h22"/></svg><span class="marca-r">R</span></span>
       <span class="marca-nome">Rodrigues<small>The Barber</small></span>
     </a>
@@ -127,18 +127,18 @@
     </button>
     <nav class="menu" id="menu" aria-label="Páginas">
       <ul class="menu-lista">
-        <li class="menu-inicio"><a href="./" data-pagina="inicio" aria-current="page"><span class="menu-ic" aria-hidden="true"><svg class="ic"><use href="#i-poste"/></svg></span><span class="menu-nome">Início</span><span class="menu-desc">A casa e o que ela faz</span></a></li>
-        <li><a href="servicos" data-pagina="servicos"><span class="menu-ic" aria-hidden="true"><svg class="ic"><use href="#i-pente"/></svg></span><span class="menu-nome">Serviços</span><span class="menu-desc">A tabela da casa, com preço</span></a></li>
-        <li><a href="trabalhos" data-pagina="trabalhos"><span class="menu-ic" aria-hidden="true"><svg class="ic"><use href="#i-espelho"/></svg></span><span class="menu-nome">Evidências</span><span class="menu-desc">Fotos, antes e depois e vídeos</span></a></li>
-        <li><a href="sobre" data-pagina="sobre"><span class="menu-ic" aria-hidden="true"><svg class="ic"><use href="#i-cadeira"/></svg></span><span class="menu-nome">Sobre</span><span class="menu-desc">O jeito da casa e as avaliações</span></a></li>
-        <li><a href="contato" data-pagina="contato"><span class="menu-ic" aria-hidden="true"><svg class="ic"><use href="#i-pino"/></svg></span><span class="menu-nome">Contato</span><span class="menu-desc">Endereço, horário e WhatsApp</span></a></li>
+        <li class="menu-inicio"><a href="index.html" data-pagina="inicio" aria-current="page"><span class="menu-ic" aria-hidden="true"><svg class="ic"><use href="#i-poste"/></svg></span><span class="menu-nome">Início</span><span class="menu-desc">A casa e o que ela faz</span></a></li>
+        <li><a href="servicos.html" data-pagina="servicos"><span class="menu-ic" aria-hidden="true"><svg class="ic"><use href="#i-pente"/></svg></span><span class="menu-nome">Serviços</span><span class="menu-desc">A tabela da casa, com preço</span></a></li>
+        <li><a href="trabalhos.html" data-pagina="trabalhos"><span class="menu-ic" aria-hidden="true"><svg class="ic"><use href="#i-espelho"/></svg></span><span class="menu-nome">Evidências</span><span class="menu-desc">Fotos, antes e depois e vídeos</span></a></li>
+        <li><a href="sobre.html" data-pagina="sobre"><span class="menu-ic" aria-hidden="true"><svg class="ic"><use href="#i-cadeira"/></svg></span><span class="menu-nome">Sobre</span><span class="menu-desc">O jeito da casa e as avaliações</span></a></li>
+        <li><a href="contato.html" data-pagina="contato"><span class="menu-ic" aria-hidden="true"><svg class="ic"><use href="#i-pino"/></svg></span><span class="menu-nome">Contato</span><span class="menu-desc">Endereço, horário e WhatsApp</span></a></li>
       </ul>
       <div class="menu-extra">
-        <a class="botao botao-ouro botao-grande" href="agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendar meu horário</a>
+        <a class="botao botao-ouro botao-grande" href="agendar.html"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendar meu horário</a>
         <p class="menu-nota"><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg>Segunda a sábado, 9h às 20h · Domingo, 9h às 12h</p>
       </div>
     </nav>
-    <a class="botao botao-linha botao-topo" href="agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar<span class="topo-extra"> horário</span></a>
+    <a class="botao botao-linha botao-topo" href="agendar.html"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar<span class="topo-extra"> horário</span></a>
     <span class="progresso" id="progresso" aria-hidden="true"></span>
   </header>
   <!-- /comum:topo -->
@@ -158,7 +158,7 @@
         <p class="abertura-local"><strong>Barbearia</strong><strong>Eldorado do Sul</strong></p>
         <p class="abertura-sub">Corte, barba na navalha e pigmentação, com hora marcada e conversa reta.</p>
         <div class="abertura-acoes">
-          <a class="botao botao-ouro botao-grande" href="agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar horário<svg class="ic ic-diagonal" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
+          <a class="botao botao-ouro botao-grande" href="agendar.html"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar horário<svg class="ic ic-diagonal" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
           <a class="conheca" href="#trabalhos"><span class="conheca-circulo"><svg class="ic" aria-hidden="true"><use href="#i-baixo"/></svg></span><span>Conheça<br>os trabalhos</span></a>
         </div>
         <ul class="abertura-faixa">
@@ -172,10 +172,10 @@
       </div>
 
       <ul class="destaques">
-        <li><a href="servicos#grupo-1"><svg class="ic" aria-hidden="true"><use href="#i-tesoura"/></svg><span><strong>Corte na régua</strong>Degradê, social e executivo, do seu jeito.</span></a></li>
-        <li><a href="servicos#grupo-2"><svg class="ic" aria-hidden="true"><use href="#i-barba"/></svg><span><strong>Barba com presença</strong>Navalha, contorno e alinhamento.</span></a></li>
-        <li><a href="servicos#grupo-3"><svg class="ic" aria-hidden="true"><use href="#i-pigmento"/></svg><span><strong>Pigmentação</strong>No cabelo, na barba e na sobrancelha.</span></a></li>
-        <li><a href="servicos#grupo-1"><svg class="ic" aria-hidden="true"><use href="#i-cadeira"/></svg><span><strong>Pai e filho</strong>Corte infantil com o mesmo capricho.</span></a></li>
+        <li><a href="servicos.html#grupo-1"><svg class="ic" aria-hidden="true"><use href="#i-tesoura"/></svg><span><strong>Corte na régua</strong>Degradê, social e executivo, do seu jeito.</span></a></li>
+        <li><a href="servicos.html#grupo-2"><svg class="ic" aria-hidden="true"><use href="#i-barba"/></svg><span><strong>Barba com presença</strong>Navalha, contorno e alinhamento.</span></a></li>
+        <li><a href="servicos.html#grupo-3"><svg class="ic" aria-hidden="true"><use href="#i-pigmento"/></svg><span><strong>Pigmentação</strong>No cabelo, na barba e na sobrancelha.</span></a></li>
+        <li><a href="servicos.html#grupo-1"><svg class="ic" aria-hidden="true"><use href="#i-cadeira"/></svg><span><strong>Pai e filho</strong>Corte infantil com o mesmo capricho.</span></a></li>
       </ul>
     </section>
 
@@ -326,7 +326,7 @@
         </ul>
         <div class="ad-fecho">
           <p class="ironia ad-frase">Mesmo homem, outra presença.</p>
-          <a class="botao botao-ouro" href="agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar corte e barba</a>
+          <a class="botao botao-ouro" href="agendar.html"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar corte e barba</a>
         </div>
       </div>
     </section>
@@ -486,7 +486,7 @@
           <li><svg class="ic" aria-hidden="true"><use href="#i-xicara"/></svg><span><strong>Chegou sem marcar?</strong>Se a cadeira estiver livre, a gente encaixa.</span></li>
         </ul>
         <div class="agendar-chamada">
-          <a class="botao botao-ouro botao-grande" href="agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendar meu horário</a>
+          <a class="botao botao-ouro botao-grande" href="agendar.html"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendar meu horário</a>
           <p class="agendar-alternativa">Prefere conversar? <a class="link-ouro" href="https://wa.me/5551994659011" data-agendar data-conversa target="_blank" rel="noopener noreferrer">Chame no WhatsApp<span class="sr"> (abre o WhatsApp)</span></a></p>
         </div>
       </div>
@@ -503,7 +503,7 @@
         <h2 id="cafe-titulo" class="cafe-titulo">Um café <em>antes do corte.</em></h2>
         <p class="cafe-desc">Aqui a conversa começa no nosso café com canela, passa pela cadeira e termina no espelho, com o estilo em dia.</p>
         <div class="cafe-acoes">
-          <a class="botao botao-ouro botao-cafe" href="agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar agora</a>
+          <a class="botao botao-ouro botao-cafe" href="agendar.html"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar agora</a>
           <a class="conheca" href="#sobre"><span class="conheca-circulo"><svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></span><span>Ver a rotina</span></a>
         </div>
       </div>
@@ -593,12 +593,12 @@
       </div>
     </div>
     <nav class="rodape-paginas" aria-label="Páginas do site">
-      <a href="./" data-pagina="inicio" aria-current="page">Início</a>
-      <a href="servicos" data-pagina="servicos">Serviços</a>
-      <a href="trabalhos" data-pagina="trabalhos">Evidências</a>
-      <a href="sobre" data-pagina="sobre">Sobre</a>
-      <a href="contato" data-pagina="contato">Contato</a>
-      <a href="agendar">Agendar horário</a>
+      <a href="index.html" data-pagina="inicio" aria-current="page">Início</a>
+      <a href="servicos.html" data-pagina="servicos">Serviços</a>
+      <a href="trabalhos.html" data-pagina="trabalhos">Evidências</a>
+      <a href="sobre.html" data-pagina="sobre">Sobre</a>
+      <a href="contato.html" data-pagina="contato">Contato</a>
+      <a href="agendar.html">Agendar horário</a>
     </nav>
     <div class="rodape-base">
       <p>© <span id="ano">2026</span> Rodrigues TheBarber</p>
@@ -609,7 +609,7 @@
 
   <!-- atalhos fixos no celular: preços e agendamento sempre a um toque -->
   <nav class="barra-agendar" id="barra-agendar" aria-label="Atalhos">
-    <a class="barra-wpp" href="agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendar horário</a>
+    <a class="barra-wpp" href="agendar.html"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendar horário</a>
   </nav>
   <!-- /comum:rodape -->
 
