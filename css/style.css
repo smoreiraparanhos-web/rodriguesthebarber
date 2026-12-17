@@ -440,7 +440,7 @@ section {
     url("../img/parede.webp") center / cover no-repeat;
 }
 /* abertura centralizada, alinhada com o logo no meio do topo */
-.abertura-texto { position: relative; z-index: 3; display: grid; gap: 1.35rem; align-content: center; justify-items: center; padding-bottom: 1.5rem; text-align: center; }
+.abertura-texto { position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.35rem; align-content: center; justify-items: center; padding-bottom: 1.5rem; text-align: center; }
 .abertura-local {
   display: flex;
   flex-wrap: wrap;
@@ -797,12 +797,10 @@ section {
 
 .antes-depois {
   --parafuso-ad: radial-gradient(circle, #8d8a85 0 1.8px, #3b3936 2px 3.6px, transparent 3.9px);
-  --ad-colunas: minmax(190px, 1fr) minmax(0, 500px) minmax(190px, 1fr);
-  --ad-vao: clamp(1.6rem, 3.4vw, 3rem);
   position: relative;
   display: grid;
-  grid-template-columns: var(--ad-colunas);
-  column-gap: var(--ad-vao);
+  grid-template-columns: minmax(0, 500px) minmax(0, 1fr);
+  column-gap: clamp(2rem, 5vw, 4.5rem);
   row-gap: clamp(1.8rem, 3.5vw, 2.6rem);
   margin-top: clamp(3.5rem, 8vw, 6rem);
   padding: clamp(1.6rem, 4.5vw, 3.6rem);
@@ -824,7 +822,10 @@ section {
   background: var(--listras);
   transform: translateX(-50%);
 }
-/* segundo caso: mesmo desenho, só o brilho do fundo vem de outro ângulo */
+/* segundo caso: a foto vai para a direita e o brilho do fundo vem do outro lado */
+.antes-depois-invertido { grid-template-columns: minmax(0, 1fr) minmax(0, 500px); }
+.antes-depois-invertido .ad-midia { grid-column: 2; }
+.antes-depois-invertido .ad-ficha { grid-column: 1; }
 .antes-depois-invertido {
   background:
     radial-gradient(ellipse 50% 45% at 50% 46%, rgba(196, 154, 76, .14), transparent 70%),
@@ -832,7 +833,7 @@ section {
 }
 .ad-cabeca { grid-column: 1 / -1; grid-row: 1; display: grid; gap: .6rem; justify-items: center; text-align: center; }
 .ad-cabeca .titulo::after { margin-inline: auto; }
-.ad-midia { position: relative; z-index: 1; grid-column: 2; grid-row: 2; display: grid; gap: 1.1rem; justify-items: center; align-self: start; }
+.ad-midia { position: relative; z-index: 1; grid-column: 1; grid-row: 2; display: grid; gap: 1.1rem; justify-items: center; align-self: start; }
 .ad-titulo { font-size: clamp(2rem, 4.4vw, 3.1rem); }
 .ad-cabeca .cabeca-texto { max-width: 58ch; font-size: 1.08rem; }
 
@@ -967,100 +968,43 @@ section {
 .ad-vista[aria-pressed="true"] { background: var(--folha); color: var(--preto); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .2); }
 .ad-nota { margin: 0; max-width: 40ch; color: var(--cinza); font-size: .85rem; line-height: 1.5; }
 
-/* "O que mudou": no computador as fichas já cercam a foto, então o rótulo fica só para leitor de tela */
+/* "O que mudou": ficha técnica ao lado da foto. Fios finos, ícone pequeno de ferramenta,
+   nome em caixa alta e uma frase: lê como a anotação de um barbeiro, não como cartaz */
+.ad-ficha { grid-column: 2; grid-row: 2; align-self: center; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; max-width: 34rem; }
 .ad-rotulo {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: .9rem;
   margin: 0;
   color: var(--ouro);
   font: 700 .78rem/1 var(--display);
-  letter-spacing: .22em;
+  letter-spacing: .24em;
   text-transform: uppercase;
 }
-
-/* a lista ocupa a mesma linha da foto, nas mesmas colunas; a do meio fica livre para ela */
-.ad-detalhes {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  display: grid;
-  grid-template-columns: var(--ad-colunas);
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  column-gap: var(--ad-vao);
-  row-gap: 1.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ad-detalhes li:nth-child(1) { grid-area: 1 / 1; }
-.ad-detalhes li:nth-child(2) { grid-area: 2 / 1; }
-.ad-detalhes li:nth-child(3) { grid-area: 1 / 3; }
-.ad-detalhes li:nth-child(4) { grid-area: 2 / 3; }
-
-/* ficha: medalhão com o ícone, nome em letra de placa e uma frase curta */
+.ad-rotulo::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--ouro), transparent); }
+.ad-detalhes { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--linha); }
 .ad-detalhes li {
-  position: relative;
-  align-self: center;
   display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: .55rem;
-  padding: 1.5rem 1.15rem 1.35rem;
-  border: 1px solid var(--linha);
-  border-radius: var(--raio);
-  background: linear-gradient(180deg, rgba(40, 32, 22, .55), rgba(12, 10, 8, .7));
-  box-shadow: inset 0 1px 0 rgba(227, 198, 140, .1), 0 18px 34px -24px #000;
-  text-align: center;
-  transition: border-color .25s, transform .25s var(--sair);
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  column-gap: 1rem;
+  row-gap: .2rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--linha);
 }
-/* fio dourado da ficha até a moldura da foto */
-.ad-detalhes li::after {
-  content: "";
-  position: absolute;
-  top: calc(1.5rem + 30px);
-  left: 100%;
-  width: var(--ad-vao);
-  border-top: 1px dashed rgba(201, 162, 74, .6);
-}
-.ad-detalhes li:nth-child(n+3)::after { left: auto; right: 100%; }
-.ad-ic {
-  display: grid;
-  place-items: center;
-  width: 60px;
-  height: 60px;
-  margin-bottom: .2rem;
-  border: 1px solid var(--ouro);
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #2a2114, #0d0a07 70%);
-  box-shadow: 0 0 0 5px rgba(10, 8, 6, .9), 0 0 0 6px rgba(201, 162, 74, .32);
-  color: var(--ouro-claro);
-  transition: transform .3s var(--sair);
-}
-.ad-ic .ic { width: 26px; height: 26px; stroke-width: 1.5; }
+.ad-ic { grid-row: span 2; padding-top: .1rem; color: var(--ouro); }
+.ad-ic .ic { display: block; width: 1.4rem; height: 1.4rem; stroke-width: 1.5; }
 .ad-detalhes h3 {
   margin: 0;
   color: var(--ouro-claro);
-  font: 400 1.15rem/1.15 var(--placa);
-  letter-spacing: .05em;
+  font: 700 .84rem/1.3 var(--display);
+  letter-spacing: .16em;
   text-transform: uppercase;
 }
-.ad-detalhes p { max-width: 28ch; margin: 0; color: var(--texto); font-size: .97rem; line-height: 1.55; }
+.ad-detalhes p { margin: 0; color: var(--texto); font-size: 1rem; line-height: 1.55; }
 
-/* fecho: frase e botão no centro, embaixo de tudo */
-.ad-fecho {
-  grid-column: 1 / -1;
-  grid-row: 3;
-  display: grid;
-  justify-items: center;
-  gap: 1.3rem;
-  padding-top: clamp(1.6rem, 3vw, 2.2rem);
-  border-top: 1px solid var(--linha);
-  text-align: center;
-}
-.ad-frase { margin: 0; font-size: clamp(1.45rem, 2.6vw, 1.9rem); }
+/* fecho: a frase da casa e o botão, embaixo da ficha */
+.ad-fecho { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 1.1rem; padding-top: .4rem; }
+.ad-frase { margin: 0; font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
 .ad-fecho .botao {
   min-height: 56px;
   padding-inline: 2.1rem;
@@ -1068,42 +1012,11 @@ section {
   box-shadow: 0 0 0 5px rgba(201, 162, 74, .12), inset 0 -3px 0 rgba(0, 0, 0, .22), 0 16px 30px -16px rgba(0, 0, 0, .9);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .ad-detalhes li:hover { border-color: rgba(201, 162, 74, .55); transform: translateY(-3px); }
-  .ad-detalhes li:hover .ad-ic { transform: rotate(-8deg) scale(1.06); }
-}
-
-/* telas médias e celular: fotos, depois o rótulo e as fichas em grade embaixo delas */
-@media (max-width: 1100px) {
-  .antes-depois, .ad-detalhes { grid-template-columns: minmax(0, 1fr); }
-  .ad-midia { grid-column: 1; grid-row: 2; }
-  .ad-rotulo {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-    grid-column: 1;
-    grid-row: 3;
-    display: flex;
-    align-items: center;
-    gap: .8rem;
-  }
-  .ad-rotulo::before, .ad-rotulo::after { content: ""; flex: 1; height: 1px; background: var(--linha); }
-  .ad-detalhes {
-    grid-column: 1;
-    grid-row: 4;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: none;
-    gap: 1rem;
-    margin-top: -.6rem;
-  }
-  .ad-detalhes li:nth-child(n) { grid-area: auto; align-self: stretch; }
-  .ad-detalhes li::after { content: none; }
-  .ad-fecho { grid-column: 1; grid-row: 5; }
-}
-@media (max-width: 900px) {
-  .ad-detalhes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* telas médias e celular: a foto em cima, a ficha embaixo, na mesma largura */
+@media (max-width: 960px) {
+  .antes-depois, .antes-depois-invertido { grid-template-columns: minmax(0, 1fr); }
+  .ad-midia, .antes-depois-invertido .ad-midia { grid-column: 1; grid-row: 2; }
+  .ad-ficha, .antes-depois-invertido .ad-ficha { grid-column: 1; grid-row: 3; justify-self: center; width: 100%; max-width: 520px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1119,9 +1032,9 @@ section {
   50% { transform: translateX(calc(-50% + 6px)); }
 }
 
-/* ---------- vídeos da casa: dois rolos em pé, cada um numa moldura de latão ----------
-   Os vídeos tocam sem som e só enquanto aparecem (js/videos.js). Sem JavaScript, ficam com
-   os controles do próprio navegador. No celular, viram uma fileira que se arrasta para o lado. */
+/* ---------- vídeo dos clientes: texto de um lado, o vídeo em pé do outro ----------
+   Toca sem som e só enquanto aparece (js/videos.js). Sem JavaScript, fica com
+   os controles do próprio navegador. */
 .videos::before {
   content: "";
   position: absolute;
@@ -1133,19 +1046,37 @@ section {
   margin-left: -50vw;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 38% 46% at 50% 58%, rgba(192, 38, 29, .13), transparent 72%),
-    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(214, 172, 82, .12), transparent 70%),
+    radial-gradient(ellipse 30% 46% at 70% 55%, rgba(192, 38, 29, .12), transparent 72%),
+    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(214, 172, 82, .1), transparent 70%),
     var(--preto);
 }
-.rolos {
+.filme {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 300px));
+  grid-template-columns: minmax(0, 520px) minmax(0, 340px);
   justify-content: center;
-  gap: clamp(1.6rem, 5vw, 4.5rem);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5.5rem);
 }
-/* o segundo rolo desce um pouco: os dois não parecem um bloco só */
-.rolo:nth-child(2) { margin-top: clamp(1.5rem, 5vw, 3.5rem); }
-.rolo figure { display: grid; gap: 1rem; }
+.filme-texto { display: grid; justify-items: start; gap: .9rem; }
+.filme-texto .titulo { margin: 0; }
+.filme-texto .ironia, .filme-texto .cabeca-texto { margin: 0; }
+.filme-notas { width: 100%; margin: .4rem 0 .8rem; padding: 0; list-style: none; border-bottom: 1px solid var(--linha); }
+.filme-notas li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  column-gap: 1rem;
+  padding: .9rem 0;
+  border-top: 1px solid var(--linha);
+}
+.filme-notas .ic { width: 1.4rem; height: 1.4rem; margin-top: .1rem; color: var(--ouro); stroke-width: 1.5; }
+.filme-notas span { display: grid; gap: .15rem; color: var(--texto); font-size: 1rem; line-height: 1.5; }
+.filme-notas strong {
+  color: var(--ouro-claro);
+  font: 700 .84rem/1.3 var(--display);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.rolo figure { display: grid; gap: .8rem; margin: 0; }
 .rolo-tela {
   position: relative;
   padding: 5px;
@@ -1218,67 +1149,20 @@ section {
   transform-origin: left;
 }
 .rolo figcaption {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: .8rem;
-  align-items: center;
-}
-.rolo-ic {
-  grid-row: span 2;
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid var(--ouro);
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgba(214, 172, 82, .22), rgba(0, 0, 0, .5));
-  color: var(--ouro-claro);
-}
-.rolo-ic .ic { width: 1.25rem; height: 1.25rem; }
-.rolo figcaption strong {
-  font-weight: 800;
-  font-size: .95rem;
-  letter-spacing: .08em;
+  justify-self: center;
+  color: var(--cinza);
+  font: 700 .74rem/1 var(--display);
+  letter-spacing: .22em;
   text-transform: uppercase;
-  color: var(--creme);
 }
-.rolo figcaption span:last-child { color: var(--cinza); font-size: .98rem; line-height: 1.45; }
-.rolos-pe {
-  display: grid;
-  justify-items: center;
-  gap: 1rem;
-  margin-top: clamp(2rem, 5vw, 3rem);
-}
-.rolos-dica { display: none; }
+.rolo figcaption strong { font-weight: 700; }
 @media (hover: hover) and (pointer: fine) {
   .rolo-tela:hover { transform: translateY(-4px); border-color: var(--ouro-claro); }
 }
-/* celular: um rolo por vez, o próximo aparecendo na borda para mostrar que tem mais */
+/* celular: o texto em cima, o vídeo embaixo, centralizado */
 @media (max-width: 760px) {
-  .rolos {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: min(72vw, 300px);
-    justify-content: start;
-    gap: 1rem;
-    margin-inline: calc(-1 * var(--gutter));
-    padding: 6px var(--gutter) 10px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--gutter);
-    scrollbar-width: none;
-  }
-  .rolos::-webkit-scrollbar { display: none; }
-  .rolo { scroll-snap-align: start; }
-  .rolo:nth-child(2) { margin-top: 0; }
-  .rolos-dica {
-    display: inline-flex;
-    align-items: center;
-    gap: .4rem;
-    color: var(--cinza);
-    font-size: .9rem;
-  }
+  .filme { grid-template-columns: minmax(0, 1fr); }
+  .rolo { justify-self: center; width: min(78vw, 320px); }
 }
 
 /* ---------- o jeito da casa ---------- */
@@ -1428,8 +1312,9 @@ section {
 /* título à esquerda e as três garantias à direita, numa linha só */
 .agendar-topo { display: grid; grid-template-columns: 1.1fr .9fr; align-items: end; gap: clamp(1.5rem, 4vw, 3.5rem); }
 .agendar-topo .cabeca { margin-bottom: 0; }
-.garantias { display: grid; gap: 1rem; }
-.garantias li { display: flex; align-items: center; gap: .9rem; }
+.garantias { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.garantias li { display: flex; align-items: center; gap: .9rem; min-width: 0; }
+.garantias li > :not(.ic) { min-width: 0; overflow-wrap: anywhere; }
 .garantias .ic {
   width: 44px;
   height: 44px;
@@ -1444,7 +1329,7 @@ section {
 .garantias strong { font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 800; color: var(--creme); font-size: 1.1rem; }
 .agendar-direto { justify-self: start; }
 /* na página inicial a agenda não aparece: só o convite, que leva para /agendar */
-.agendar-chamada { display: grid; justify-items: start; gap: .9rem; }
+.agendar-chamada { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: .9rem; }
 .agendar-alternativa { margin: 0; color: var(--cinza); font-size: .95rem; }
 
 /* Recado do Tiago: placa de metal esmaltado, das barbearias antigas.
@@ -1895,7 +1780,13 @@ section {
 .legal-resumo { padding: 1.1rem 1.4rem; border: 1px solid rgba(201, 162, 74, .45); border-radius: var(--raio); background: var(--carvao); font-size: 1.08rem; }
 .erro-acoes { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: .6rem; }
 .pagina-legal .botao-topo { display: inline-flex; }
-@media (max-width: 520px) { .pagina-legal .marca-nome small { display: none; } }
+@media (max-width: 520px) {
+  .pagina-legal .marca-nome small { display: none; }
+  /* celular: marca à esquerda e o botão à direita, sem um passar por cima do outro */
+  .pagina-legal .topo { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; }
+  .pagina-legal .topo .marca { grid-column: 1; justify-self: start; }
+  .pagina-legal .botao-topo { grid-column: 2; min-height: 44px; padding-inline: .9rem; font-size: .85rem; }
+}
 
 /* ---------- páginas do site: menu, trilha, cartões das páginas e próxima página ---------- */
 
@@ -2338,17 +2229,13 @@ section {
   /* trabalhos: rodapé da galeria centralizado */
   .galeria-pe { justify-items: center; text-align: center; }
 
-  /* antes e depois: painel quase de ponta a ponta, fichas em duas colunas */
+  /* antes e depois: painel quase de ponta a ponta, ficha embaixo da foto */
   .antes-depois { row-gap: 1.6rem; padding: 1.8rem 1rem 2rem; margin-inline: calc(-.5 * var(--gutter)); }
   .ad-moldura { padding: 8px; }
-  .ad-detalhes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; margin-top: -.4rem; }
-  .ad-detalhes li { gap: .45rem; padding: 1.1rem .7rem 1rem; }
-  .ad-ic { width: 50px; height: 50px; box-shadow: 0 0 0 4px rgba(10, 8, 6, .9), 0 0 0 5px rgba(201, 162, 74, .32); }
-  .ad-ic .ic { width: 22px; height: 22px; }
-  .ad-detalhes h3 { font-size: 1rem; }
-  .ad-detalhes p { font-size: .9rem; line-height: 1.5; }
-  .ad-fecho { gap: 1.1rem; padding-top: 1.4rem; }
-  .ad-fecho .botao { width: 100%; max-width: 360px; justify-content: center; }
+  .ad-detalhes li { padding: .85rem 0; }
+  .ad-detalhes p { font-size: .95rem; }
+  .ad-fecho { justify-items: center; text-align: center; }
+  .ad-fecho .botao { width: 100%; max-width: 360px; justify-content: center; padding-inline: 1rem; white-space: normal; text-align: center; }
 
   /* jeito da casa: passos em linhas compactas, ícone à esquerda */
   .passos { gap: 1.2rem; }
@@ -2408,9 +2295,13 @@ section {
 }
 
 @media (max-width: 350px) {
+  /* celular bem estreito: o botão de agendar e o "conheça" um embaixo do outro */
+  .abertura-acoes { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .abertura-acoes .botao { width: 100%; justify-content: center; }
+  .botao-grande { padding-inline: 1rem; white-space: normal; text-align: center; }
+  .cafe-cena { margin-inline: 0; }
   .placa-cidade { white-space: normal; }
   .placa-num { font-size: 2.2rem; }
-  .ad-detalhes { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---------- movimento reduzido ---------- */
