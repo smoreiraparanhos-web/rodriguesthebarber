@@ -146,7 +146,7 @@ test('antes e depois: o que mudou vem em fichas com ícone, sem números, e fech
     const bloco = $(id);
     assert.equal(bloco.querySelector('.ad-num'), null, `${id}: sem os números 01 a 04`);
     const itens = [...bloco.querySelectorAll('.ad-detalhes > li')];
-    assert.deepEqual(itens.map((li) => [li.querySelector('h4').textContent, li.querySelector('.ad-ic use').getAttribute('href').slice(1)]), fichas);
+    assert.deepEqual(itens.map((li) => [li.querySelector('h3').textContent, li.querySelector('.ad-ic use').getAttribute('href').slice(1)]), fichas);
     for (const [, icone] of fichas) assert.ok(document.getElementById(icone), `${icone} existe no sprite`);
     assert.ok(itens.every((li) => li.querySelector('.ad-ic').getAttribute('aria-hidden') === 'true'), 'ícone é enfeite');
     const fecho = bloco.querySelector('.ad-fecho');
