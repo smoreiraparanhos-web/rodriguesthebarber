@@ -6,7 +6,7 @@
        Só scripts, estilos, fontes e imagens do próprio site; o único site de fora é o mapa do Google,
        carregado quando a pessoa pede. A meta não aceita frame-ancestors (veja docs/SEGURANCA.md).
        Ao mudar o script pequeno logo abaixo, gere o novo sha256 (comando em docs/SEGURANCA.md). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5bQyKfRGejrFDYdUE4cIVnwUvpP7eEXoW67so6WFe2g='; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://bxajdvsbfnysuqbhroso.supabase.co; frame-src https://www.google.com https://maps.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-5bQyKfRGejrFDYdUE4cIVnwUvpP7eEXoW67so6WFe2g='; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://bxajdvsbfnysuqbhroso.supabase.co; frame-src https://www.google.com https://maps.google.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Rodrigues TheBarber | Barbearia em Eldorado do Sul</title>
@@ -32,7 +32,7 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/alfa-slab-one-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/abertura-cena.webp" imagesrcset="img/abertura-cena-480.webp 480w, img/abertura-cena.webp 940w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=64">
+  <link rel="stylesheet" href="css/style.css?v=65">
   <link rel="modulepreload" href="js/whatsapp.js?v=63">
   <link rel="modulepreload" href="js/horario.js?v=42">
   <link rel="modulepreload" href="js/galeria.js?v=45">
@@ -86,6 +86,8 @@
     <symbol id="i-poste" viewBox="0 0 24 24"><path d="M9 5h6v14H9z"/><path d="m9 8 6 3M9 12l6 3M9 16l6 3"/><path d="M8 5h8M8 19h8M12 2v3M12 19v3"/></symbol>
     <symbol id="i-espelho" viewBox="0 0 24 24"><path d="M6 21V10a6 6 0 0 1 12 0v11z"/><path d="M4 21h16M9.5 9a2.5 2.5 0 0 1 2.5-2.5"/></symbol>
     <symbol id="i-bigode" viewBox="0 0 24 24"><path d="M12 11c-1.4-1.9-4-2.4-5.5-1.1C5 11.3 4 13.3 2 12.2c.8 2.9 4.4 4.1 7 3.1 1.4-.5 2.4-1.5 3-2.5.6 1 1.6 2 3 2.5 2.6 1 6.2-.2 7-3.1-2 1.1-3-.9-4.5-2.3C16 8.6 13.4 9.1 12 11z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+    <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8 5h3v14H8zM13 5h3v14h-3z"/></symbol>
     <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
     <symbol id="i-calendario" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol>
     <symbol id="i-pino" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></symbol>
@@ -369,6 +371,42 @@
           <p class="ironia ad-frase">Mesmo homem, outra presença.</p>
           <a class="botao botao-ouro" href="#agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar corte e barba</a>
         </div>
+      </div>
+    </section>
+
+    <!-- 2b. Vídeos da casa: tocam sem som só enquanto aparecem na tela (js/videos.js) -->
+    <section class="videos" id="videos" aria-labelledby="videos-titulo">
+      <header class="cabeca cabeca-centro">
+        <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-play"/></svg>Vídeos</p>
+        <h2 id="videos-titulo" class="titulo">A casa em <em>movimento</em></h2>
+        <p class="ironia">Aqui ninguém precisa fazer pose.</p>
+        <p class="cabeca-texto">A barbearia por dentro e quem senta na nossa cadeira, sem filtro e sem roteiro.</p>
+      </header>
+      <ul class="rolos">
+        <li class="rolo">
+          <figure>
+            <div class="rolo-tela">
+              <video src="video/conheca-a-casa.mp4" poster="img/video-casa.webp" width="478" height="850" muted loop playsinline preload="none" controls aria-label="Vídeo sem som: o barbeiro apresenta a Barbearia Rodrigues TheBarber"></video>
+              <button class="rolo-botao" type="button" aria-label="Assistir: Conheça a casa" hidden><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></button>
+              <span class="rolo-tempo" aria-hidden="true"><span></span></span>
+            </div>
+            <figcaption><span class="rolo-ic" aria-hidden="true"><svg class="ic"><use href="#i-cadeira"/></svg></span><strong>Conheça a casa</strong><span>Quem atende e onde você vai sentar.</span></figcaption>
+          </figure>
+        </li>
+        <li class="rolo">
+          <figure>
+            <div class="rolo-tela">
+              <video src="video/clientes.mp4" poster="img/video-clientes.webp" width="576" height="1024" muted loop playsinline preload="none" controls aria-label="Vídeo sem som: clientes mostram o corte depois de sair da cadeira"></video>
+              <button class="rolo-botao" type="button" aria-label="Assistir: Quem senta na cadeira" hidden><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></button>
+              <span class="rolo-tempo" aria-hidden="true"><span></span></span>
+            </div>
+            <figcaption><span class="rolo-ic" aria-hidden="true"><svg class="ic"><use href="#i-tesoura"/></svg></span><strong>Quem senta na cadeira</strong><span>Clientes de verdade, do menino ao adulto.</span></figcaption>
+          </figure>
+        </li>
+      </ul>
+      <div class="rolos-pe">
+        <p class="rolos-dica" aria-hidden="true">Arraste para o lado <svg class="ic"><use href="#i-seta"/></svg></p>
+        <a class="botao botao-ouro" href="#agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar meu horário</a>
       </div>
     </section>
 
@@ -702,6 +740,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=63" type="module"></script>
+  <script src="js/main.js?v=64" type="module"></script>
 </body>
 </html>

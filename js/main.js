@@ -8,6 +8,7 @@ import { iniciarMapa } from './mapa.js?v=42';
 import { iniciarAgenda } from './agenda.js?v=64';
 import { iniciarEfeitos } from './efeitos.js?v=42';
 import { iniciarPrecos } from './precos.js?v=42';
+import { iniciarVideos } from './videos.js?v=1';
 
 // confirma ao script do <head> que os módulos carregaram: sem isso, em 3 s ele mostra
 // todo o conteúdo sem animação, para nada ficar escondido se o JavaScript falhar
@@ -16,7 +17,7 @@ document.documentElement.dataset.modulos = 'ok';
 // os links de agendamento vêm primeiro: são a função principal da página
 prepararLinksAgendamento();
 
-for (const iniciar of [iniciarHorario, iniciarPrecos, iniciarAgenda, iniciarGaleria, iniciarMapa, iniciarEfeitos]) {
+for (const iniciar of [iniciarHorario, iniciarPrecos, iniciarAgenda, iniciarGaleria, iniciarVideos, iniciarMapa, iniciarEfeitos]) {
   // um erro num efeito visual não pode derrubar o resto da página
   // (a agenda é assíncrona: espera o banco responder sem travar o resto)
   try { Promise.resolve(iniciar()).catch((erro) => console.error(erro)); } catch (erro) { console.error(erro); }

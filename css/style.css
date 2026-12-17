@@ -1120,6 +1120,168 @@ section {
   50% { transform: translateX(calc(-50% + 6px)); }
 }
 
+/* ---------- vídeos da casa: dois rolos em pé, cada um numa moldura de latão ----------
+   Os vídeos tocam sem som e só enquanto aparecem (js/videos.js). Sem JavaScript, ficam com
+   os controles do próprio navegador. No celular, viram uma fileira que se arrasta para o lado. */
+.videos::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 38% 46% at 50% 58%, rgba(192, 38, 29, .13), transparent 72%),
+    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(214, 172, 82, .12), transparent 70%),
+    var(--preto);
+}
+.rolos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 300px));
+  justify-content: center;
+  gap: clamp(1.6rem, 5vw, 4.5rem);
+}
+/* o segundo rolo desce um pouco: os dois não parecem um bloco só */
+.rolo:nth-child(2) { margin-top: clamp(1.5rem, 5vw, 3.5rem); }
+.rolo figure { display: grid; gap: 1rem; }
+.rolo-tela {
+  position: relative;
+  padding: 5px;
+  border: 1px solid #a9823b;
+  border-radius: var(--raio);
+  background: linear-gradient(180deg, #2a2216, #141412 30%);
+  box-shadow: 0 30px 50px -28px #000, inset 0 0 0 1px rgba(0, 0, 0, .6);
+  transition: transform .35s var(--sair), border-color .3s;
+}
+/* um pedaço do poste em cima de cada rolo, como sob os títulos */
+.rolo-tela::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -4px;
+  left: 50%;
+  width: 64px;
+  height: 7px;
+  margin-left: -32px;
+  background: var(--listras);
+  box-shadow: 0 2px 0 #000;
+}
+.rolo-tela video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: 2px;
+  background: #0d0c0b;
+}
+.rolo-botao {
+  position: absolute;
+  right: 14px;
+  bottom: 18px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid #a9823b;
+  border-radius: 50%;
+  background: var(--folha);
+  color: var(--preto);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .22), 0 10px 22px -10px #000;
+  cursor: pointer;
+  transition: transform .2s var(--sair), opacity .3s;
+}
+.rolo-botao .ic { width: 22px; height: 22px; fill: currentColor; stroke-width: 1.2; }
+.rolo-botao:active { transform: scale(.92); }
+/* tocando, o botão fica discreto; volta inteiro ao passar o dedo ou o mouse */
+.rolo.tocando .rolo-botao { opacity: .55; }
+.rolo.tocando .rolo-tela:hover .rolo-botao, .rolo-botao:focus-visible { opacity: 1; }
+/* parado (pelo cliente ou antes de começar): o botão vai para o meio, como um convite */
+.rolo:not(.tocando) .rolo-botao { right: calc(50% - 32px); bottom: calc(50% - 32px); width: 64px; height: 64px; }
+.rolo:not(.tocando) .rolo-botao .ic { width: 26px; height: 26px; margin-left: 3px; }
+.rolo-tempo {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 5px;
+  height: 4px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, .55);
+}
+.rolo-tempo span {
+  display: block;
+  height: 100%;
+  background: var(--listras);
+  transform: scaleX(var(--andou, 0));
+  transform-origin: left;
+}
+.rolo figcaption {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: .8rem;
+  align-items: center;
+}
+.rolo-ic {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--ouro);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(214, 172, 82, .22), rgba(0, 0, 0, .5));
+  color: var(--ouro-claro);
+}
+.rolo-ic .ic { width: 1.25rem; height: 1.25rem; }
+.rolo figcaption strong {
+  font-weight: 800;
+  font-size: .95rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--creme);
+}
+.rolo figcaption span:last-child { color: var(--cinza); font-size: .98rem; line-height: 1.45; }
+.rolos-pe {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  margin-top: clamp(2rem, 5vw, 3rem);
+}
+.rolos-dica { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .rolo-tela:hover { transform: translateY(-4px); border-color: var(--ouro-claro); }
+}
+/* celular: um rolo por vez, o próximo aparecendo na borda para mostrar que tem mais */
+@media (max-width: 760px) {
+  .rolos {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(72vw, 300px);
+    justify-content: start;
+    gap: 1rem;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 6px var(--gutter) 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .rolos::-webkit-scrollbar { display: none; }
+  .rolo { scroll-snap-align: start; }
+  .rolo:nth-child(2) { margin-top: 0; }
+  .rolos-dica {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    color: var(--cinza);
+    font-size: .9rem;
+  }
+}
+
 /* ---------- o jeito da casa ---------- */
 
 .jeito::before {
