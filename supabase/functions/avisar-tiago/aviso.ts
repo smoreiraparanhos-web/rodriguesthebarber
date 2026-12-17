@@ -1,4 +1,4 @@
-// Monta e envia o aviso de reserva nova para o Tiago.
+// Monta e envia o aviso para o Tiago: reserva nova, cliente desmarcou ou cliente remarcou.
 // Separado do index.ts para poder ser testado sem o Supabase (testes/aviso.test.js).
 //
 // Três caminhos, nesta ordem de importância:
@@ -17,6 +17,23 @@ export type Reserva = {
   inicio: string; // "2026-12-15T14:00:00", hora de Brasília
   origem: string;
 };
+
+// O que aconteceu com a reserva. "antes" é o horário anterior de uma remarcação.
+export type Evento = { tipo: 'nova' } | { tipo: 'desmarcou' } | { tipo: 'remarcou'; antes: string };
+const NOVA: Evento = { tipo: 'nova' };
+
+// O webhook do banco manda INSERT (reserva nova) e UPDATE (o cliente desmarcou ou remarcou pelo
+// site). Qualquer outra mudança, como o Tiago cancelando no painel, não vira aviso.
+export function eventoDoWebhook(corpo: any): { reserva: Reserva; evento: Evento } | null {
+  if (corpo?.table !== 'agendamentos' || !corpo.record) return null;
+  const r = corpo.record;
+  if (corpo.type === 'INSERT') return { reserva: r, evento: NOVA };
+  const antes = corpo.old_record;
+  if (corpo.type !== 'UPDATE' || !antes || antes.status !== 'confirmado') return null;
+  if (r.status === 'cancelado' && r.cancelado_por === 'cliente') return { reserva: r, evento: { tipo: 'desmarcou' } };
+  if (r.status === 'confirmado' && r.inicio !== antes.inicio) return { reserva: r, evento: { tipo: 'remarcou', antes: antes.inicio } };
+  return null;
+}
 
 export type Ambiente = (nome: string) => string | undefined;
 type Fetch = typeof fetch;
@@ -42,9 +59,21 @@ export function variaveis(r: Reserva) {
   return [limpo(r.nome), limpo(r.servico), dia, hora, telefoneTexto(r.telefone), String(r.codigo)];
 }
 
-export function textoDoAviso(r: Reserva) {
+export function textoDoAviso(r: Reserva, e: Evento = NOVA) {
   const [nome, servico, dia, hora, tel, codigo] = variaveis(r);
+  if (e.tipo === 'desmarcou') return `${nome} desmarcou pelo site: ${servico}, ${dia} às ${hora}. O horário já está livre na agenda. Pedido nº ${codigo}.`;
+  if (e.tipo === 'remarcou') {
+    const era = quando(e.antes);
+    return `${nome} remarcou pelo site: agora ${dia} às ${hora} (era ${era.dia} às ${era.hora}), ${servico}. WhatsApp do cliente: ${tel}. Pedido nº ${codigo}.`;
+  }
   return `Nova reserva pelo site: ${nome}, ${servico}, ${dia} às ${hora}. WhatsApp do cliente: ${tel}. Pedido nº ${codigo}.`;
+}
+
+function assuntoDoAviso(r: Reserva, e: Evento) {
+  const { dia, hora } = quando(r.inicio);
+  if (e.tipo === 'desmarcou') return `Cliente desmarcou: ${dia} às ${hora}`;
+  if (e.tipo === 'remarcou') return `Cliente remarcou: agora ${dia} às ${hora}`;
+  return `Reserva nova: ${dia} às ${hora}`;
 }
 
 async function porWhatsapp(r: Reserva, env: Ambiente, f: Fetch) {
@@ -67,15 +96,15 @@ async function porWhatsapp(r: Reserva, env: Ambiente, f: Fetch) {
   if (!resposta.ok) throw new Error(`WhatsApp respondeu ${resposta.status}: ${(await resposta.text()).slice(0, 300)}`);
 }
 
-async function porEmail(r: Reserva, env: Ambiente, f: Fetch) {
+async function porEmail(r: Reserva, env: Ambiente, f: Fetch, e: Evento) {
   const resposta = await f('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       from: env('AVISO_EMAIL_DE'),
       to: [env('AVISO_EMAIL_PARA')],
-      subject: `Reserva nova: ${quando(r.inicio).dia} às ${quando(r.inicio).hora}`,
-      text: `${textoDoAviso(r)}\n\nVeja no painel: ${env('PAINEL_URL') || '(endereço do painel)'}`,
+      subject: assuntoDoAviso(r, e),
+      text: `${textoDoAviso(r, e)}\n\nVeja no painel: ${env('PAINEL_URL') || '(endereço do painel)'}`,
     }),
   });
   if (!resposta.ok) throw new Error(`E-mail respondeu ${resposta.status}: ${(await resposta.text()).slice(0, 300)}`);
@@ -94,14 +123,17 @@ function cabecalhoSecreto(env: Ambiente): Record<string, string> | null {
   return antiga ? { apikey: antiga, Authorization: `Bearer ${antiga}` } : null;
 }
 
-export function dadosDaNotificacao(r: Reserva) {
-  const { dia, hora } = quando(r.inicio);
+export function dadosDaNotificacao(r: Reserva, e: Evento = NOVA) {
   const [nome, servico] = variaveis(r);
+  let texto = `${nome} · ${servico}`;
+  if (e.tipo === 'desmarcou') texto += ' · horário livre de novo';
+  if (e.tipo === 'remarcou') { const era = quando(e.antes); texto += ` · era ${era.dia} às ${era.hora}`; }
   return {
-    titulo: `Reserva nova: ${dia} às ${hora}`,
-    texto: `${nome} · ${servico}`,
+    titulo: assuntoDoAviso(r, e),
+    texto,
     // um toque abre o painel já no dia da reserva
     url: `/painel/?dia=${r.inicio.slice(0, 10)}`,
+    // a mesma tag faz o aviso novo de um pedido substituir o anterior, em vez de empilhar
     tag: `reserva-${r.codigo}`,
   };
 }
@@ -136,7 +168,7 @@ export async function chaveVapid(env: Ambiente, f: Fetch = fetch): Promise<Vapid
   return { ...par, contato };
 }
 
-async function porCelular(r: Reserva, env: Ambiente, f: Fetch) {
+async function porCelular(r: Reserva, env: Ambiente, f: Fetch, e: Evento) {
   const base = env('SUPABASE_URL');
   const cabecalho = cabecalhoSecreto(env);
   if (!base || !cabecalho) throw new Error('sem SUPABASE_URL ou chave secreta para ler os celulares');
@@ -146,7 +178,7 @@ async function porCelular(r: Reserva, env: Ambiente, f: Fetch) {
   const celulares = JSON.parse(await resposta.text()) as Inscricao[];
   if (!celulares.length) return { entregues: 0, erros: ['nenhum celular com avisos ligados'] };
   const vapid = await chaveVapid(env, f);
-  const dados = dadosDaNotificacao(r);
+  const dados = dadosDaNotificacao(r, e);
   let entregues = 0;
   const erros: string[] = [];
   for (const c of celulares) {
@@ -165,7 +197,7 @@ async function porCelular(r: Reserva, env: Ambiente, f: Fetch) {
 
 // Manda por todos os caminhos configurados. Só acusa erro (para aparecer nos registros da
 // função) quando nenhum aviso chegou a lugar nenhum.
-export async function avisar(r: Reserva, env: Ambiente, f: Fetch = fetch) {
+export async function avisar(r: Reserva, env: Ambiente, f: Fetch = fetch, e: Evento = NOVA) {
   if (r.origem !== 'site') return { enviado: 'nada', motivo: 'marcado pelo painel' };
   // no Supabase a função sempre tem SUPABASE_URL e a chave secreta: dá para avisar no celular
   const temCelular = Boolean(env('SUPABASE_URL') && cabecalhoSecreto(env));
@@ -176,17 +208,18 @@ export async function avisar(r: Reserva, env: Ambiente, f: Fetch = fetch) {
   let celulares = 0;
   if (temCelular) {
     try {
-      const x = await porCelular(r, env, f);
+      const x = await porCelular(r, env, f, e);
       celulares = x.entregues;
       erros.push(...x.erros);
     } catch (e) { erros.push(String((e as Error).message)); }
   }
   let enviado = 'nada';
-  if (temWhats) {
+  // o modelo aprovado na Meta é o de reserva nova; desmarcar e remarcar vão por celular e e-mail
+  if (temWhats && e.tipo === 'nova') {
     try { await porWhatsapp(r, env, f); enviado = 'whatsapp'; } catch (e) { erros.push(String((e as Error).message)); }
   }
   if (enviado === 'nada' && temEmail) {
-    try { await porEmail(r, env, f); enviado = 'email'; } catch (e) { erros.push(String((e as Error).message)); }
+    try { await porEmail(r, env, f, e); enviado = 'email'; } catch (e) { erros.push(String((e as Error).message)); }
   }
   if (!celulares && enviado === 'nada') throw new Error(erros.join(' | '));
   return { celulares, enviado, erros };

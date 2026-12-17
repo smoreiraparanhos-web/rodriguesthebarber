@@ -33,7 +33,7 @@ Tiago no painel ──(4) login + consultas──▶ Supabase: só entra quem es
 | `painel/` | Painel do Tiago: reservas novas, o "Agora" com ocupar em um toque, a semana, o dia com horários livres, "Não veio", folgas e tempo de cada serviço. `sw.js` e `manifest.webmanifest` fazem o aviso no celular e a instalação na tela de início. |
 | `js/calendario.js` | O arquivo "Salvar no calendário do celular" do comprovante do cliente. |
 | `.github/workflows/manter-agenda.yml` | Consulta diária que impede o Supabase grátis de pausar. |
-| `supabase/functions/avisar-tiago/` | Aviso de reserva nova. |
+| `supabase/functions/avisar-tiago/` | Aviso de reserva nova, desmarcada ou remarcada pelo cliente. |
 | `testes/` | Testes do banco, site, página de agendamento, painel, service worker e aviso. |
 
 ## Página só de agendamento: rodriguesthebarber.com.br/agendar
@@ -143,6 +143,10 @@ Se um celular for trocado ou desligar os avisos, a função apaga sozinha a insc
 3. **Database > Webhooks > Create a new hook**: tabela `agendamentos`, evento **Insert**, tipo
    **Supabase Edge Functions**, função `avisar-tiago`, método POST. Em **HTTP Headers**, adicione
    `x-aviso-segredo` com o mesmo valor de `AVISO_SEGREDO`.
+4. Um segundo gatilho, `avisar-tiago-mudou`, chama a mesma função quando o **próprio cliente**
+   desmarca ou remarca pelo site (`AFTER UPDATE OF status, inicio`, só nesses casos). Ele é criado
+   copiando o primeiro (mesmo endereço e segredo), com o bloco `do $$ ... $$` que está no fim de
+   `supabase/agenda.sql`. Cancelar ou marcar "Não veio" pelo painel não gera aviso.
 
 ### 3. Aviso no WhatsApp do Tiago (oficial, da Meta)
 

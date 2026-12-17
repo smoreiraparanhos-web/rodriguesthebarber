@@ -1,8 +1,9 @@
-// Função que roda no Supabase (Edge Function, em Deno) a cada reserva nova.
-// Quem chama é um Database Webhook do próprio Supabase, no INSERT da tabela agendamentos,
+// Função que roda no Supabase (Edge Function, em Deno) a cada reserva nova e a cada vez que
+// o cliente desmarca ou remarca pelo site. Quem chama são dois Database Webhooks do próprio
+// Supabase na tabela agendamentos (avisar-tiago no INSERT, avisar-tiago-mudou no UPDATE),
 // com o cabeçalho x-aviso-segredo. Passo a passo em docs/AGENDA.md.
 
-import { avisar, chaveVapid, mesmoSegredo, type Reserva } from './aviso.ts';
+import { avisar, chaveVapid, eventoDoWebhook, mesmoSegredo } from './aviso.ts';
 
 const env = (nome: string) => Deno.env.get(nome);
 
@@ -23,12 +24,11 @@ Deno.serve(async (pedido) => {
     return new Response('Não autorizado', { status: 401 });
   }
   const corpo = await pedido.json().catch(() => null);
-  if (corpo?.type !== 'INSERT' || corpo?.table !== 'agendamentos' || !corpo.record) {
-    return Response.json({ enviado: 'nada', motivo: 'evento ignorado' });
-  }
+  const ocorrido = eventoDoWebhook(corpo);
+  if (!ocorrido) return Response.json({ enviado: 'nada', motivo: 'evento ignorado' });
   try {
-    const resultado = await avisar(corpo.record as Reserva, env);
-    console.log('aviso', corpo.record.codigo, resultado);
+    const resultado = await avisar(ocorrido.reserva, env, fetch, ocorrido.evento);
+    console.log('aviso', ocorrido.evento.tipo, corpo.record.codigo, resultado);
     return Response.json(resultado);
   } catch (e) {
     console.error('aviso falhou', corpo.record.codigo, (e as Error).message);
