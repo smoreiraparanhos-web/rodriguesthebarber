@@ -1,11 +1,10 @@
 // Rodrigues TheBarber: ponto de entrada. Cada módulo cuida de uma parte da página.
-// O agendamento reserva no banco quando js/config.js está preenchido; senão, segue pelo WhatsApp.
+// O agendamento mora na página própria (agendar.html, js/agendar.js): aqui os botões só levam até lá.
 
-import { prepararLinksAgendamento } from './whatsapp.js?v=63';
+import { prepararLinksAgendamento } from './whatsapp.js?v=64';
 import { iniciarHorario } from './horario.js?v=42';
 import { iniciarGaleria } from './galeria.js?v=45';
 import { iniciarMapa } from './mapa.js?v=42';
-import { iniciarAgenda } from './agenda.js?v=64';
 import { iniciarEfeitos } from './efeitos.js?v=42';
 import { iniciarPrecos } from './precos.js?v=42';
 import { iniciarVideos } from './videos.js?v=1';
@@ -14,12 +13,11 @@ import { iniciarVideos } from './videos.js?v=1';
 // todo o conteúdo sem animação, para nada ficar escondido se o JavaScript falhar
 document.documentElement.dataset.modulos = 'ok';
 
-// os links de agendamento vêm primeiro: são a função principal da página
+// o "Chame no WhatsApp" leva a mensagem pronta
 prepararLinksAgendamento();
 
-for (const iniciar of [iniciarHorario, iniciarPrecos, iniciarAgenda, iniciarGaleria, iniciarVideos, iniciarMapa, iniciarEfeitos]) {
+for (const iniciar of [iniciarHorario, iniciarPrecos, iniciarGaleria, iniciarVideos, iniciarMapa, iniciarEfeitos]) {
   // um erro num efeito visual não pode derrubar o resto da página
-  // (a agenda é assíncrona: espera o banco responder sem travar o resto)
   try { Promise.resolve(iniciar()).catch((erro) => console.error(erro)); } catch (erro) { console.error(erro); }
 }
 

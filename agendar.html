@@ -29,16 +29,16 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/roboto-slab-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="fonts/alfa-slab-one-latin.woff2" crossorigin>
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=65">
-  <link rel="stylesheet" href="css/agendar.css?v=45">
+  <link rel="stylesheet" href="css/style.css?v=66">
+  <link rel="stylesheet" href="css/agendar.css?v=46">
   <!-- o index.html traz a tabela de preços e a agenda: começa a baixar junto com o CSS -->
   <link rel="preload" as="fetch" href="./" crossorigin="anonymous">
-  <link rel="modulepreload" href="js/agenda.js?v=64">
-  <script type="module" src="js/agendar.js?v=63"></script>
+  <link rel="modulepreload" href="js/agenda.js?v=65">
+  <script type="module" src="js/agendar.js?v=64"></script>
 </head>
 <body class="pagina-agendar">
   <a class="skip" href="#conteudo">Pular para o agendamento</a>
-  <!-- só os ícones desta página; os da agenda chegam com ela, do index.html -->
+  <!-- os ícones desta página; os que faltam (tesoura, check...) chegam do index.html junto com a tabela de preços -->
   <svg class="sprite" aria-hidden="true" focusable="false">
     <symbol id="i-calendario" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol>
     <symbol id="i-wpp" viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></symbol>
@@ -60,16 +60,110 @@
       <header class="cabeca">
         <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendamento</p>
         <h1 id="ag-titulo" class="titulo">Marque seu <em>horário</em></h1>
-        <p class="cabeca-texto" id="ag-texto" data-online="Toque no serviço, no dia e no horário livre. Com seu nome e WhatsApp, o horário fica reservado na hora, sem cadastro e sem senha.">Toque no serviço, no dia e no horário. A mensagem sai pronta no WhatsApp e a barbearia confirma na conversa, sem cadastro e sem senha.</p>
+        <p class="cabeca-texto" id="ag-texto" data-online="Três passos e pronto: o horário fica marcado na hora e o Tiago recebe o aviso. Sem cadastro e sem senha.">Escolha o serviço, o dia e o horário. A mensagem sai pronta no WhatsApp e a barbearia confirma na conversa, sem cadastro e sem senha.</p>
       </header>
 
       <!-- Sem JavaScript, ou se a agenda não carregar, fica este botão: a conversa abre no WhatsApp.
            Com a agenda montada, js/agenda.js esconde o botão. -->
       <a class="botao botao-ouro botao-grande agendar-direto" id="agendar-direto" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
 
-      <!-- Aqui entra a agenda do index.html (serviço, dia, horário e resumo), montada por js/agendar.js.
-           data-fonte: de onde vem o index.html, relativo a esta página. -->
-      <div id="agenda-lugar" data-fonte="./"></div>
+      <!-- A agenda, uma etapa de cada vez: 1. serviço, 2. dia e horário, 3. confirmar.
+           Os serviços e os preços vêm da tabela de preços do index.html (js/agendar.js busca a página),
+           então mudar um preço lá muda aqui também. js/agenda.js mostra só a etapa da vez e o botão
+           voltar do celular volta uma etapa. data-fonte: de onde vem o index.html, relativo a esta página. -->
+      <div class="agenda" id="agenda" data-fonte="./" hidden>
+        <div class="agenda-topo">
+          <button class="agenda-voltar" id="agenda-voltar" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-voltar"/></svg>Voltar</button>
+          <ol class="agenda-passos" id="agenda-passos" aria-label="Etapas do agendamento">
+            <li><button class="agenda-passo" type="button" data-ir="servico"><span class="passo-num" aria-hidden="true">1</span>Serviço</button></li>
+            <li><button class="agenda-passo" type="button" data-ir="horario"><span class="passo-num" aria-hidden="true">2</span>Dia e horário</button></li>
+            <li><button class="agenda-passo" type="button" data-ir="confirmar"><span class="passo-num" aria-hidden="true">3</span>Confirmar</button></li>
+          </ol>
+        </div>
+
+        <!-- Horários que este aparelho já marcou, com Remarcar e Desmarcar (preenchido por js/agenda.js) -->
+        <section class="agenda-meus" id="agenda-meus" data-etapa="servico" aria-labelledby="meus-titulo" hidden>
+          <h2 class="meus-titulo" id="meus-titulo">Seu horário marcado</h2>
+          <ul class="meus-lista" id="meus-lista"></ul>
+        </section>
+
+        <!-- 1. serviço -->
+        <div class="agenda-bloco agenda-bloco-servico" id="bloco-servico" data-etapa="servico">
+          <h2 class="agenda-titulo" tabindex="-1">Qual serviço?</h2>
+          <div class="agenda-filtros" id="agenda-filtros" role="group" aria-label="Tipo de serviço"></div>
+          <div class="agenda-servicos" id="agenda-servicos"></div>
+        </div>
+        <!-- Achar o horário em outro celular ou navegador: fica fechado, só abre para quem precisa -->
+        <details class="agenda-achar" id="agenda-achar" data-etapa="servico" hidden>
+          <summary>Já marcou? Achar meu horário</summary>
+          <form class="achar-form" id="achar-form" novalidate>
+            <p class="achar-ajuda">Use o WhatsApp com que você marcou e o número do pedido, que aparece na confirmação.</p>
+            <label class="campo"><span>WhatsApp com DDD</span><input id="achar-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(51) 99999-9999" maxlength="20" required></label>
+            <label class="campo"><span>Número do pedido</span><input id="achar-codigo" name="codigo" type="text" inputmode="numeric" autocomplete="off" placeholder="Ex.: 427" maxlength="4" required></label>
+            <p class="agenda-erro" id="achar-erro" role="alert" hidden></p>
+            <button class="botao-mudar achar-botao" id="achar-botao" type="submit">Achar meu horário</button>
+            <a class="achar-tiago link-ouro" href="https://wa.me/5551994659011">Não tem o número? Fale com o Tiago</a>
+          </form>
+        </details>
+
+        <!-- 2. dia e horário -->
+        <div class="agenda-bloco agenda-bloco-dia" id="bloco-dia" data-etapa="horario">
+          <h2 class="agenda-titulo" tabindex="-1">Qual dia?<span class="agenda-mes" id="agenda-mes"></span></h2>
+          <div class="agenda-dias" id="agenda-dias" role="group" aria-label="Dia"></div>
+        </div>
+        <div class="agenda-bloco agenda-bloco-hora" id="bloco-hora" data-etapa="horario">
+          <h2 class="agenda-titulo">Qual horário?</h2>
+          <div class="agenda-horas" id="agenda-horas"></div>
+        </div>
+
+        <!-- Continuar: aparece quando a escolha da etapa já está feita (quem voltou para olhar segue sem tocar de novo) -->
+        <button class="botao botao-ouro agenda-seguir" id="agenda-seguir" type="button" hidden>Continuar</button>
+
+        <!-- 3. confirmar e, depois, o comprovante -->
+        <div class="agenda-resumo" id="agenda-resumo" data-etapa="confirmar feito" aria-live="polite">
+          <h2 class="agenda-titulo resumo-titulo" tabindex="-1">Confira seu horário</h2>
+          <dl class="resumo-linhas">
+            <div><dt><svg class="ic" aria-hidden="true"><use href="#i-tesoura"/></svg>Serviço</dt><dd id="res-servico">Escolha o serviço</dd><button class="res-trocar" type="button" data-ir="servico">Trocar<span class="sr"> o serviço</span></button></div>
+            <div><dt><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Dia</dt><dd id="res-dia">Escolha o dia</dd><button class="res-trocar" type="button" data-ir="horario">Trocar<span class="sr"> o dia</span></button></div>
+            <div><dt><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg>Horário</dt><dd id="res-hora">Escolha o horário</dd><button class="res-trocar" type="button" data-ir="horario">Trocar<span class="sr"> o horário</span></button></div>
+            <div class="resumo-valor" id="resumo-valor" hidden><dt>Valor</dt><dd id="res-valor"></dd></div>
+          </dl>
+          <!-- regra da casa, pedida pelo Tiago: aparece antes de o cliente marcar -->
+          <p class="agenda-tolerancia"><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg><span><strong>Tolerância de atraso de 5 minutos.</strong> Passado esse tempo, o horário é cancelado e liberado para o próximo cliente.</span></p>
+          <a class="botao botao-ouro agenda-enviar" id="agenda-enviar" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" aria-disabled="true"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg><span id="agenda-enviar-txt">Escolha o serviço</span></a>
+          <form class="agenda-form" id="agenda-form" novalidate hidden>
+            <label class="campo"><span>Seu nome</span><input id="ag-nome" name="nome" type="text" autocomplete="name" minlength="2" maxlength="60" required></label>
+            <label class="campo"><span>WhatsApp com DDD</span><input id="ag-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(51) 99999-9999" maxlength="20" required></label>
+            <!-- campo-isca: invisível para pessoas; robôs costumam preencher todos os campos -->
+            <label class="isca" aria-hidden="true">Site<input name="site" type="text" tabindex="-1" autocomplete="off"></label>
+            <p class="agenda-erro" id="agenda-erro" role="alert" hidden></p>
+            <button class="botao botao-ouro agenda-enviar" id="agenda-reservar" type="submit" aria-disabled="true"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg><span id="agenda-reservar-txt">Escolha o serviço</span></button>
+          </form>
+          <p class="agenda-nota" id="agenda-nota">A barbearia confirma o horário na conversa.</p>
+          <p class="agenda-nota" id="agenda-nota-online" hidden>O horário fica marcado na hora. Seu nome e WhatsApp servem só para a barbearia falar com você sobre ele. <a class="link-ouro" href="privacidade.html#agenda">Privacidade</a></p>
+          <!-- Comprovante: o horário já está marcado e saiu do site, e o Tiago recebe o aviso sozinho -->
+          <div class="agenda-feito" id="agenda-feito" tabindex="-1" hidden>
+            <p class="feito-titulo"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span id="feito-titulo">Agendamento confirmado</span></p>
+            <p class="feito-sub" id="feito-sub">Pronto, a cadeira é sua e o Tiago já foi avisado.</p>
+            <dl class="feito-linhas">
+              <div><dt>Serviço</dt><dd id="feito-servico"></dd></div>
+              <div><dt>Dia</dt><dd id="feito-dia"></dd></div>
+              <div><dt>Horário</dt><dd id="feito-hora"></dd></div>
+              <div><dt>Pedido</dt><dd id="feito-codigo"></dd></div>
+            </dl>
+            <a class="botao botao-ouro agenda-enviar" id="feito-calendario" download="horario-rodrigues-thebarber.ics"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Lembrar 1 hora antes</a>
+            <p class="feito-nota">Salva o horário na agenda do seu celular, com alarme 1 hora antes. Av. Nestor Jardim Filho, 402, Medianeira. Chegue uns 5 minutos antes.</p>
+            <div class="feito-mudar" id="feito-mudar">
+              <p>Não vai poder vir?</p>
+              <button class="botao-mudar" id="feito-remarcar" type="button">Remarcar</button>
+              <button class="botao-mudar" id="feito-desmarcar" type="button">Desmarcar</button>
+            </div>
+            <button class="feito-outro" id="feito-outro" type="button">Marcar outro horário</button>
+            <a class="feito-duvida link-ouro" id="feito-tiago" href="https://wa.me/5551994659011">Alguma dúvida? Fale com o Tiago no WhatsApp</a>
+          </div>
+        </div>
+
+      </div>
 
       <p class="agendar-conversa" id="agendar-conversa" hidden><svg class="ic" aria-hidden="true"><use href="#i-conversa"/></svg><span>Prefere só conversar? <a class="link-ouro" href="https://wa.me/5551994659011" data-agendar data-conversa target="_blank" rel="noopener noreferrer">Chame no WhatsApp<span class="sr"> (abre o WhatsApp)</span></a></span></p>
 

@@ -32,12 +32,11 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/alfa-slab-one-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/abertura-cena.webp" imagesrcset="img/abertura-cena-480.webp 480w, img/abertura-cena.webp 940w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=65">
-  <link rel="modulepreload" href="js/whatsapp.js?v=63">
+  <link rel="stylesheet" href="css/style.css?v=66">
+  <link rel="modulepreload" href="js/whatsapp.js?v=64">
   <link rel="modulepreload" href="js/horario.js?v=42">
   <link rel="modulepreload" href="js/galeria.js?v=45">
   <link rel="modulepreload" href="js/mapa.js?v=42">
-  <link rel="modulepreload" href="js/agenda.js?v=64">
   <link rel="modulepreload" href="js/efeitos.js?v=42">
   <!-- marca que o JavaScript roda; se os módulos não confirmarem em 3 s (erro de rede, navegador antigo),
        tira a marca e todo o conteúdo aparece sem animação. Ao mudar, gere o novo sha256 (docs/SEGURANCA.md). -->
@@ -119,7 +118,7 @@
       <a href="#sobre">Sobre</a>
       <a href="#endereco">Contato</a>
     </nav>
-    <a class="botao botao-linha botao-topo" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar<span class="topo-extra"> horário</span><svg class="ic ic-diagonal" aria-hidden="true"><use href="#i-diagonal"/></svg><span class="sr"> pelo WhatsApp (abre o WhatsApp)</span></a>
+    <a class="botao botao-linha botao-topo" href="agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar<span class="topo-extra"> horário</span></a>
     <span class="progresso" id="progresso" aria-hidden="true"></span>
   </header>
 
@@ -138,7 +137,7 @@
         <p class="abertura-local"><strong>Barbearia</strong><strong>Eldorado do Sul</strong></p>
         <p class="abertura-sub">Corte, barba na navalha e pigmentação, com hora marcada e conversa reta.</p>
         <div class="abertura-acoes">
-          <a class="botao botao-ouro botao-grande" href="#agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar horário<svg class="ic ic-diagonal" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
+          <a class="botao botao-ouro botao-grande" href="agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar horário<svg class="ic ic-diagonal" aria-hidden="true"><use href="#i-diagonal"/></svg></a>
           <a class="conheca" href="#trabalhos"><span class="conheca-circulo"><svg class="ic" aria-hidden="true"><use href="#i-baixo"/></svg></span><span>Conheça<br>os trabalhos</span></a>
         </div>
         <ul class="abertura-faixa">
@@ -179,47 +178,47 @@
         <div class="grupo">
           <h3 id="grupo-1"><span class="grupo-ic"><svg class="ic" aria-hidden="true"><use href="#i-tesoura"/></svg></span>Cortes</h3>
           <ul class="servicos" aria-labelledby="grupo-1">
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Corte degradê (na 0 ou na 1)"><span class="servico-nome">Corte degradê <small>na 0 ou na 1</small></span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 35</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Low, mid ou high fade"><span class="servico-nome">Low, mid ou high fade</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 40</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico favorito" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Skin fade navalhado"><span class="servico-nome">Skin fade navalhado <small>o mais pedido</small></span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 40</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Corte do jaca"><span class="servico-nome">Corte do jaca</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 45</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Executivo ou pente corrido"><span class="servico-nome">Executivo ou pente corrido</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 45</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Corte infantil"><span class="servico-nome">Corte infantil</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 35</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+            <li><a class="servico" href="agendar?servico=Corte%20degrad%C3%AA%20%28na%200%20ou%20na%201%29" data-servico="Corte degradê (na 0 ou na 1)"><span class="servico-nome">Corte degradê <small>na 0 ou na 1</small></span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 35</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-calendario"/></svg><span class="sr">, agendar este serviço</span></a></li>
+            <li><a class="servico" href="agendar?servico=Low%2C%20mid%20ou%20high%20fade" data-servico="Low, mid ou high fade"><span class="servico-nome">Low, mid ou high fade</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 40</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-calendario"/></svg><span class="sr">, agendar este serviço</span></a></li>
+            <li><a class="servico favorito" href="agendar?servico=Skin%20fade%20navalhado" data-servico="Skin fade navalhado"><span class="servico-nome">Skin fade navalhado <small>o mais pedido</small></span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 40</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-calendario"/></svg><span class="sr">, agendar este serviço</span></a></li>
+            <li><a class="servico" href="agendar?servico=Corte%20do%20jaca" data-servico="Corte do jaca"><span class="servico-nome">Corte do jaca</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 45</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-calendario"/></svg><span class="sr">, agendar este serviço</span></a></li>
+            <li><a class="servico" href="agendar?servico=Executivo%20ou%20pente%20corrido" data-servico="Executivo ou pente corrido"><span class="servico-nome">Executivo ou pente corrido</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 45</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-calendario"/></svg><span class="sr">, agendar este serviço</span></a></li>
+            <li><a class="servico" href="agendar?servico=Corte%20infantil" data-servico="Corte infantil"><span class="servico-nome">Corte infantil</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 35</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-calendario"/></svg><span class="sr">, agendar este serviço</span></a></li>
           </ul>
         </div>
         <div class="grupo">
           <h3 id="grupo-2"><span class="grupo-ic"><svg class="ic" aria-hidden="true"><use href="#i-navalha"/></svg></span>Barba e alinhamento</h3>
           <ul class="servicos" aria-labelledby="grupo-2">
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Contorno desenhado (pezinho)"><span class="servico-nome">Contorno desenhado <small>pezinho</small></span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 25</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Barba aparada"><span class="servico-nome">Barba aparada</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 35</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico favorito" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Barba feita na navalha"><span class="servico-nome">Barba feita na navalha <small>tradicional</small></span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 25</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+            <li><a class="servico" href="agendar?servico=Contorno%20desenhado%20%28pezinho%29" data-servico="Contorno desenhado (pezinho)"><span class="servico-nome">Contorno desenhado <small>pezinho</small></span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 25</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-calendario"/></svg><span class="sr">, agendar este serviço</span></a></li>
+            <li><a class="servico" href="agendar?servico=Barba%20aparada" data-servico="Barba aparada"><span class="servico-nome">Barba aparada</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 35</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-calendario"/></svg><span class="sr">, agendar este serviço</span></a></li>
+            <li><a class="servico favorito" href="agendar?servico=Barba%20feita%20na%20navalha" data-servico="Barba feita na navalha"><span class="servico-nome">Barba feita na navalha <small>tradicional</small></span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 25</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-calendario"/></svg><span class="sr">, agendar este serviço</span></a></li>
           </ul>
         </div>
         <div class="grupo">
           <h3 id="grupo-3"><span class="grupo-ic"><svg class="ic" aria-hidden="true"><use href="#i-pigmento"/></svg></span>Pigmentação</h3>
           <ul class="servicos" aria-labelledby="grupo-3">
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Pigmentação no cabelo"><span class="servico-nome">Pigmentação no cabelo</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 35</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Pigmentação na barba"><span class="servico-nome">Pigmentação na barba</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 20</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Sobrancelha"><span class="servico-nome">Sobrancelha</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 15</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+            <li><a class="servico" href="agendar?servico=Pigmenta%C3%A7%C3%A3o%20no%20cabelo" data-servico="Pigmentação no cabelo"><span class="servico-nome">Pigmentação no cabelo</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 35</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-calendario"/></svg><span class="sr">, agendar este serviço</span></a></li>
+            <li><a class="servico" href="agendar?servico=Pigmenta%C3%A7%C3%A3o%20na%20barba" data-servico="Pigmentação na barba"><span class="servico-nome">Pigmentação na barba</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 20</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-calendario"/></svg><span class="sr">, agendar este serviço</span></a></li>
+            <li><a class="servico" href="agendar?servico=Sobrancelha" data-servico="Sobrancelha"><span class="servico-nome">Sobrancelha</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 15</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-calendario"/></svg><span class="sr">, agendar este serviço</span></a></li>
           </ul>
         </div>
         <div class="grupo">
           <h3 id="grupo-4"><span class="grupo-ic"><svg class="ic" aria-hidden="true"><use href="#i-luz"/></svg></span>Luzes e cor</h3>
           <ul class="servicos" aria-labelledby="grupo-4">
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Luzes (cabelo até 5 cm)"><span class="servico-nome">Luzes <small>cabelo até 5 cm</small></span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 50</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Luzes (cabelo até 10 cm)"><span class="servico-nome">Luzes <small>cabelo até 10 cm</small></span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 75</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Platinado"><span class="servico-nome">Platinado</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 180</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
-            <li><a class="servico" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Freestyle e desenho"><span class="servico-nome">Freestyle e desenho</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco combinar">a combinar</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-wpp"/></svg><span class="sr">, agendar pelo WhatsApp</span></a></li>
+            <li><a class="servico" href="agendar?servico=Luzes%20%28cabelo%20at%C3%A9%205%20cm%29" data-servico="Luzes (cabelo até 5 cm)"><span class="servico-nome">Luzes <small>cabelo até 5 cm</small></span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 50</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-calendario"/></svg><span class="sr">, agendar este serviço</span></a></li>
+            <li><a class="servico" href="agendar?servico=Luzes%20%28cabelo%20at%C3%A9%2010%20cm%29" data-servico="Luzes (cabelo até 10 cm)"><span class="servico-nome">Luzes <small>cabelo até 10 cm</small></span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 75</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-calendario"/></svg><span class="sr">, agendar este serviço</span></a></li>
+            <li><a class="servico" href="agendar?servico=Platinado" data-servico="Platinado"><span class="servico-nome">Platinado</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco">R$ 180</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-calendario"/></svg><span class="sr">, agendar este serviço</span></a></li>
+            <li><a class="servico" href="agendar?servico=Freestyle%20e%20desenho" data-servico="Freestyle e desenho"><span class="servico-nome">Freestyle e desenho</span><span class="servico-linha" aria-hidden="true"></span><span class="servico-preco combinar">a combinar</span><svg class="ic servico-wpp" aria-hidden="true"><use href="#i-calendario"/></svg><span class="sr">, agendar este serviço</span></a></li>
           </ul>
         </div>
       </div>
 
-      <a class="ritual" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" data-agendar data-servico="Ritual Rodrigues">
+      <a class="ritual" href="agendar?servico=Ritual%20Rodrigues" data-servico="Ritual Rodrigues">
         <span class="ritual-selo"><span class="ritual-preco"><span>R$</span>100</span></span>
         <span class="ritual-texto">
           <span class="ritual-nome"><svg class="ic" aria-hidden="true"><use href="#i-navalha"/></svg>Ritual Rodrigues</span>
           <span class="ritual-desc">Corte em qualquer estilo, pigmentação completa no cabelo, barba feita e sobrancelha. O alinhamento completo, de uma vez só.</span>
-          <span class="ritual-acao"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg><span data-online="Reservar o Ritual">Agendar o Ritual pelo WhatsApp</span></span>
+          <span class="ritual-acao"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg><span>Reservar o Ritual</span></span>
         </span>
       </a>
     </section>
@@ -369,7 +368,7 @@
         </ul>
         <div class="ad-fecho">
           <p class="ironia ad-frase">Mesmo homem, outra presença.</p>
-          <a class="botao botao-ouro" href="#agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar corte e barba</a>
+          <a class="botao botao-ouro" href="agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar corte e barba</a>
         </div>
       </div>
     </section>
@@ -406,7 +405,7 @@
       </ul>
       <div class="rolos-pe">
         <p class="rolos-dica" aria-hidden="true">Arraste para o lado <svg class="ic"><use href="#i-seta"/></svg></p>
-        <a class="botao botao-ouro" href="#agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar meu horário</a>
+        <a class="botao botao-ouro" href="agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar meu horário</a>
       </div>
     </section>
 
@@ -519,7 +518,7 @@
           <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendamento</p>
           <h2 id="ag-titulo" class="titulo">Marque seu <em>horário</em></h2>
           <p class="ironia">Marcar leva menos tempo do que adiar.</p>
-          <p class="cabeca-texto" id="ag-texto" data-online="Escolha o serviço, o dia e o horário livre. Com seu nome e WhatsApp, o horário fica marcado na hora e o Tiago recebe o aviso. Sem cadastro, sem senha e sem precisar mandar mensagem.">Escolha o serviço, o dia e o horário. A mensagem sai pronta no WhatsApp e a barbearia confirma na conversa, sem cadastro e sem senha.</p>
+          <p class="cabeca-texto" id="ag-texto">Três passos: o serviço, o dia e o horário livre. O horário fica marcado na hora e o Tiago recebe o aviso, sem cadastro e sem senha.</p>
         </header>
         <ul class="garantias">
           <li><svg class="ic" aria-hidden="true"><use href="#i-cadeira"/></svg><span><strong>Um cliente por vez</strong>A cadeira é sua do começo ao fim.</span></li>
@@ -527,7 +526,12 @@
           <li><svg class="ic" aria-hidden="true"><use href="#i-xicara"/></svg><span><strong>Chegou sem marcar?</strong>Se a cadeira estiver livre, a gente encaixa.</span></li>
         </ul>
       </div>
-      <!-- Recado do Tiago: placa com a frase dele, logo antes do botão de agendar. -->
+      <!-- A agenda mora na página própria (agendar.html), uma etapa de cada vez. Aqui fica só o convite. -->
+      <div class="agendar-chamada">
+        <a class="botao botao-ouro botao-grande" href="agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendar meu horário</a>
+        <p class="agendar-alternativa">Prefere conversar? <a class="link-ouro" href="https://wa.me/5551994659011" data-agendar data-conversa target="_blank" rel="noopener noreferrer">Chame no WhatsApp<span class="sr"> (abre o WhatsApp)</span></a></p>
+      </div>
+      <!-- Recado do Tiago: placa com a frase dele, logo depois do botão de agendar. -->
       <blockquote class="recado">
         <div class="recado-chapa">
           <p class="recado-faixa" aria-hidden="true">Aviso do barbeiro</p>
@@ -536,17 +540,7 @@
           <footer>Tiago, o barbeiro</footer>
         </div>
       </blockquote>
-      <a class="botao botao-ouro agendar-direto" id="agendar-direto" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
-
-      <!-- Agenda: serviço, dia e horário na mesma tela, com um resumo que mostra o que falta.
-           Os serviços e preços vêm da tabela de preços. O formulário de reserva só aparece com
-           o banco ligado; sem ele, o botão do WhatsApp leva a escolha pronta. -->
-      <div class="agenda" id="agenda" hidden>
-        <!-- Horários que este aparelho já marcou, com Remarcar e Desmarcar (preenchido por js/agenda.js) -->
-        <section class="agenda-meus" id="agenda-meus" aria-labelledby="meus-titulo" hidden>
-          <h3 class="meus-titulo" id="meus-titulo">Seu horário marcado</h3>
-          <ul class="meus-lista" id="meus-lista"></ul>
-        </section>
+    </section>
         <div class="agenda-bloco agenda-bloco-servico" id="bloco-servico">
           <h3 class="agenda-titulo"><span class="agenda-num" aria-hidden="true">1</span>Serviço</h3>
           <div class="agenda-filtros" id="agenda-filtros" role="group" aria-label="Tipo de serviço"></div>
@@ -629,7 +623,7 @@
         <h2 id="cafe-titulo" class="cafe-titulo">Um café <em>antes do corte.</em></h2>
         <p class="cafe-desc">Aqui a conversa começa no nosso café com canela, passa pela cadeira e termina no espelho, com o estilo em dia.</p>
         <div class="cafe-acoes">
-          <a class="botao botao-ouro botao-cafe" href="#agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar agora</a>
+          <a class="botao botao-ouro botao-cafe" href="agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar agora</a>
           <a class="conheca" href="#sobre"><span class="conheca-circulo"><svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></span><span>Ver a rotina</span></a>
         </div>
       </div>
@@ -727,7 +721,7 @@
   <!-- atalhos fixos no celular: preços e agendamento sempre a um toque -->
   <nav class="barra-agendar" id="barra-agendar" aria-label="Atalhos">
     <a class="barra-precos" href="#precos"><svg class="ic" aria-hidden="true"><use href="#i-pente"/></svg>Preços</a>
-    <a class="barra-wpp" href="#agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendar horário</a>
+    <a class="barra-wpp" href="agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendar horário</a>
   </nav>
 
   <dialog class="foto-grande" id="foto-grande" aria-labelledby="foto-legenda">
@@ -740,6 +734,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=64" type="module"></script>
+  <script src="js/main.js?v=65" type="module"></script>
 </body>
 </html>
