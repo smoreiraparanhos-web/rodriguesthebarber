@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPublicKey, verify } from 'node:crypto';
-import { avisar, variaveis, textoDoAviso, mesmoSegredo, dadosDaNotificacao, chaveVapid } from '../supabase/functions/avisar-tiago/aviso.ts';
+import { avisar, variaveis, textoDoAviso, mesmoSegredo, dadosDaNotificacao, chaveVapid, eventoDoWebhook } from '../supabase/functions/avisar-tiago/aviso.ts';
 import { cifrar, assinaturaVapid, paraB64u, deB64u } from '../supabase/functions/avisar-tiago/webpush.ts';
 
 const reserva = { codigo: 427, nome: 'João\nPedro   da Silva', telefone: '51977771234', servico: 'Corte do jaca', inicio: '2026-12-15T14:30:00', origem: 'site' };
@@ -183,4 +183,37 @@ test('sem celular inscrito, nem mexe na chave; o e-mail segue indo', async () =>
   assert.equal(r.enviado, 'email');
   assert.equal(r.celulares, 0);
   assert.ok(!chamadas.some((u) => u.includes('chave_aviso')));
+});
+
+test('o webhook vira aviso só quando é reserva nova ou quando o próprio cliente desmarca ou remarca', () => {
+  const linha = { ...reserva, status: 'confirmado', cancelado_por: null };
+  assert.deepEqual(eventoDoWebhook({ type: 'INSERT', table: 'agendamentos', record: linha }).evento, { tipo: 'nova' });
+  const desmarcou = eventoDoWebhook({ type: 'UPDATE', table: 'agendamentos', old_record: linha, record: { ...linha, status: 'cancelado', cancelado_por: 'cliente' } });
+  assert.deepEqual(desmarcou.evento, { tipo: 'desmarcou' });
+  const remarcou = eventoDoWebhook({ type: 'UPDATE', table: 'agendamentos', old_record: linha, record: { ...linha, inicio: '2026-12-16T10:00:00', remarcado_de: linha.inicio } });
+  assert.deepEqual(remarcou.evento, { tipo: 'remarcou', antes: '2026-12-15T14:30:00' });
+  // o Tiago cancelando ou marcando "não veio" no painel, ou só abrindo a reserva: nada de aviso
+  assert.equal(eventoDoWebhook({ type: 'UPDATE', table: 'agendamentos', old_record: linha, record: { ...linha, status: 'cancelado' } }), null);
+  assert.equal(eventoDoWebhook({ type: 'UPDATE', table: 'agendamentos', old_record: linha, record: { ...linha, status: 'faltou' } }), null);
+  assert.equal(eventoDoWebhook({ type: 'UPDATE', table: 'agendamentos', old_record: linha, record: { ...linha, visto_em: '2026-12-14T10:00:00Z' } }), null);
+  assert.equal(eventoDoWebhook({ type: 'DELETE', table: 'agendamentos', old_record: linha }), null);
+  assert.equal(eventoDoWebhook({ type: 'INSERT', table: 'outra', record: linha }), null);
+});
+
+test('desmarcou e remarcou: o celular e o e-mail dizem o que mudou; o modelo da Meta é só para reserva nova', async () => {
+  assert.deepEqual(dadosDaNotificacao(reserva, { tipo: 'desmarcou' }), {
+    titulo: 'Cliente desmarcou: terça, 15/12 às 14h30', texto: 'João Pedro da Silva · Corte do jaca · horário livre de novo', url: '/painel/?dia=2026-12-15', tag: 'reserva-427',
+  });
+  const nova = { ...reserva, inicio: '2026-12-16T10:00:00' };
+  assert.deepEqual(dadosDaNotificacao(nova, { tipo: 'remarcou', antes: reserva.inicio }), {
+    titulo: 'Cliente remarcou: agora quarta, 16/12 às 10h', texto: 'João Pedro da Silva · Corte do jaca · era terça, 15/12 às 14h30', url: '/painel/?dia=2026-12-16', tag: 'reserva-427',
+  });
+  assert.equal(textoDoAviso(reserva, { tipo: 'desmarcou' }), 'João Pedro da Silva desmarcou pelo site: Corte do jaca, terça, 15/12 às 14h30. O horário já está livre na agenda. Pedido nº 427.');
+  const { f, chamadas } = imitar();
+  const r = await avisar(nova, amb({ ...whats, ...email }), f, { tipo: 'remarcou', antes: reserva.inicio });
+  assert.equal(r.enviado, 'email');
+  assert.equal(chamadas.length, 1);
+  assert.equal(chamadas[0].url, 'https://api.resend.com/emails');
+  assert.equal(chamadas[0].corpo.subject, 'Cliente remarcou: agora quarta, 16/12 às 10h');
+  assert.match(chamadas[0].corpo.text, /^João Pedro da Silva remarcou pelo site: agora quarta, 16\/12 às 10h \(era terça, 15\/12 às 14h30\), Corte do jaca\./);
 });

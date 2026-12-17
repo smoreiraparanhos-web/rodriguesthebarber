@@ -1628,6 +1628,7 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 .feito-nota, .feito-remarcar { margin: 0; color: var(--cinza); font-size: .88rem; line-height: 1.45; }
 .feito-outro { justify-self: center; padding: .4rem .6rem; border: 0; background: none; color: var(--cinza); font: 500 .88rem var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .feito-outro:hover { color: var(--ouro-claro); }
+.feito-duvida { justify-self: center; font-size: .88rem; text-align: center; }
 @media (prefers-reduced-motion: no-preference) {
   .agenda-feito:not([hidden]) { animation: pronto .6s var(--sair); }
 }

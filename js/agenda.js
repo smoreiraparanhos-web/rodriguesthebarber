@@ -22,7 +22,7 @@
 //    aparelho, com Remarcar e Desmarcar. O banco muda na hora (o horário antigo volta para o
 //    site e o painel mostra o que o cliente fez) e o WhatsApp abre com o aviso para o Tiago.
 
-import { linkAgendamento, linkRemarcar, linkReservaFeita, linkDesmarcado, linkRemarcado, precoDoLink } from './whatsapp.js?v=62';
+import { linkAgendamento, linkRemarcar, linkReservaFeita, precoDoLink } from './whatsapp.js?v=63';
 import { proximosDias, feriado } from './horario.js?v=42';
 import { agendaOnline, carregarAgenda, criarReserva, meusHorarios, desmarcar, remarcar } from './reserva.js?v=62';
 import { arquivoCalendario } from './calendario.js?v=49';
@@ -104,11 +104,6 @@ function linhaServico({ servico, preco }) {
   return b;
 }
 
-// separado para os testes trocarem (o jsdom não navega)
-export const navegacao = { abrir: (url) => window.location.assign(url) };
-function abrirWhatsapp(url) {
-  try { navegacao.abrir(url); } catch { /* o botão do comprovante resolve */ }
-}
 
 export async function iniciarAgenda({ fonte = document } = {}) {
   const agenda = document.getElementById('agenda');
@@ -411,12 +406,10 @@ export async function iniciarAgenda({ fonte = document } = {}) {
           .sort((a, b) => a.data.localeCompare(b.data) || a.min - b.min);
         meus.atual = meus.lista.find((h) => h.pedido === reserva.pedido);
       }
-      const link = mostrarComprovante({ ...pedido, codigo: r.codigo, nome: nome.value.trim(), duracao: duracao() });
+      // Um toque e pronto: o banco avisa o Tiago sozinho (notificação no celular dele e
+      // e-mail), sem o cliente precisar mandar mensagem nenhuma.
+      mostrarComprovante({ ...pedido, codigo: r.codigo, nome: nome.value.trim(), duracao: duracao() });
       tentativa = null;
-      // O mesmo toque que marcou abre o WhatsApp com a mensagem pronta para o Tiago. Ir na
-      // mesma aba (e não em janela nova) evita o bloqueio de pop-up dos celulares; ao voltar,
-      // o comprovante continua lá, com o botão para enviar de novo se o WhatsApp não abriu.
-      abrirWhatsapp(link);
     } catch (falha) {
       if (falha.paraCliente) {
         // horário tomado ou dado recusado pelo banco: a mensagem dele já foi escrita para o cliente
@@ -440,17 +433,15 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     const horario = horaTexto(p.hora);
     $('feito-titulo').textContent = p.antes ? 'Horário remarcado' : 'Agendamento confirmado';
     $('feito-sub').textContent = p.antes
-      ? `Pronto, seu horário mudou e o de antes (${p.antes}) já está livre. Envie o aviso no WhatsApp para o Tiago saber.`
-      : 'Pronto, a cadeira é sua. Falta só um toque: envie a mensagem no WhatsApp para o Tiago saber que você vem.';
+      ? `Pronto, seu horário mudou, o de antes (${p.antes}) já está livre e o Tiago já foi avisado.`
+      : 'Pronto, a cadeira é sua e o Tiago já foi avisado. Não precisa mandar mensagem.';
     $('feito-servico').textContent = nomeCurto(p.servico);
     $('feito-dia').textContent = dia.replace(/^./, (c) => c.toUpperCase());
     $('feito-hora').textContent = horario;
     $('feito-codigo').textContent = `nº ${p.codigo}`;
     const dados = { codigo: p.codigo, servico: p.servico, dia, horario, nome: p.nome };
-    const paraTiago = p.antes
-      ? linkRemarcado({ ...dados, dia: `${dia} às ${horario}`, horario: '', antes: p.antes })
-      : linkReservaFeita(dados);
-    $('feito-tiago').href = paraTiago;
+    // só para quem quiser conversar: o aviso ao Tiago já foi sozinho
+    $('feito-tiago').href = linkReservaFeita(dados);
     $('feito-mudar').hidden = !meus.atual;
     if (linkCalendario) URL.revokeObjectURL(linkCalendario);
     linkCalendario = URL.createObjectURL(new Blob([arquivoCalendario({ codigo: p.codigo, servico: nomeCurto(p.servico), data: p.dia.data, min: p.hora, duracao: p.duracao })], { type: 'text/calendar;charset=utf-8' }));
@@ -460,7 +451,6 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     feito.hidden = false;
     feito.scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' });
     feito.focus({ preventScroll: true });
-    return paraTiago;
   }
 
   function sairDoComprovante() {
@@ -531,17 +521,11 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     return li;
   }
 
-  function itemDesmarcado({ h, link, peloCliente }) {
+  function itemDesmarcado({ h, peloCliente }) {
     const li = criar('li', 'meu desmarcado');
     li.append(criar('p', 'meu-linha', peloCliente
-      ? `Horário desmarcado: ${nomeCurto(h.servico)}, ${quando(h)}. Ele já está livre na agenda.`
+      ? `Horário desmarcado: ${nomeCurto(h.servico)}, ${quando(h)}. Ele já está livre na agenda e o Tiago já foi avisado.`
       : `Esse horário (${nomeCurto(h.servico)}, ${quando(h)}) já tinha sido cancelado pela barbearia.`));
-    if (peloCliente) {
-      const avisar = criar('a', 'botao botao-ouro agenda-enviar', 'Avisar o Tiago no WhatsApp');
-      avisar.prepend(icone('wpp'));
-      avisar.href = link;
-      li.append(avisar);
-    }
     return li;
   }
 
@@ -607,8 +591,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
       agenda.classList.remove('remarcando');
       caixaServicos.inert = filtros.inert = false;
       mostrarMeus();
-      const link = mostrarComprovante({ servico: h.servico, dia: novo.dia, hora: novo.hora, codigo: r.codigo, nome: h.nome, duracao: duracao(), antes });
-      abrirWhatsapp(link);
+      mostrarComprovante({ servico: h.servico, dia: novo.dia, hora: novo.hora, codigo: r.codigo, nome: h.nome, duracao: duracao(), antes });
     } catch (falha) {
       if (falha.paraCliente) {
         mostrarErro(falha.message);
@@ -630,14 +613,12 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     try {
       const r = await desmarcar(h.pedido);
       const peloCliente = r?.pelo_cliente !== false;
-      const link = linkDesmarcado(dadosAviso(h));
       meus.lista = meus.lista.filter((x) => x.pedido !== h.pedido);
       guardarPedidos(lerPedidos().filter((x) => x !== h.pedido));
-      meus.desmarcados.push({ h, link, peloCliente });
+      meus.desmarcados.push({ h, peloCliente });
       meus.confirmar = null;
       if (meus.atual?.pedido === h.pedido) meus.atual = null;
       recarregarAgenda();
-      if (peloCliente) abrirWhatsapp(link);
     } catch (falha) {
       meus.erro = { pedido: h.pedido, texto: falha.paraCliente ? falha.message : 'Não conseguimos falar com a agenda agora. Tente de novo em instantes.' };
     } finally {

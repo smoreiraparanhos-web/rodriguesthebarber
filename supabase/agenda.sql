@@ -545,3 +545,20 @@ grant execute on function public.agenda_publica(int), public.reservar(uuid, text
   public.meus_horarios(uuid[]), public.desmarcar(uuid), public.remarcar(uuid, timestamp) to anon, authenticated;
 grant execute on function public.eh_admin(), public.marcar_pelo_painel(text, text, text, timestamp, int),
   public.marcar_vistas(), public.limpar_antigos() to authenticated;
+
+-- Aviso ao Tiago quando o próprio cliente desmarca ou remarca pelo site.
+-- O gatilho "avisar-tiago" (reserva nova) é criado pelo painel do Supabase, com o segredo
+-- no cabeçalho. Este bloco copia a definição dele (mesmo endereço e segredo, sem expor o
+-- valor aqui) e cria o gêmeo para UPDATE, só nos casos que interessam ao Tiago.
+do $$
+declare d text;
+begin
+  if exists (select 1 from pg_trigger where tgname = 'avisar-tiago-mudou') then return; end if;
+  select pg_get_triggerdef(oid) into d from pg_trigger
+   where tgname = 'avisar-tiago' and tgrelid = 'public.agendamentos'::regclass;
+  if d is null then return; end if;
+  d := replace(d, 'CREATE TRIGGER "avisar-tiago" AFTER INSERT ON',
+                  'CREATE TRIGGER "avisar-tiago-mudou" AFTER UPDATE OF status, inicio ON');
+  d := replace(d, 'FOR EACH ROW', 'FOR EACH ROW WHEN (old.status = ''confirmado'' and ((new.status = ''cancelado'' and new.cancelado_por = ''cliente'') or new.inicio is distinct from old.inicio))');
+  execute d;
+end $$;

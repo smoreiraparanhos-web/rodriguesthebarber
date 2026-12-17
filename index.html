@@ -32,12 +32,12 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/alfa-slab-one-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="img/abertura-cena.webp" imagesrcset="img/abertura-cena-480.webp 480w, img/abertura-cena.webp 940w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=62">
-  <link rel="modulepreload" href="js/whatsapp.js?v=62">
+  <link rel="stylesheet" href="css/style.css?v=63">
+  <link rel="modulepreload" href="js/whatsapp.js?v=63">
   <link rel="modulepreload" href="js/horario.js?v=42">
   <link rel="modulepreload" href="js/galeria.js?v=45">
   <link rel="modulepreload" href="js/mapa.js?v=42">
-  <link rel="modulepreload" href="js/agenda.js?v=62">
+  <link rel="modulepreload" href="js/agenda.js?v=63">
   <link rel="modulepreload" href="js/efeitos.js?v=42">
   <!-- marca que o JavaScript roda; se os módulos não confirmarem em 3 s (erro de rede, navegador antigo),
        tira a marca e todo o conteúdo aparece sem animação. Ao mudar, gere o novo sha256 (docs/SEGURANCA.md). -->
@@ -552,15 +552,15 @@
               <div><dt>Horário</dt><dd id="feito-hora"></dd></div>
               <div><dt>Pedido</dt><dd id="feito-codigo"></dd></div>
             </dl>
-            <a class="botao botao-ouro agenda-enviar" id="feito-tiago" href="https://wa.me/5551994659011"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Enviar para o Tiago no WhatsApp</a>
-            <a class="botao botao-linha agenda-enviar" id="feito-calendario" download="horario-rodrigues-thebarber.ics"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Salvar no calendário do celular</a>
-            <p class="feito-nota">Av. Nestor Jardim Filho, 402, Medianeira. Chegue uns 5 minutos antes.</p>
+            <a class="botao botao-ouro agenda-enviar" id="feito-calendario" download="horario-rodrigues-thebarber.ics"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Lembrar 1 hora antes</a>
+            <p class="feito-nota">Salva o horário na agenda do seu celular, com alarme 1 hora antes. Av. Nestor Jardim Filho, 402, Medianeira. Chegue uns 5 minutos antes.</p>
             <div class="feito-mudar" id="feito-mudar">
               <p>Não vai poder vir?</p>
               <button class="botao-mudar" id="feito-remarcar" type="button">Remarcar</button>
               <button class="botao-mudar" id="feito-desmarcar" type="button">Desmarcar</button>
             </div>
             <button class="feito-outro" id="feito-outro" type="button">Marcar outro horário</button>
+            <a class="feito-duvida link-ouro" id="feito-tiago" href="https://wa.me/5551994659011">Alguma dúvida? Fale com o Tiago no WhatsApp</a>
           </div>
           <p class="agenda-nota" id="agenda-nota">A barbearia confirma o horário na conversa.</p>
           <p class="agenda-nota" id="agenda-nota-online" hidden>O horário fica marcado na hora. Seu nome e WhatsApp servem só para a barbearia falar com você sobre ele. <a class="link-ouro" href="privacidade.html#agenda">Privacidade</a></p>
@@ -690,6 +690,6 @@
     <button type="button" class="seta seta-prox" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   </dialog>
 
-  <script src="js/main.js?v=62" type="module"></script>
+  <script src="js/main.js?v=63" type="module"></script>
 </body>
 </html>
