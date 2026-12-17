@@ -33,7 +33,7 @@
   <link rel="preload" as="image" href="img/abertura-cena.webp" imagesrcset="img/abertura-cena-480.webp 480w, img/abertura-cena.webp 940w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <!-- comum:recursos -->
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=83">
+  <link rel="stylesheet" href="css/style.css?v=87">
   <link rel="modulepreload" href="js/whatsapp.js?v=64">
   <link rel="modulepreload" href="js/horario.js?v=43">
   <link rel="modulepreload" href="js/galeria.js?v=45">
@@ -126,7 +126,7 @@
       <svg class="ic menu-volta" aria-hidden="true"><use href="#i-voltar"/></svg>
       <span class="menu-rotulo" data-fechar="Voltar">Menu</span>
     </button>
-    <nav class="menu" id="menu" aria-label="Seções do site">
+    <nav class="menu" id="menu" aria-label="Menu principal">
       <ul class="menu-lista">
         <li class="menu-inicio"><a href="./" data-pagina="inicio" aria-current="page"><span class="menu-ic" aria-hidden="true"><svg class="ic"><use href="#i-poste"/></svg></span><span class="menu-nome">Início</span><span class="menu-desc">Volta para o começo</span></a></li>
         <li><a href="servicos" data-pagina="servicos"><span class="menu-ic" aria-hidden="true"><svg class="ic"><use href="#i-pente"/></svg></span><span class="menu-nome">Tabela de preços</span><span class="menu-desc">Quanto custa cada serviço</span></a></li>
@@ -335,7 +335,7 @@
           </ul>
           <div class="ad-fecho">
             <p class="ironia ad-frase">Mais que cabelo: é se reconhecer no espelho.</p>
-            <a class="botao botao-ouro" href="https://api.whatsapp.com/send?phone=5551994659011&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20saber%20sobre%20pr%C3%B3tese%20capilar." target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Conversar sobre prótese<span class="sr"> pelo WhatsApp (abre o WhatsApp)</span></a>
+            <p class="ad-duvida">Dúvidas sobre a prótese? <a class="link-ouro" href="https://api.whatsapp.com/send?phone=5551994659011&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20saber%20sobre%20pr%C3%B3tese%20capilar." target="_blank" rel="noopener noreferrer">Pergunte no WhatsApp<span class="sr"> (abre o WhatsApp)</span></a></p>
           </div>
         </div>
       </div>
@@ -379,7 +379,6 @@
           </ul>
           <div class="ad-fecho">
             <p class="ironia ad-frase">Mesmo homem, outra presença.</p>
-            <a class="botao botao-ouro" href="agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar corte e barba</a>
           </div>
         </div>
       </div>
@@ -400,7 +399,6 @@
             <li><svg class="ic" aria-hidden="true"><use href="#i-tesoura"/></svg><span><strong>Do menino ao adulto</strong>Corte infantil, degradê, platinado e barba.</span></li>
             <li><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span><strong>Toca sem som</strong>Dá para assistir até no horário do serviço.</span></li>
           </ul>
-          <a class="botao botao-ouro" href="agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar meu horário</a>
         </div>
         <div class="rolo">
           <figure>
@@ -550,12 +548,16 @@
         <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-xicara"/></svg>Da casa</p>
         <h2 id="cafe-titulo" class="cafe-titulo">Um café <em>antes do corte.</em></h2>
       </div>
-      <ol class="cafe-rota" aria-label="Como é a visita">
-        <li><svg class="ic" aria-hidden="true"><use href="#i-xicara"/></svg><span><b>Começa</b> no nosso café com canela,</span></li>
-        <li><svg class="ic" aria-hidden="true"><use href="#i-cadeira"/></svg><span><b>passa</b> pela cadeira</span></li>
-        <li><svg class="ic" aria-hidden="true"><use href="#i-espelho"/></svg><span><b>e termina</b> no espelho, com o estilo em dia.</span></li>
-        <li class="cafe-rota-fim"><a class="botao botao-ouro botao-cafe" href="agendar"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Reservar agora</a></li>
-      </ol>
+      <div class="comanda">
+        <p class="comanda-topo"><svg class="ic" aria-hidden="true"><use href="#i-xicara"/></svg>Comanda da casa</p>
+        <ol class="cafe-rota" aria-label="Como é a visita">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-xicara"/></svg><span><b>Começa</b> no nosso café com canela,</span><i class="comanda-ok" aria-hidden="true">✓</i></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-cadeira"/></svg><span><b>passa</b> pela cadeira</span><i class="comanda-ok" aria-hidden="true">✓</i></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-espelho"/></svg><span><b>e termina</b> no espelho, com o estilo em dia.</span><i class="comanda-ok" aria-hidden="true">✓</i></li>
+        </ol>
+        <p class="comanda-pe">Café com canela, servido antes da cadeira.</p>
+        <a class="comanda-link" href="./#sobre">Ver a rotina da casa<svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></a>
+      </div>
     </section>
 
     <!-- Endereço, horários e mapa -->
@@ -674,7 +676,7 @@
   <!-- /comum:rodape -->
 
   <!-- comum:scripts -->
-  <script src="js/main.js?v=66" type="module"></script>
+  <script src="js/main.js?v=67" type="module"></script>
   <!-- /comum:scripts -->
 </body>
 </html>

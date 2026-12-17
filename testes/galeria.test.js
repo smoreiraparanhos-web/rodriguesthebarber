@@ -150,7 +150,8 @@ test('antes e depois: o que mudou vem numa ficha ao lado da foto, com ícone peq
     for (const [, icone] of fichas) assert.ok(document.getElementById(icone), `${icone} existe no sprite`);
     assert.ok(itens.every((li) => li.querySelector('.ad-ic').getAttribute('aria-hidden') === 'true'), 'ícone é enfeite');
     const fecho = bloco.querySelector('.ad-fecho');
-    assert.ok(fecho.querySelector('.ad-frase') && fecho.querySelector('.botao.botao-ouro'), `${id}: frase e botão no fecho`);
+    assert.ok(fecho.querySelector('.ad-frase'), `${id}: frase no fecho`);
+    assert.equal(fecho.querySelector('.botao'), null, `${id}: sem botão de reservar no meio dos trabalhos`);
   }
   // a ficha fica num bloco só, junto do fecho; sem caixas nem medalhões em volta do ícone
   for (const id of Object.keys(esperado)) assert.ok($(id).querySelector('.ad-ficha > .ad-detalhes + .ad-fecho'), `${id}: ficha e fecho juntos`);

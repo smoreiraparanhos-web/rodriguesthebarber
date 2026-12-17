@@ -1004,11 +1004,25 @@ section {
 /* fecho: a frase da casa e o botão, embaixo da ficha */
 .ad-fecho { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 1.1rem; padding-top: .4rem; }
 .ad-frase { margin: 0; font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+.ad-duvida { margin: 0; color: var(--cinza); font-size: 1rem; }
 .ad-fecho .botao {
   min-height: 56px;
   padding-inline: 2.1rem;
   font-size: 1rem;
   box-shadow: 0 0 0 5px rgba(201, 162, 74, .12), inset 0 -3px 0 rgba(0, 0, 0, .22), 0 16px 30px -16px rgba(0, 0, 0, .9);
+}
+
+/* computador: o painel abraça a foto (sem sobra em volta) e a ficha ocupa a altura dela, com letra maior */
+@media (min-width: 961px) {
+  .antes-depois { max-width: 1060px; margin-inline: auto; padding: clamp(1.6rem, 2.6vw, 2.4rem); column-gap: clamp(1.8rem, 3vw, 2.8rem); }
+  .ad-ficha { align-self: stretch; grid-template-rows: auto minmax(0, 1fr) auto; max-width: none; }
+  .ad-detalhes { display: grid; align-content: space-evenly; }
+  .ad-detalhes li { grid-template-columns: 1.9rem minmax(0, 1fr); padding: 1.15rem 0; }
+  .ad-ic .ic { width: 1.75rem; height: 1.75rem; }
+  .ad-detalhes h3 { font-size: .98rem; }
+  .ad-detalhes p { font-size: 1.14rem; line-height: 1.5; }
+  .ad-rotulo { font-size: .86rem; }
+  .ad-frase { font-size: clamp(1.6rem, 2.4vw, 2rem); }
 }
 
 /* telas médias e celular: a foto em cima, a ficha embaixo, na mesma largura */
@@ -1271,17 +1285,32 @@ section {
 .depos {
   grid-column: 1 / -1;
   columns: 3;
-  column-gap: clamp(1.5rem, 4vw, 3rem);
+  column-gap: clamp(1rem, 2vw, 1.6rem);
 }
+/* cada avaliação num tíquete escuro, firme por cima do papel de parede estampado */
 .depos li {
+  --recorte: 12px;
   display: grid;
-  gap: .55rem;
+  gap: .65rem;
   break-inside: avoid;
-  padding: 1.2rem 0;
-  border-top: 1px solid rgba(201, 162, 74, .2);
+  margin-bottom: clamp(1rem, 2vw, 1.6rem);
+  padding: 1.3rem 1.4rem 1.4rem;
+  border: 1px solid var(--linha);
+  border-top: 3px solid var(--poste);
+  background: linear-gradient(180deg, #171512, #0d0c0a);
+  -webkit-mask:
+    radial-gradient(circle at top left, transparent var(--recorte), #000 calc(var(--recorte) + .5px)) top left / 51% 51% no-repeat,
+    radial-gradient(circle at top right, transparent var(--recorte), #000 calc(var(--recorte) + .5px)) top right / 51% 51% no-repeat,
+    radial-gradient(circle at bottom left, transparent var(--recorte), #000 calc(var(--recorte) + .5px)) bottom left / 51% 51% no-repeat,
+    radial-gradient(circle at bottom right, transparent var(--recorte), #000 calc(var(--recorte) + .5px)) bottom right / 51% 51% no-repeat;
+  mask:
+    radial-gradient(circle at top left, transparent var(--recorte), #000 calc(var(--recorte) + .5px)) top left / 51% 51% no-repeat,
+    radial-gradient(circle at top right, transparent var(--recorte), #000 calc(var(--recorte) + .5px)) top right / 51% 51% no-repeat,
+    radial-gradient(circle at bottom left, transparent var(--recorte), #000 calc(var(--recorte) + .5px)) bottom left / 51% 51% no-repeat,
+    radial-gradient(circle at bottom right, transparent var(--recorte), #000 calc(var(--recorte) + .5px)) bottom right / 51% 51% no-repeat;
 }
-.depos p { font-family: var(--sans); font-weight: 550; font-size: 1.1rem; line-height: 1.55; color: var(--texto); }
-.depo-autor { display: flex; align-items: center; gap: .6rem; font-size: .9rem; }
+.depos p { font-family: var(--sans); font-weight: 550; font-size: 1.18rem; line-height: 1.55; color: var(--creme); }
+.depo-autor { display: flex; align-items: center; gap: .6rem; font-size: 1rem; }
 .depo-autor cite { font-style: normal; font-weight: 700; color: var(--branco); }
 .depo-inicial {
   display: grid;
@@ -1425,10 +1454,10 @@ section {
 .cafe {
   /* o título no alto, a arte no meio e o caminho da visita embaixo, de ponta a ponta */
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
   justify-items: center;
-  row-gap: 2rem;
-  min-height: max(min(62vw, 1200px), 44rem);
+  row-gap: 1.5rem;
+  min-height: clamp(40rem, 56vw, 54rem);
   padding-block: clamp(3rem, 6vw, 4.5rem) clamp(1.5rem, 3vw, 2.5rem);
 }
 .cafe::before {
@@ -1462,28 +1491,40 @@ section {
     var(--listras) center / 72px 6px no-repeat,
     linear-gradient(90deg, var(--ouro), transparent) right center / calc(50% - 44px) 1px no-repeat;
 }
-/* o caminho da visita: começa, passa e termina, e o botão fecha a frase */
-.cafe-rota {
-  grid-row: 3;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
-  align-items: center;
-  gap: 0;
-  width: 100%;
-  margin: 0;
-  padding: 1.1rem 1.4rem;
-  list-style: none;
-  border-top: 1px solid var(--linha);
-  border-bottom: 1px solid var(--linha);
-  background: rgba(10, 8, 6, .72);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+/* a comanda da casa: papel creme da placa do aviso, com o caminho da visita ticado,
+   no lado escuro da arte (no computador) e embaixo da arte (no celular) */
+.comanda {
+  grid-row: 2;
+  justify-self: start;
+  align-self: center;
+  position: relative;
+  width: min(100%, 25rem);
+  padding: 1.4rem 1.5rem 1.2rem;
+  color: #151210;
+  background:
+    radial-gradient(ellipse 34% 22% at 90% 88%, rgba(120, 80, 40, .3), transparent 70%),
+    linear-gradient(100deg, rgba(255, 255, 255, .35) 0 8%, transparent 30% 70%, rgba(0, 0, 0, .08) 100%),
+    #ece3cf;
+  border-top: 4px solid var(--poste);
+  box-shadow: 0 30px 50px -24px #000;
+  transform: rotate(-1.5deg);
+  /* borda de baixo picotada, como papel destacado do bloco */
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat, radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) bottom / 14px 8px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat, radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) bottom / 14px 8px repeat-x;
 }
-.cafe-rota li { display: flex; align-items: center; gap: .8rem; min-width: 0; padding: .2rem 1.2rem; color: var(--texto); font-size: 1.02rem; line-height: 1.4; }
-.cafe-rota li + li { border-left: 1px dotted rgba(201, 162, 74, .4); }
-.cafe-rota .ic { flex: none; width: 1.6rem; height: 1.6rem; stroke: var(--ouro-claro); }
-.cafe-rota b { display: block; font-family: var(--pincel); font-weight: 400; font-size: 1.55rem; line-height: 1.1; color: var(--ouro-claro); }
-.cafe-rota-fim { justify-content: flex-end; padding-right: 0 !important; }
+.comanda-topo { display: flex; align-items: center; gap: .55rem; margin: 0 0 .5rem; padding-bottom: .7rem; border-bottom: 2px solid #151210; color: var(--poste); font: 800 .82rem/1 var(--display); letter-spacing: .22em; text-transform: uppercase; }
+.comanda-topo .ic { width: 1.1rem; height: 1.1rem; stroke: var(--poste); }
+.cafe-rota { display: grid; margin: 0; padding: 0; list-style: none; }
+.cafe-rota li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; align-items: center; gap: .8rem; padding: .75rem 0; color: #2a231c; font-size: 1rem; line-height: 1.35; }
+.cafe-rota li + li { border-top: 1px dashed rgba(21, 18, 16, .35); }
+.cafe-rota .ic { width: 1.5rem; height: 1.5rem; stroke: #6d5b45; }
+.cafe-rota b { display: block; font-family: var(--pincel); font-weight: 400; font-size: 1.45rem; line-height: 1.1; color: var(--poste); }
+.comanda-ok { font-style: normal; font-weight: 800; font-size: 1.3rem; color: var(--poste); transform: rotate(-8deg); }
+.comanda-link { display: flex; align-items: center; justify-content: center; gap: .5rem; margin: .2rem 0 .5rem; color: var(--poste); font: 800 .8rem/1 var(--display); letter-spacing: .16em; text-transform: uppercase; text-decoration: none; }
+.comanda-link .ic { width: 1rem; height: 1rem; stroke: var(--poste); transition: transform .3s var(--sair); }
+.comanda-link:hover .ic { transform: translateX(4px); }
+.comanda-link:focus-visible { outline: 2px solid var(--poste); outline-offset: 3px; }
+.comanda-pe { margin: .6rem 0 .3rem; padding-top: .7rem; border-top: 2px solid #151210; color: #5a4a36; font-size: .85rem; font-weight: 700; text-align: center; letter-spacing: .04em; }
 .botao-cafe { min-height: 58px; padding: .85rem 1.8rem; border-radius: var(--raio); font-size: 1.08rem; }
 
 /* ---------- endereço ---------- */
@@ -2132,8 +2173,9 @@ section {
   .fita-poste { animation: deslizar 6s linear infinite; }
   .letreiro-trilho { animation: correr 50s linear infinite; }
   .dia-agora { animation: pulsar 2.4s ease-in-out infinite; }
-  .endereco.visivel .placa { animation: balancar 2.8s cubic-bezier(.3, .6, .3, 1) .2s both; }
-  .endereco.visivel .placa.tocada { animation: balancar-leve 1.8s cubic-bezier(.3, .6, .3, 1) both; }
+  /* a placa chega balançando e depois segue num vaivém leve, como se a porta tivesse aberto */
+  .endereco.visivel .placa { animation: balancar 2.8s cubic-bezier(.3, .6, .3, 1) .2s both, vaivem 5s ease-in-out 3s infinite; }
+  .endereco.visivel .placa.tocada { animation: balancar-leve 1.8s cubic-bezier(.3, .6, .3, 1) both, vaivem 5s ease-in-out 1.8s infinite; }
   .endereco.visivel .placa.aberta .placa-txt { animation: neon 1.3s linear .5s both; }
 }
 @keyframes chamar { 0%, 100% { box-shadow: none; } 30% { box-shadow: inset 0 0 0 2px var(--ouro-claro); } }
@@ -2156,6 +2198,11 @@ section {
   60% { transform: rotate(-2.6deg); }
   76% { transform: rotate(1.2deg); }
   100% { transform: rotate(0); }
+}
+@keyframes vaivem {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(3deg); }
+  75% { transform: rotate(-3deg); }
 }
 @keyframes balancar-leve {
   0% { transform: rotate(0); }
@@ -2193,8 +2240,6 @@ section {
      listas, horários e textos longos seguem à esquerda */
   .agendar-topo .cabeca, .endereco-info .cabeca, .nota { justify-items: center; text-align: center; }
   .agendar-topo .cabeca .titulo::after, .endereco-info .cabeca .titulo::after { margin-inline: auto; }
-  .cafe-rota { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 1rem; }
-  .cafe-rota-fim { grid-column: 1 / -1; justify-content: center; border-left: 0 !important; padding-right: 1.2rem !important; }
 }
 @media (max-width: 760px) {
   .recado { justify-self: stretch; transform: rotate(-.6deg); }
@@ -2223,11 +2268,7 @@ section {
   .depos { display: flex; gap: 1.4rem; columns: auto; padding-bottom: .6rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
   .depos li { flex: 0 0 82%; scroll-snap-align: start; }
   .cafe { grid-template-rows: none; min-height: 0; padding-bottom: 0; }
-  .cafe-rota { grid-row: auto; order: 3; grid-template-columns: minmax(0, 1fr); padding: .6rem 1rem 1.2rem; }
-  .cafe-rota li { padding: .7rem 0; }
-  .cafe-rota li + li { border-left: 0; border-top: 1px dotted rgba(201, 162, 74, .35); }
-  .cafe-rota-fim { padding-top: 1rem !important; }
-  .cafe-rota-fim .botao { width: 100%; justify-content: center; }
+  .comanda { grid-row: auto; order: 3; justify-self: center; width: min(100%, 26rem); margin: -1.5rem 0 2.5rem; transform: rotate(-.8deg); }
   .cafe-cena { position: relative; z-index: 0; order: 2; left: auto; width: auto; margin: 1.5rem calc(-1 * var(--gutter)) 0; }
   .cafe-cena img { height: auto; -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent); }
   .cafe::before { background: linear-gradient(180deg, var(--preto), transparent 20%); }
@@ -2355,7 +2396,7 @@ section {
 @media (max-width: 400px) {
   .placa-bairro { letter-spacing: .08em; }
   .conheca-circulo { width: 38px; height: 38px; }
-  .abertura-acoes .botao, .cafe-rota .botao { padding-inline: .8rem; font-size: .95rem; }
+  .abertura-acoes .botao { padding-inline: .8rem; font-size: .95rem; }
   .endereco-acoes .botao { font-size: .84rem; gap: .4rem; }
 }
 
@@ -2372,7 +2413,7 @@ section {
 /* ---------- movimento reduzido ---------- */
 
 /* recorte da casa: cantos cavados, como um tíquete antigo de barbearia, no lugar da caixa reta */
-.portal, .aviso-casa, .cafe-rota {
+.portal, .aviso-casa {
   --recorte: 14px;
   -webkit-mask:
     radial-gradient(circle at top left, transparent var(--recorte), #000 calc(var(--recorte) + .5px)) top left / 51% 51% no-repeat,
