@@ -129,7 +129,7 @@ test('senha errada mostra o erro; senha certa abre a agenda de hoje', async () =
   assert.ok(!$('tela-painel').hidden);
   assert.equal(f.elements.senha.value, ''); // a senha não fica no campo
   assert.match($('titulo-dia').textContent, /^Hoje, 14 de dezembro$/);
-  assert.match($('resumo-dia').textContent, /^2 clientes · aberto das 9h às 20h$/);
+  assert.match($('resumo-dia').textContent, /^2 clientes · R\$ 80 previstos · aberto das 9h às 20h$/, 'a previsão do dia vem da tabela de preços do site');
   const linhas = [...document.querySelectorAll('#lista-dia > li:not(.livre)')].map((li) => li.querySelector('.item-hora strong').textContent);
   assert.deepEqual(linhas, ['11h', '12h', '14h']); // em ordem, com o almoço no meio
   assert.ok(pedidos.some((p) => p.caminho === '/rest/v1/rpc/limpar_antigos'));
@@ -419,4 +419,14 @@ test('tempo salvo de serviço que saiu da tabela: aviso na aba e botão para apa
   assert.ok(pedidos.some((p) => p.metodo === 'DELETE' && p.caminho === `/rest/v1/duracoes?servico=eq.${encodeURIComponent('Corte antigo')}`));
   assert.ok($('sem-tabela').hidden);
   assert.ok(!aba.classList.contains('alerta'));
+});
+
+test('previsão do dia: soma os preços da tabela e avisa quem ficou sem valor', async () => {
+  await abrir();
+  const { previsao } = await import(`../painel/painel.js?v=42&vez=${vez - 1}`);
+  const precos = new Map([['Corte do jaca', 45], ['Barba aparada', 35]]);
+  assert.equal(previsao([{ servico: 'Corte do jaca' }, { servico: 'Barba aparada' }], precos), 'R$ 80 previstos');
+  assert.equal(previsao([{ servico: 'Corte do jaca' }, { servico: 'Atendimento' }], precos), 'R$ 45 previstos (1 sem valor)');
+  assert.equal(previsao([{ servico: 'Atendimento' }], precos), '', 'sem nenhum valor, não mostra conta');
+  assert.equal(previsao([], precos), '');
 });

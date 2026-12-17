@@ -55,7 +55,7 @@ function diaDoEndereco() {
   return /^\d{4}-\d{2}-\d{2}$/.test(dia || '') && !Number.isNaN(Date.parse(dia)) ? dia : hoje();
 }
 const estado = {
-  data: diaDoEndereco(), servicos: [], duracoes: new Map(), expediente: new Map(),
+  data: diaDoEndereco(), servicos: [], precos: new Map(), duracoes: new Map(), expediente: new Map(),
   reservas: [], bloqueios: [], novas: [], faltas: new Map(), relogio: null,
 };
 
@@ -119,8 +119,11 @@ async function carregarServicos() {
   try {
     const html = await (await fetch('../servicos.html', { cache: 'no-cache' })).text();
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    estado.servicos = [...new Set([...doc.querySelectorAll('#precos [data-servico]')].map((a) => a.dataset.servico))];
-  } catch { estado.servicos = []; }
+    const linhas = [...doc.querySelectorAll('#precos [data-servico]')];
+    estado.servicos = [...new Set(linhas.map((a) => a.dataset.servico))];
+    // preço de cada serviço, para a previsão do dia ("R$ 35" vira 35; sem preço fica de fora)
+    estado.precos = new Map(linhas.map((a) => [a.dataset.servico, Number((a.textContent.match(/R\$\s*(\d+)/) || [])[1]) || 0]).filter(([, v]) => v));
+  } catch { estado.servicos = []; estado.precos = new Map(); }
 }
 
 // ---------- abas ----------
@@ -315,7 +318,7 @@ function mostrarDia(reservas, bloqueios) {
   const ativas = reservas.filter((r) => r.status === 'confirmado');
   const exp = estado.expediente.get(semana(data));
   const fechado = feriado(data) ? `feriado: ${feriado(data)}` : !exp?.abre ? 'casa fechada' : `aberto das ${horaTexto(doRelogio(exp.abre))} às ${horaTexto(doRelogio(exp.fecha))}`;
-  $('resumo-dia').textContent = `${ativas.length} ${ativas.length === 1 ? 'cliente' : 'clientes'} · ${fechado}`;
+  $('resumo-dia').textContent = [`${ativas.length} ${ativas.length === 1 ? 'cliente' : 'clientes'}`, previsao(ativas), fechado].filter(Boolean).join(' · ');
 
   const itens = [
     ...reservas.map((r) => ({ inicio: r.inicio, ordem: r.status === 'confirmado' ? 0 : 1, el: itemReserva(r) })),
@@ -325,6 +328,17 @@ function mostrarDia(reservas, bloqueios) {
   const lista = $('lista-dia');
   lista.replaceChildren(...itens.map((i) => i.el));
   if (!itens.length) lista.append(criar('li', 'vazio', 'Nenhum cliente marcado neste dia.'));
+}
+
+// quanto o dia deve render pela tabela de preços do site. Serviço sem preço (ou cliente marcado
+// sem serviço) não entra na conta, e o texto avisa quantos ficaram de fora.
+export function previsao(ativas, precos = estado.precos) {
+  if (!ativas.length || !precos.size) return '';
+  const valores = ativas.map((r) => precos.get(r.servico) || 0);
+  const total = valores.reduce((a, b) => a + b, 0);
+  const fora = valores.filter((v) => !v).length;
+  if (!total) return '';
+  return `R$ ${total} previstos${fora ? ` (${fora} sem valor)` : ''}`;
 }
 
 // mensagem pronta para o cliente, conforme a situação da reserva

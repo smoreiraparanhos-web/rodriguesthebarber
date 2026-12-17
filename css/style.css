@@ -440,7 +440,7 @@ section {
     url("../img/parede.webp") center / cover no-repeat;
 }
 /* abertura centralizada, alinhada com o logo no meio do topo */
-.abertura-texto { position: relative; z-index: 3; display: grid; gap: 1.35rem; align-content: center; justify-items: center; padding-bottom: 1.5rem; text-align: center; }
+.abertura-texto { position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.35rem; align-content: center; justify-items: center; padding-bottom: 1.5rem; text-align: center; }
 .abertura-local {
   display: flex;
   flex-wrap: wrap;
@@ -970,7 +970,7 @@ section {
 
 /* "O que mudou": ficha técnica ao lado da foto. Fios finos, ícone pequeno de ferramenta,
    nome em caixa alta e uma frase: lê como a anotação de um barbeiro, não como cartaz */
-.ad-ficha { grid-column: 2; grid-row: 2; align-self: center; display: grid; gap: 1.2rem; max-width: 34rem; }
+.ad-ficha { grid-column: 2; grid-row: 2; align-self: center; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; max-width: 34rem; }
 .ad-rotulo {
   display: flex;
   align-items: center;
@@ -1003,7 +1003,7 @@ section {
 .ad-detalhes p { margin: 0; color: var(--texto); font-size: 1rem; line-height: 1.55; }
 
 /* fecho: a frase da casa e o botão, embaixo da ficha */
-.ad-fecho { display: grid; justify-items: start; gap: 1.1rem; padding-top: .4rem; }
+.ad-fecho { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 1.1rem; padding-top: .4rem; }
 .ad-frase { margin: 0; font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
 .ad-fecho .botao {
   min-height: 56px;
@@ -1312,8 +1312,9 @@ section {
 /* título à esquerda e as três garantias à direita, numa linha só */
 .agendar-topo { display: grid; grid-template-columns: 1.1fr .9fr; align-items: end; gap: clamp(1.5rem, 4vw, 3.5rem); }
 .agendar-topo .cabeca { margin-bottom: 0; }
-.garantias { display: grid; gap: 1rem; }
-.garantias li { display: flex; align-items: center; gap: .9rem; }
+.garantias { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.garantias li { display: flex; align-items: center; gap: .9rem; min-width: 0; }
+.garantias li > :not(.ic) { min-width: 0; overflow-wrap: anywhere; }
 .garantias .ic {
   width: 44px;
   height: 44px;
@@ -1328,7 +1329,7 @@ section {
 .garantias strong { font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 800; color: var(--creme); font-size: 1.1rem; }
 .agendar-direto { justify-self: start; }
 /* na página inicial a agenda não aparece: só o convite, que leva para /agendar */
-.agendar-chamada { display: grid; justify-items: start; gap: .9rem; }
+.agendar-chamada { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: .9rem; }
 .agendar-alternativa { margin: 0; color: var(--cinza); font-size: .95rem; }
 
 /* Recado do Tiago: placa de metal esmaltado, das barbearias antigas.
@@ -1779,7 +1780,13 @@ section {
 .legal-resumo { padding: 1.1rem 1.4rem; border: 1px solid rgba(201, 162, 74, .45); border-radius: var(--raio); background: var(--carvao); font-size: 1.08rem; }
 .erro-acoes { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: .6rem; }
 .pagina-legal .botao-topo { display: inline-flex; }
-@media (max-width: 520px) { .pagina-legal .marca-nome small { display: none; } }
+@media (max-width: 520px) {
+  .pagina-legal .marca-nome small { display: none; }
+  /* celular: marca à esquerda e o botão à direita, sem um passar por cima do outro */
+  .pagina-legal .topo { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; }
+  .pagina-legal .topo .marca { grid-column: 1; justify-self: start; }
+  .pagina-legal .botao-topo { grid-column: 2; min-height: 44px; padding-inline: .9rem; font-size: .85rem; }
+}
 
 /* ---------- páginas do site: menu, trilha, cartões das páginas e próxima página ---------- */
 
@@ -2228,7 +2235,7 @@ section {
   .ad-detalhes li { padding: .85rem 0; }
   .ad-detalhes p { font-size: .95rem; }
   .ad-fecho { justify-items: center; text-align: center; }
-  .ad-fecho .botao { width: 100%; max-width: 360px; justify-content: center; }
+  .ad-fecho .botao { width: 100%; max-width: 360px; justify-content: center; padding-inline: 1rem; white-space: normal; text-align: center; }
 
   /* jeito da casa: passos em linhas compactas, ícone à esquerda */
   .passos { gap: 1.2rem; }
@@ -2288,6 +2295,11 @@ section {
 }
 
 @media (max-width: 350px) {
+  /* celular bem estreito: o botão de agendar e o "conheça" um embaixo do outro */
+  .abertura-acoes { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .abertura-acoes .botao { width: 100%; justify-content: center; }
+  .botao-grande { padding-inline: 1rem; white-space: normal; text-align: center; }
+  .cafe-cena { margin-inline: 0; }
   .placa-cidade { white-space: normal; }
   .placa-num { font-size: 2.2rem; }
 }

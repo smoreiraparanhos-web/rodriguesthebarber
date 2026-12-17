@@ -63,7 +63,7 @@
   min-height: 44px;
   padding: .3rem .7rem .3rem .4rem;
   border: 1px solid rgba(201, 162, 74, .4);
-  border-radius: 999px;
+  border-radius: var(--raio);
   background: none;
   color: var(--ouro-claro);
   font: 600 .9rem/1 var(--sans);
@@ -103,7 +103,7 @@
 .agenda-passo[aria-current="step"] .passo-num { border-color: transparent; background: var(--folha); background-size: 200% 100%; color: var(--preto); }
 .agenda-passo.feito { color: var(--ouro-claro); }
 .agenda-passo.feito .passo-num { border-color: var(--ouro); color: var(--ouro-claro); }
-.agenda-passo:focus-visible, .agenda-voltar:focus-visible, .res-trocar:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 2px; border-radius: 999px; }
+.agenda-passo:focus-visible, .agenda-voltar:focus-visible, .res-trocar:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 2px; border-radius: var(--raio); }
 @media (hover: hover) and (pointer: fine) {
   .agenda-passo:not(:disabled):hover { color: var(--branco); }
   .agenda-voltar:hover { background: rgba(201, 162, 74, .12); }
@@ -135,8 +135,12 @@
   margin: 0 0 .5rem;
   padding-bottom: .15rem;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)); /* 3 + 2, igual no celular e no computador */
+  grid-template-columns: repeat(6, minmax(0, 1fr)); /* três por fileira; a última se estica para não sobrar buraco */
 }
+.agenda-filtro { grid-column: span 2; }
+.agenda-filtro:nth-child(3n+1):nth-last-child(2),
+.agenda-filtro:nth-child(3n+1):nth-last-child(2) + .agenda-filtro { grid-column: span 3; }
+.agenda-filtro:nth-child(3n+1):last-child { grid-column: 1 / -1; }
 .agenda-filtro {
   min-width: 0;
   min-height: 38px;
@@ -251,7 +255,7 @@
 .agenda-tolerancia {
   display: flex; align-items: flex-start; gap: .55rem;
   margin: .9rem 0 0; padding: .7rem .85rem;
-  border: 1px solid var(--linha); border-left: 3px solid var(--ouro); border-radius: 10px;
+  border: 1px solid var(--linha); border-left: 3px solid var(--ouro); border-radius: var(--raio);
   background: rgba(201, 162, 74, .08);
   color: var(--texto); font-size: .9rem; line-height: 1.4;
 }
@@ -269,7 +273,7 @@
   scroll-margin-top: 90px;
 }
 .resumo-titulo { margin-bottom: 0; }
-.resumo-linhas { display: grid; margin: 0; padding: .2rem 1rem; border: 1px solid var(--linha); border-radius: 16px; background: rgba(0, 0, 0, .35); }
+.resumo-linhas { display: grid; margin: 0; padding: .2rem 1rem; border: 1px solid var(--linha); border-radius: var(--raio); background: rgba(0, 0, 0, .35); }
 .resumo-linhas > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "rotulo trocar" "valor trocar"; align-items: center; column-gap: 1rem; row-gap: .15rem; padding: .75rem 0; }
 .resumo-linhas > div + div { border-top: 1px dashed rgba(201, 162, 74, .3); }
 .resumo-linhas > div[hidden] { display: none; }
@@ -327,7 +331,7 @@
   min-height: 48px;
   padding: .7rem 1rem;
   border: 1px solid var(--linha);
-  border-radius: 999px;
+  border-radius: var(--raio);
   background: rgba(0, 0, 0, .45);
   color: var(--creme);
   font: 500 1rem/1.2 var(--sans); /* 16px: o iPhone não dá zoom ao tocar no campo */
@@ -337,7 +341,7 @@
 .campo input:hover { border-color: rgba(201, 162, 74, .55); }
 .campo input:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 2px; border-color: var(--ouro); }
 .isca { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.agenda-erro { display: flex; gap: .45rem; margin: 0; padding: .65rem .9rem; border: 1px solid rgba(236, 208, 138, .45); border-radius: 14px; background: rgba(125, 93, 34, .22); color: var(--ouro-claro); font-size: .88rem; line-height: 1.35; }
+.agenda-erro { display: flex; gap: .45rem; margin: 0; padding: .65rem .9rem; border: 1px solid rgba(236, 208, 138, .45); border-radius: var(--raio); background: rgba(125, 93, 34, .22); color: var(--ouro-claro); font-size: .88rem; line-height: 1.35; }
 .agenda-erro[hidden] { display: none; }
 .agenda-form.enviando .agenda-enviar { cursor: progress; filter: saturate(.5) brightness(.8); }
 button.agenda-enviar { font-family: inherit; cursor: pointer; }
@@ -348,7 +352,7 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 .feito-titulo { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: 0; font-family: var(--serif); font-style: normal; font-weight: 700; font-size: 1.6rem; color: var(--ouro-claro); }
 .feito-titulo .ic { width: 1.5rem; height: 1.5rem; }
 .feito-sub { margin: 0; color: var(--creme); line-height: 1.45; }
-.feito-linhas { display: grid; gap: 0; margin: 0; padding: .4rem 1rem; border: 1px solid var(--linha); border-radius: 16px; background: rgba(0, 0, 0, .35); text-align: left; }
+.feito-linhas { display: grid; gap: 0; margin: 0; padding: .4rem 1rem; border: 1px solid var(--linha); border-radius: var(--raio); background: rgba(0, 0, 0, .35); text-align: left; }
 .feito-linhas > div { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; }
 .feito-linhas > div + div { border-top: 1px dashed var(--linha); }
 .feito-linhas dt { color: var(--cinza); font-size: .85rem; }
@@ -410,7 +414,7 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
   min-height: 44px;
   padding: .5rem 1.1rem;
   border: 1px solid var(--ouro);
-  border-radius: 999px;
+  border-radius: var(--raio);
   background: transparent;
   color: var(--ouro-claro);
   font: 600 .92rem/1 var(--sans);
@@ -463,8 +467,8 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 
 /* ---------- conversa e dados da casa ---------- */
 
-.agendar-conversa { display: flex; align-items: center; justify-content: center; gap: .55rem; color: var(--texto); font-size: 1.05rem; text-align: center; }
-.agendar-conversa .ic { width: 1.4rem; height: 1.4rem; color: var(--ouro); }
+.agendar-conversa { margin: 0; color: var(--texto); font-size: 1.05rem; line-height: 1.6; text-align: center; }
+.agendar-conversa .ic { width: 1.3rem; height: 1.3rem; margin-right: .45rem; vertical-align: -.25em; color: var(--ouro); }
 .agendar-conversa .link-ouro { white-space: nowrap; }
 
 .agendar-casa {
@@ -494,4 +498,8 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 }
 @media (max-width: 520px) {
   .pagina-agendar .marca-nome small { display: none; }
+  /* celular: a marca vai para a esquerda e o "Ver o site" fica à direita, sem um passar por cima do outro */
+  .pagina-agendar .topo { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; }
+  .pagina-agendar .topo .marca { grid-column: 1; justify-self: start; }
+  .pagina-agendar .botao-topo { grid-column: 2; min-height: 44px; padding-inline: .9rem; font-size: .85rem; }
 }
