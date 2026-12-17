@@ -16,7 +16,7 @@ const LIMITE = 80;
 const limpar = (texto) => String(texto ?? '').replace(/\s+/g, ' ').trim().slice(0, LIMITE);
 
 // Preço como aparece na tabela, normalizado: "R$ 35", "R$ 100". Serviço sem preço fixo
-// ("a combinar" na tabela) volta vazio: a agenda e a mensagem não mostram valor nenhum.
+// (sem preço na tabela, como o Freestyle) volta vazio: a agenda e a mensagem não mostram valor.
 export function precoDoLink(link) {
   const texto = limpar(link.querySelector('.servico-preco, .ritual-preco')?.textContent);
   return /^R\$/.test(texto) ? texto.replace(/^R\$\s*/, 'R$ ') : '';

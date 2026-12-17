@@ -7,7 +7,7 @@ import { iniciarMenu } from './menu.js?v=2';
 import { iniciarHorario } from './horario.js?v=43';
 import { iniciarGaleria } from './galeria.js?v=45';
 import { iniciarMapa } from './mapa.js?v=42';
-import { iniciarEfeitos } from './efeitos.js?v=43';
+import { iniciarEfeitos } from './efeitos.js?v=44';
 import { iniciarPrecos } from './precos.js?v=43';
 import { iniciarVideos } from './videos.js?v=1';
 

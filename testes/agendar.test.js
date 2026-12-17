@@ -21,7 +21,7 @@ let buscas; // endereços que a página pediu
 let responderSite; // () => { status, texto } | Error
 let carregamento = 0;
 
-async function abrirPagina() {
+async function abrirPagina({ esperar = true } = {}) {
   const dom = new JSDOM(PAGINA, { url: ENDERECO, pretendToBeVisual: true });
   const w = dom.window;
   w.HTMLElement.prototype.scrollIntoView = () => {};
@@ -32,8 +32,12 @@ async function abrirPagina() {
   });
   // cada teste carrega o módulo de novo, como um visitante novo abrindo a página
   const { pronta } = await import(`../js/agendar.js?teste=${++carregamento}`);
-  await pronta;
-  return w.document;
+  if (esperar) await pronta;
+  else {
+    // sem esperar a agenda do banco: só até a agenda aparecer na tela
+    for (let i = 0; i < 200 && w.document.getElementById('agenda').hidden; i++) await new Promise((r) => setTimeout(r, 5));
+  }
+  return Object.assign(w.document, { pronta });
 }
 
 beforeEach(() => {
@@ -147,4 +151,43 @@ test('horário e endereço da página batem com os do index.html', () => {
   assert.match(PAGINA, new RegExp(`Segunda a sábado, das ${h(semana.opens)} às ${h(semana.closes)}`));
   assert.match(PAGINA, new RegExp(`Domingo, das ${h(domingo.opens)} às ${h(domingo.closes)}`));
   assert.ok(PAGINA.includes(ld.address.streetAddress.split(' - ')[0]), 'mesma rua e número');
+});
+
+// enquanto a agenda do banco não chega, a página não pode oferecer horário (pode já estar ocupado)
+// nem o botão do WhatsApp (o cliente sairia sem reservar e o horário ficaria vago no site)
+function ligarBanco(responderAgenda) {
+  SUPABASE.url = 'https://abcdefgh.supabase.co';
+  SUPABASE.chave = 'chave-publica-de-teste-bem-comprida';
+  globalThis.fetch = async (url) => {
+    buscas.push(String(url));
+    if (String(url).includes('/rpc/agenda_publica')) return responderAgenda();
+    return { ok: true, status: 200, text: async () => SITE };
+  };
+}
+const horasNaTela = () => [...document.querySelectorAll('.hora-opcao')].filter((b) => !b.hidden);
+
+test('enquanto a agenda do banco carrega: nenhum horário, nenhuma saída pelo WhatsApp, texto certo', async () => {
+  let soltar;
+  const espera = new Promise((r) => { soltar = r; });
+  ligarBanco(async () => { await espera; return { ok: true, status: 200, json: async () => ({ ocupados: [], duracoes: {}, expediente: {} }) }; });
+  const doc = await abrirPagina({ esperar: false });
+  assert.equal(horasNaTela().length, 0, 'nenhum horário antes de saber o que está livre');
+  assert.ok($('agenda-enviar').hidden, 'sem o botão do WhatsApp enquanto carrega');
+  assert.match($('ag-texto').textContent, /marcado na hora/);
+  assert.doesNotMatch($('ag-texto').textContent, /WhatsApp/);
+  assert.match($('agenda').textContent, /Buscando os horários livres/);
+  soltar();
+  await doc.pronta;
+  assert.ok(horasNaTela().length > 0, 'com a agenda carregada, os horários livres aparecem');
+  assert.doesNotMatch($('agenda').textContent, /Buscando os horários livres/);
+  assert.ok(!$('agenda-form').hidden);
+});
+
+test('se a agenda do banco falhar ao carregar, volta tudo para o WhatsApp', async () => {
+  ligarBanco(async () => { throw new TypeError('Failed to fetch'); });
+  await abrirPagina();
+  assert.ok(!$('agenda-enviar').hidden, 'o botão do WhatsApp volta');
+  assert.ok($('agenda-form').hidden);
+  assert.match($('ag-texto').textContent, /WhatsApp/);
+  assert.ok(horasNaTela().length > 0, 'os horários voltam para pedir pelo WhatsApp');
 });

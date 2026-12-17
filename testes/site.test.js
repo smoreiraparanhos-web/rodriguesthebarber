@@ -496,3 +496,27 @@ test('sem banco, o "Achar meu horário" nem aparece', async () => {
   await iniciarAgenda();
   assert.ok($('agenda-achar').hidden);
 });
+
+test('tabela de preços sem "a combinar": o Freestyle aparece sem preço', () => {
+  assert.doesNotMatch(SERVICOS, /a combinar/i);
+  const freestyle = SITE.querySelector('.servico[data-servico="Freestyle e desenho"]');
+  assert.ok(freestyle);
+  assert.equal(freestyle.querySelector('.servico-preco'), null);
+});
+
+test('barra do celular: só o botão de agendar (os preços ficam no menu, na página Serviços)', async () => {
+  for (const arquivo of ['index.html', 'servicos.html', 'trabalhos.html', 'sobre.html', 'contato.html']) {
+    const doc = new JSDOM(await readFile(new URL(`../${arquivo}`, import.meta.url), 'utf8')).window.document;
+    const links = [...doc.querySelectorAll('#barra-agendar a')];
+    assert.deepEqual(links.map((a) => a.getAttribute('href')), ['agendar'], arquivo);
+    // e a tabela de preços está no menu, com essa explicação
+    const servicos = doc.querySelector('#menu a[href="servicos"]');
+    assert.ok(servicos, `${arquivo}: menu sem Serviços`);
+    assert.match(servicos.textContent, /preço/i);
+  }
+});
+
+test('seções altas também aparecem: a revelação não exige uma porcentagem da seção na tela', async () => {
+  const { REVELAR } = await import('../js/efeitos.js');
+  assert.equal(REVELAR.threshold, 0);
+});
