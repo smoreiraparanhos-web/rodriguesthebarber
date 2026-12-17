@@ -2076,7 +2076,7 @@ section {
   .menu-aberto .topo { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom-color: transparent; }
   .menu-aberto .progresso, .menu-aberto .barra-agendar { visibility: hidden; }
 
-  .menu-lista { display: grid; align-content: start; gap: 0; max-width: 34rem; width: 100%; margin: 0 auto; }
+  .menu-lista { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; align-content: start; gap: 0; max-width: 34rem; width: 100%; margin: 0 auto; }
   .menu-lista li { border-bottom: 1px solid var(--linha); }
   .menu-inicio { display: block; }
   .menu-lista a {
