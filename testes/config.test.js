@@ -20,6 +20,12 @@ test('config.js aponta para um projeto do Supabase com chave pública', () => {
   }
 });
 
+test('config.js tem url e chave preenchidas (o painel depende delas) e reservaPeloSite explícito', () => {
+  assert.notEqual(url, '', 'sem url o painel mostra "agenda ainda não foi ligada"');
+  assert.notEqual(chave, '');
+  assert.match(config, /reservaPeloSite:\s*(true|false),/);
+});
+
 for (const arquivo of ['index.html', 'agendar.html', 'painel/index.html', '_headers']) {
   test(`${arquivo}: a CSP libera só o endereço do config.js`, () => {
     const texto = ler(arquivo);
