@@ -82,7 +82,7 @@ test('passando rápido pelas setas, vale a última foto pedida', async () => {
   await liberar('corte-09-900.webp');
   await liberar('corte-07-900.webp'); // a do meio chega por último e não pode tomar a tela
   assert.deepEqual(tela(), { foto: 'img/corte-09-900.webp', legenda: botao('corte-09').dataset.legenda, escondida: false });
-  assert.equal(document.querySelector('.foto-conta').textContent, '3 de 7');
+  assert.equal(document.querySelector('.foto-conta').textContent, '3 de 11');
 });
 
 test('antes e depois: dois pares, cada um com a foto de antes e a de depois', async () => {
@@ -115,17 +115,17 @@ test('antes e depois: "De lado" troca o par de fotos e marca o botão', () => {
   assert.equal(frente.getAttribute('aria-pressed'), 'false');
 });
 
-test('a galeria conta 7 fotos, só da barbearia, e não repete as do antes e depois', () => {
-  // na página Trabalhos a galeria já mostra as 7, sem o botão "Ver todas"
+test('a galeria conta 11 fotos, só da barbearia, e não repete as do antes e depois', () => {
+  // na página Trabalhos a galeria já mostra as 11, sem o botão "Ver todas"
   assert.equal($('galeria-toda'), null);
   assert.ok(!$('galeria').classList.contains('recolhida'));
   const botoes = [...document.querySelectorAll('#galeria button[data-foto]')];
   const nomes = botoes.map((b) => b.dataset.foto);
-  assert.equal(new Set(nomes).size, 7);
+  assert.equal(new Set(nomes).size, 11);
   assert.ok(!nomes.includes('corte-01') && !nomes.includes('corte-10'));
   // fotos feitas fora da barbearia do Tiago (outra sala, outro espelho): não entram
   for (const fora of ['corte-02', 'corte-04', 'corte-05']) assert.ok(!nomes.includes(fora), `${fora} não é da barbearia`);
-  assert.deepEqual(botoes.map((b) => Number(b.dataset.indice)), [0, 1, 2, 3, 4, 5, 6], 'índices em ordem, sem pular');
+  assert.deepEqual(botoes.map((b) => Number(b.dataset.indice)), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 'índices em ordem, sem pular');
   assert.doesNotMatch(document.querySelector('#trabalhos .cabeca-texto').textContent, /freestyle|infantil/i);
 });
 
