@@ -7,7 +7,7 @@
 // Dois modos:
 //  - WHATSAPP (padrão, ou se o banco não responder): não pede dados pessoais nem reserva nada;
 //    a escolha vai pronta na mensagem e a barbearia confirma na conversa;
-//  - ONLINE (js/config.js preenchido e banco respondendo): só aparecem horários livres para a
+//  - ONLINE (reservaPeloSite ligado em js/config.js e banco respondendo): só aparecem horários livres para a
 //    duração do serviço escolhido, e o cliente reserva com nome e WhatsApp. Quem decide se o
 //    horário está mesmo livre é o banco (supabase/agenda.sql), nunca este arquivo.
 //
@@ -31,7 +31,7 @@
 
 import { linkAgendamento, linkRemarcar, linkReservaFeita, precoDoLink } from './whatsapp.js?v=64';
 import { proximosDias, feriado } from './horario.js?v=42';
-import { agendaOnline, carregarAgenda, criarReserva, meusHorarios, desmarcar, remarcar, acharHorario } from './reserva.js?v=64';
+import { agendaOnline, carregarAgenda, criarReserva, meusHorarios, desmarcar, remarcar, acharHorario } from './reserva.js?v=65';
 import { arquivoCalendario } from './calendario.js?v=49';
 
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];

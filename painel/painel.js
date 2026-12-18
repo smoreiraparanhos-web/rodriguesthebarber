@@ -5,9 +5,9 @@
 // Reserva do site já nasce marcada: o Tiago não precisa confirmar nada. O painel só destaca as
 // que ele ainda não viu, e o aviso chega sozinho no celular (função avisar-tiago).
 
-import * as api from './api.js?v=49';
+import * as api from './api.js?v=50';
 import { feriado } from '../js/horario.js?v=42';
-import { ligarAvisos } from './avisos.js?v=49';
+import { ligarAvisos } from './avisos.js?v=50';
 
 const $ = (id) => document.getElementById(id);
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];

@@ -8,7 +8,7 @@
 // Não usa WhatsApp nem número de ninguém, e não custa nada.
 // No iPhone (iOS 16.4 ou mais novo) só funciona com o painel adicionado à Tela de Início.
 
-import { AVISOS } from '../js/config.js?v=49';
+import { AVISOS } from '../js/config.js?v=50';
 
 const $ = (id) => document.getElementById(id);
 

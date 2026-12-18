@@ -6,11 +6,13 @@
 //   achar_horario:  em outro aparelho, o WhatsApp e o número curto do pedido devolvem o pedido.
 // Sem biblioteca: são pedidos HTTP simples, e o site continua sem código de terceiros.
 
-import { SUPABASE } from './config.js?v=48';
+import { SUPABASE } from './config.js?v=50';
 
 const ESPERA = 8000; // ms: depois disso, o site desiste e oferece o WhatsApp
 
-export const agendaOnline = () => /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SUPABASE.url) && SUPABASE.chave.length > 20;
+// O site só reserva sozinho com reservaPeloSite ligado. Só url e chave preenchidas servem ao painel.
+export const agendaOnline = () => SUPABASE.reservaPeloSite === true
+  && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SUPABASE.url) && SUPABASE.chave.length > 20;
 
 // erro com mensagem que pode ir para a tela: as do banco (código P0001) foram escritas para o cliente
 export class ErroAgenda extends Error {

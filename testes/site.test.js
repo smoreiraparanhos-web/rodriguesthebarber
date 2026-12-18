@@ -8,7 +8,7 @@ import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
-import { SUPABASE } from '../js/config.js?v=48';
+import { SUPABASE } from '../js/config.js?v=50';
 import { iniciarAgenda as iniciarAgendaDe } from '../js/agenda.js?v=42';
 
 const HTML = await readFile(new URL('../agendar.html', import.meta.url), 'utf8');
@@ -50,6 +50,7 @@ beforeEach(() => {
   };
   SUPABASE.url = 'https://abcdefgh.supabase.co';
   SUPABASE.chave = 'chave-publica-de-teste-bem-comprida';
+  SUPABASE.reservaPeloSite = true;
 });
 afterEach(() => mock.timers.reset());
 
@@ -76,6 +77,16 @@ async function enviarFormulario({ nome = 'João da Silva', tel = '(51) 97777-123
 
 test('sem config, a agenda é só WhatsApp e não chama banco nenhum', async () => {
   SUPABASE.url = '';
+  abrirPagina();
+  await iniciarAgenda();
+  assert.equal(chamadas.length, 0);
+  assert.ok(visivel($('agenda-enviar')));
+  assert.ok($('agenda-form').hidden);
+  assert.ok(visivel($('agenda-nota')));
+});
+
+test('com banco preenchido (painel) mas reservaPeloSite desligado, a agenda é só WhatsApp e não chama banco', async () => {
+  SUPABASE.reservaPeloSite = false;
   abrirPagina();
   await iniciarAgenda();
   assert.equal(chamadas.length, 0);

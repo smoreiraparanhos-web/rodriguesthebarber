@@ -8,7 +8,7 @@ Cliente que liga, manda mensagem ou chega na barbearia: no painel, um toque em *
 (no cartão "Agora") ou em **Ocupar 30 min** num horário livre, e o horário some do site na hora.
 Nome e telefone são opcionais.
 
-Enquanto `js/config.js` estiver vazio, nada disso liga: o site funciona como antes, só pelo WhatsApp.
+Enquanto `reservaPeloSite` estiver `false` em `js/config.js` (ou o arquivo estiver sem url e chave), nada disso liga no site: ele funciona só pelo WhatsApp. O painel do Tiago só precisa de url e chave preenchidas.
 Se o banco sair do ar, o site também volta sozinho para o WhatsApp. Isso é de propósito: a agenda
 online nunca pode ser o motivo de um cliente não conseguir marcar.
 
@@ -26,7 +26,7 @@ Tiago no painel ──(4) login + consultas──▶ Supabase: só entra quem es
 | Arquivo | O que faz |
 | --- | --- |
 | `supabase/agenda.sql` | Tabelas, permissões e funções do banco. Pode rodar de novo sem perder nada. |
-| `js/config.js` | Endereço do projeto e chave pública. Vazio = só WhatsApp. |
+| `js/config.js` | Endereço do projeto e chave pública (o painel usa). `reservaPeloSite: true` liga a reserva pelo site; `false` = site só pelo WhatsApp. |
 | `js/reserva.js` | Os dois pedidos que o site faz ao banco. |
 | `js/agenda.js` | A tela de agendamento, nos dois modos. |
 | `agendar.html`, `js/agendar.js`, `css/agendar.css` | A página só de agendamento (`/agendar`), o link do QR code. |
@@ -42,7 +42,7 @@ Tiago no painel ──(4) login + consultas──▶ Supabase: só entra quem es
 bio do Instagram. Abre direto na escolha de serviço, dia e horário, com os botões maiores que os da
 página inicial, para quem marca pelo celular sem óculos.
 
-Hoje (sem `js/config.js`) ela termina no WhatsApp: a mensagem sai pronta com serviço, valor, dia e
+Hoje (`reservaPeloSite: false`) ela termina no WhatsApp: a mensagem sai pronta com serviço, valor, dia e
 horário, e o Tiago confirma na conversa. Quando a agenda for ligada, a mesma página passa a reservar
 de verdade, com nome e WhatsApp, sem mudar nada nela.
 

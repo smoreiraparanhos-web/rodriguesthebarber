@@ -5,7 +5,7 @@ import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
-import { SUPABASE, AVISOS } from '../js/config.js?v=49';
+import { SUPABASE, AVISOS } from '../js/config.js?v=50';
 
 const PAGINA = await readFile(new URL('../painel/index.html', import.meta.url), 'utf8');
 const SITE = await readFile(new URL('../servicos.html', import.meta.url), 'utf8');
