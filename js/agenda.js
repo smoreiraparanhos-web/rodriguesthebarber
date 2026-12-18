@@ -429,7 +429,34 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     if (h && !h.disabled) { estado.hora = Number(h.dataset.min); novaTentativa(); atualizar(); if (!falta()) mostrarPasso('confirmar'); }
   });
 
+  // a página pode ficar aberta horas (aba esquecida no celular, app do Instagram): antes de mandar
+  // e ao voltar para ela, confere se o dia e o horário escolhidos ainda existem.
+  // virou o dia: recarrega (o serviço escolhido fica guardado); o horário de hoje passou: pede outro.
+  function conferirRelogio() {
+    const agora = proximosDias(1)[0];
+    if (agora.data !== dias[0].data) { guardarUltimo(estado.servico); location.reload(); return 'recarregando'; }
+    if (JSON.stringify(agora.horas) === JSON.stringify(dias[0].horas)) return '';
+    dias[0].horas = agora.horas;
+    if (!agora.horas) { botoesDia[0].disabled = true; botoesDia[0].append(criar('span', 'dia-fechado', 'fechado')); }
+    if (estado.dia === dias[0]) {
+      const tinha = estado.hora;
+      escolherDia(agora.horas ? dias[0] : dias.find((d) => d.horas) || dias[0]);
+      atualizar();
+      if (tinha !== null && estado.hora === null) return 'passou';
+    }
+    return '';
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && conferirRelogio() === 'passou') irParaFalta('hora');
+  });
+
   enviar.addEventListener('click', (e) => {
+    const relogio = conferirRelogio();
+    if (relogio) {
+      e.preventDefault();
+      if (relogio === 'passou') irParaFalta('hora');
+      return;
+    }
     const faltando = falta();
     if (faltando) {
       e.preventDefault();
