@@ -69,11 +69,11 @@ test('com JavaScript: o botão da casa substitui os controles e o vídeo toca ao
   entrar(video);
   assert.deepEqual(tocados, [video]);
   assert.ok(rolo.classList.contains('tocando'));
-  assert.equal(botao.getAttribute('aria-label'), 'Pausar: Quem senta na cadeira');
+  assert.equal(botao.getAttribute('aria-label'), 'Pausar: Depois do corte');
 
   entrar(video, false);
   assert.equal(video.paused, true, 'para quando sai da tela');
-  assert.equal(botao.getAttribute('aria-label'), 'Assistir: Quem senta na cadeira');
+  assert.equal(botao.getAttribute('aria-label'), 'Assistir: Depois do corte');
 });
 
 test('se o cliente pausou, o vídeo não volta a tocar sozinho ao rolar', () => {
