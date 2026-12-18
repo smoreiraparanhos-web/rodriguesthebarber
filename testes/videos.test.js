@@ -42,7 +42,7 @@ function abrirPagina({ menosMovimento = false } = {}) {
 test('o vídeo e o pôster existem, são leves e a CSP libera vídeo do próprio site', async () => {
   const dom = new JSDOM(HTML);
   const videos = [...dom.window.document.querySelectorAll('.rolo video')];
-  assert.equal(videos.length, 1, 'só o vídeo dos clientes: o da casa tinha efeitos quebrados e marca d’água');
+  assert.equal(videos.length, 2, 'os clientes e o corte de perto (o da casa tinha efeitos quebrados e marca d’água)');
   assert.doesNotMatch(HTML, /conheca-a-casa\.mp4/);
   for (const v of videos) {
     const arquivo = await stat(new URL(v.getAttribute('src'), raiz));
@@ -98,4 +98,28 @@ test('quem pede menos movimento: nada toca sozinho, só no toque', () => {
   assert.equal(tocados.length, 0);
   rolo.querySelector('.rolo-botao').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   assert.equal(tocados.length, 1);
+});
+
+test('alto-falante: começa mudo, um toque liga o som e cala os outros; saiu da tela, fica mudo de novo', () => {
+  const { doc, tocados, entrar, w } = abrirPagina();
+  iniciarVideos();
+  const [clientes, corte] = [...doc.querySelectorAll('.rolo')];
+  assert.equal(clientes.querySelector('.rolo-som'), null, 'o vídeo dos clientes não tem som');
+  const som = corte.querySelector('.rolo-som');
+  const video = corte.querySelector('video');
+  assert.equal(som.hidden, false);
+  assert.equal(video.muted, true);
+  assert.equal(som.getAttribute('aria-pressed'), 'false');
+  assert.equal(som.getAttribute('aria-label'), 'Ligar o som: O corte de perto');
+
+  som.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  assert.equal(video.muted, false);
+  assert.ok(tocados.includes(video), 'ligar o som também toca o vídeo');
+  assert.equal(som.getAttribute('aria-pressed'), 'true');
+  assert.equal(som.getAttribute('aria-label'), 'Desligar o som: O corte de perto');
+  assert.equal(som.querySelector('use').getAttribute('href'), '#i-som');
+
+  entrar(video, false);
+  assert.equal(video.muted, true, 'longe da tela, o som não fica ligado escondido');
+  assert.equal(som.getAttribute('aria-pressed'), 'false');
 });

@@ -1065,7 +1065,7 @@ section {
 }
 .filme {
   display: grid;
-  grid-template-columns: minmax(0, 520px) minmax(0, 340px);
+  grid-template-columns: minmax(0, 460px) minmax(0, 580px);
   justify-content: center;
   align-items: center;
   gap: clamp(2rem, 6vw, 5.5rem);
@@ -1089,6 +1089,9 @@ section {
   letter-spacing: .16em;
   text-transform: uppercase;
 }
+/* os rolos lado a lado; o segundo um pouco abaixo, como fotos presas na parede */
+.rolos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: clamp(1rem, 2.4vw, 1.8rem); }
+.rolos .rolo:nth-child(2) { margin-top: clamp(1.5rem, 4vw, 3.5rem); }
 .rolo figure { display: grid; gap: .8rem; margin: 0; }
 .rolo-tela {
   position: relative;
@@ -1145,6 +1148,26 @@ section {
 /* parado (pelo cliente ou antes de começar): o botão vai para o meio, como um convite */
 .rolo:not(.tocando) .rolo-botao { right: calc(50% - 32px); bottom: calc(50% - 32px); width: 64px; height: 64px; }
 .rolo:not(.tocando) .rolo-botao .ic { width: 26px; height: 26px; margin-left: 3px; }
+/* alto-falante: o vídeo começa mudo (regra do navegador para tocar sozinho); um toque liga o som */
+.rolo-som {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #a9823b;
+  border-radius: 50%;
+  background: rgba(13, 12, 11, .78);
+  color: var(--ouro-claro);
+  cursor: pointer;
+  transition: transform .2s var(--sair), background-color .2s;
+}
+.rolo-som .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.rolo-som[aria-pressed="true"] { background: var(--folha); color: var(--preto); }
+.rolo-som:active { transform: scale(.92); }
 .rolo-tempo {
   position: absolute;
   left: 5px;
@@ -1175,7 +1198,9 @@ section {
 /* celular: o texto em cima, o vídeo embaixo, centralizado */
 @media (max-width: 760px) {
   .filme { grid-template-columns: minmax(0, 1fr); }
-  .rolo { justify-self: center; width: min(78vw, 320px); }
+  .rolos { justify-self: center; width: min(100%, 460px); gap: .8rem; }
+  .rolos .rolo:nth-child(2) { margin-top: 1.6rem; }
+  .rolo figcaption { text-align: center; line-height: 1.5; letter-spacing: .14em; }
 }
 
 /* ---------- o jeito da casa ---------- */
