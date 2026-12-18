@@ -88,6 +88,35 @@ test('escolha completa: a mensagem sai pronta no WhatsApp com serviço, valor, d
   assert.equal($('agenda-enviar').getAttribute('aria-disabled'), 'false');
 });
 
+test('página esquecida aberta: horário de hoje que já passou não vai para o WhatsApp', async () => {
+  await abrirPagina();
+  clicar(document.querySelector('.linha-servico[data-servico="Skin fade navalhado"]'));
+  clicar(document.querySelector('.dia-opcao[data-data="2026-12-14"]'));
+  clicar([...document.querySelectorAll('.hora-opcao')].find((b) => b.dataset.min === String(11 * 60)));
+  assert.equal($('agenda-enviar').getAttribute('aria-disabled'), 'false');
+  mock.timers.setTime(AGORA + 3 * 3600 * 1000); // o cliente volta 3 horas depois: 13h
+  const ev = new window.MouseEvent('click', { bubbles: true, cancelable: true });
+  $('agenda-enviar').dispatchEvent(ev);
+  assert.ok(ev.defaultPrevented, 'o WhatsApp não abre com um horário que já passou');
+  assert.equal($('agenda-enviar').getAttribute('aria-disabled'), 'true', 'pede outro horário');
+  const livres = [...document.querySelectorAll('.hora-opcao:not([hidden])')].map((b) => Number(b.dataset.min));
+  assert.ok(livres.length && livres.every((m) => m >= 13 * 60), 'só sobram horários daqui para frente');
+});
+
+test('página aberta de um dia para o outro: recarrega antes de mandar', async () => {
+  await abrirPagina();
+  clicar(document.querySelector('.linha-servico[data-servico="Skin fade navalhado"]'));
+  clicar(document.querySelector('.dia-opcao[data-data="2026-12-15"]'));
+  clicar([...document.querySelectorAll('.hora-opcao')].find((b) => b.dataset.min === String(14 * 60)));
+  let recarregou = false;
+  globalThis.location = { reload: () => { recarregou = true; } };
+  mock.timers.setTime(AGORA + 24 * 3600 * 1000); // no dia seguinte, o "amanhã" da mensagem já seria hoje
+  const ev = new window.MouseEvent('click', { bubbles: true, cancelable: true });
+  $('agenda-enviar').dispatchEvent(ev);
+  assert.ok(ev.defaultPrevented && recarregou);
+  assert.equal(localStorage.getItem('rtb-ultimo-servico') ?? 'Skin fade navalhado', 'Skin fade navalhado');
+});
+
 test('ícones da agenda chegam da página Serviços, sem repetir os que a página já tem', async () => {
   await abrirPagina();
   const usados = new Set([...document.querySelectorAll('use')].map((u) => u.getAttribute('href').slice(1)));

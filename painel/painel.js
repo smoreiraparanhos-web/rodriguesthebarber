@@ -436,7 +436,7 @@ $('lista-novas').addEventListener('click', aoTocar);
 // O navegador não deixa abrir o WhatsApp sozinho depois de esperar o banco.
 function mostrarAviso(r) {
   const quando = `${dataCurta(r.inicio.slice(0, 10))} às ${horaDe(r.inicio)}`;
-  $('avisar-texto').textContent = `${r.nome}, ${quando}, foi cancelado. O horário já está livre no site. Quer avisar o cliente? Abre o WhatsApp deste celular.`;
+  $('avisar-texto').textContent = `${r.nome}, ${quando}, foi cancelado. O horário já está livre no site. Quer avisar o cliente? Abre o WhatsApp deste celular: confira se é o número da barbearia antes de enviar.`;
   $('avisar-link').href = linkWhats(r);
   $('avisar-link').textContent = `Avisar ${primeiroNome(r.nome)} pelo WhatsApp`;
   $('avisar').hidden = false;
