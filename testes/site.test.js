@@ -8,7 +8,7 @@ import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
-import { SUPABASE } from '../js/config.js?v=48';
+import { SUPABASE } from '../js/config.js?v=50';
 import { iniciarAgenda as iniciarAgendaDe } from '../js/agenda.js?v=42';
 
 const HTML = await readFile(new URL('../agendar.html', import.meta.url), 'utf8');
@@ -50,6 +50,7 @@ beforeEach(() => {
   };
   SUPABASE.url = 'https://abcdefgh.supabase.co';
   SUPABASE.chave = 'chave-publica-de-teste-bem-comprida';
+  SUPABASE.reservar = true;
 });
 afterEach(() => mock.timers.reset());
 
@@ -82,6 +83,28 @@ test('sem config, a agenda é só WhatsApp e não chama banco nenhum', async () 
   assert.ok(visivel($('agenda-enviar')));
   assert.ok($('agenda-form').hidden);
   assert.ok(visivel($('agenda-nota')));
+});
+
+test('modo WhatsApp com o banco ligado: o toque em enviar anota o pedido no histórico, sem nome', async () => {
+  SUPABASE.reservar = false;
+  abrirPagina();
+  await iniciarAgenda();
+  assert.equal(chamadas.length, 0); // não busca horários ocupados: todos ficam à mostra
+  assert.ok(visivel($('agenda-enviar')));
+  assert.ok($('agenda-form').hidden);
+  clicar(servico('Corte do jaca'));
+  clicar(dia('2026-12-15'));
+  clicar(hora('14:00'));
+  clicar($('agenda-enviar'));
+  clicar($('agenda-enviar')); // tocou de novo: mesmo pedido, o banco não duplica
+  assert.equal(chamadas.length, 2);
+  assert.ok(chamadas.every((c) => c.funcao === 'registrar_pedido'));
+  assert.deepEqual(Object.keys(chamadas[0].corpo).sort(), ['p_inicio', 'p_pedido', 'p_servico']);
+  assert.equal(chamadas[0].corpo.p_servico, 'Corte do jaca');
+  assert.equal(chamadas[0].corpo.p_inicio, '2026-12-15T14:00:00');
+  assert.equal(chamadas[0].corpo.p_pedido, chamadas[1].corpo.p_pedido);
+  // e o link continua sendo a mensagem pronta no WhatsApp
+  assert.match(decodeURIComponent($('agenda-enviar').href), /Serviço: Corte do jaca/);
 });
 
 test('online: some o botão do WhatsApp, aparece o formulário e só horários livres', async () => {
