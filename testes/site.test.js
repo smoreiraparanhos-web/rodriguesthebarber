@@ -121,7 +121,10 @@ test('modo WhatsApp: platinado não aparece em horário que não cabe até fecha
   clicar(servico('Platinado'));
   clicar(dia('2026-12-15'));
   const horas = horasVisiveis();
-  assert.equal(horas.at(-1), '18:30', 'termina às 20h, quando a casa fecha');
+  assert.equal(horas.at(-1), '18:00', 'platinado leva 2 h: termina às 20h, quando a casa fecha');
+  clicar(servico('Luzes (cabelo até 5 cm)'));
+  clicar(dia('2026-12-15'));
+  assert.equal(horasVisiveis().at(-1), '19:00', 'luzes levam 1 h');
   clicar(servico('Corte do jaca'));
   clicar(dia('2026-12-15'));
   assert.equal(horasVisiveis().at(-1), '19:30');

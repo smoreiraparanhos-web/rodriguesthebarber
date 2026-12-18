@@ -55,7 +55,7 @@ direto, e explique o porquê das decisões técnicas.
   `pedidos-site.sql`), sem trabalho para o Tiago: o mesmo aparelho trocando de horário libera o anterior.
   O Tiago **não** marca nada no painel (pedido dele: zero trabalho no celular).
 - Durações no modo WhatsApp (`DURACAO_SITE` em `js/agenda.js`): corte+barba+sobrancelha = 30 min (medido);
-  platinado, luzes e Ritual = 90 min provisórios até o Tiago passar o tempo real.
+  platinado = 2 h e luzes = 1 h (tempos do Tiago); Ritual = 90 min provisório até ele passar o tempo real.
 - Preço só na tabela de serviços: não colocar valores em fluxos novos.
 - Painel (`painel/`): administração e histórico. Aba "Pedidos" mostra os últimos 30 dias.
   Não tem confirmar/recusar, e não é para criar.

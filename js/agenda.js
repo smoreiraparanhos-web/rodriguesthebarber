@@ -42,9 +42,9 @@ const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julh
 const QUANTOS_DIAS = 14;
 const INTERVALO = 30; // minutos entre um horário e o próximo
 // Quanto cada serviço ocupa no modo WhatsApp. Corte, barba e sobrancelha juntos cabem em 30 min
-// (medido na casa). Os longos usam 1h30 como margem até o Tiago passar o tempo real:
-// assim o site não oferece platinado às 19h30 com a casa fechando às 20h.
-const DURACAO_SITE = { Platinado: 90, 'Luzes (cabelo até 5 cm)': 90, 'Luzes (cabelo até 10 cm)': 90, 'Ritual Rodrigues': 90 };
+// (medido na casa). Platinado leva 2 h e luzes 1 h (tempos do Tiago); o Ritual usa 1h30 como margem
+// até ele passar o tempo real. Assim o site não oferece platinado às 19h30 com a casa fechando às 20h.
+const DURACAO_SITE = { Platinado: 120, 'Luzes (cabelo até 5 cm)': 60, 'Luzes (cabelo até 10 cm)': 60, 'Ritual Rodrigues': 90 };
 const ANTECEDENCIA = 30; // hoje, o primeiro horário oferecido é daqui a pelo menos 30 minutos
 // a grade de horários é sempre a mesma (9h às 19h30); o que o dia não tem fica riscado,
 // assim o quadro não muda de tamanho ao trocar de dia
