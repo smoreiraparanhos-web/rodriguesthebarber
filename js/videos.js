@@ -4,8 +4,10 @@
 // - Quem pede menos movimento no celular, ou economia de dados, não vê nada tocar sozinho:
 //   o vídeo espera o toque no botão.
 // - Se o cliente pausou, o vídeo não volta a tocar sozinho ao rolar a página.
+// - Vídeo com alto-falante (.rolo-som): começa mudo, porque o navegador só deixa tocar sozinho
+//   sem som; um toque liga o som (e cala os outros vídeos). Saiu da tela, volta a ficar mudo.
 
-const ICONE = { play: '#i-play', pausa: '#i-pausa' };
+const ICONE = { play: '#i-play', pausa: '#i-pausa', som: '#i-som', mudo: '#i-mudo' };
 
 export function iniciarVideos() {
   const rolos = [...document.querySelectorAll('.rolo')];
@@ -16,6 +18,8 @@ export function iniciarVideos() {
   const sozinho = !menosMovimento && !economia;
 
   const estados = rolos.map((rolo) => prepararRolo(rolo));
+  // só um vídeo com som por vez
+  for (const s of estados) s.aoLigarSom = () => { for (const outro of estados) if (outro !== s) outro.silenciar(); };
 
   if (!sozinho || !('IntersectionObserver' in window)) return;
 
@@ -37,7 +41,7 @@ export function iniciarVideos() {
       const estado = estados.find((s) => s.video === e.target);
       if (!estado) continue;
       if (e.isIntersecting && !estado.pausadoPeloCliente) estado.tocar();
-      else if (!e.isIntersecting) estado.pausar();
+      else if (!e.isIntersecting) { estado.pausar(); estado.silenciar(); }
     }
   }, { threshold: 0.6 });
   for (const s of estados) olho.observe(s.video);
@@ -53,7 +57,30 @@ function prepararRolo(rolo) {
   video.muted = true; // alguns navegadores só tocam sozinho com muted definido também no JS
   botao.hidden = false;
 
-  const estado = { video, pausadoPeloCliente: false, tocar, pausar };
+  const som = rolo.querySelector('.rolo-som');
+  const estado = { video, pausadoPeloCliente: false, tocar, pausar, silenciar, aoLigarSom: () => {} };
+
+  function mostrarSom() {
+    if (!som) return;
+    som.setAttribute('aria-pressed', String(!video.muted));
+    som.setAttribute('aria-label', `${video.muted ? 'Ligar' : 'Desligar'} o som: ${titulo}`);
+    som.querySelector('use').setAttribute('href', video.muted ? ICONE.mudo : ICONE.som);
+  }
+  function silenciar() { video.muted = true; mostrarSom(); }
+  if (som) {
+    som.hidden = false;
+    som.addEventListener('click', () => {
+      if (video.muted) {
+        estado.aoLigarSom();
+        video.muted = false;
+        estado.pausadoPeloCliente = false;
+        tocar();
+      } else {
+        video.muted = true;
+      }
+      mostrarSom();
+    });
+  }
   let quadro = 0;
 
   function andar() {

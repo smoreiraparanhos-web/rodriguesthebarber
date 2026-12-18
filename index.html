@@ -33,7 +33,7 @@
   <link rel="preload" as="image" href="img/abertura-cena.webp" imagesrcset="img/abertura-cena-480.webp 480w, img/abertura-cena.webp 940w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <!-- comum:recursos -->
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="css/style.css?v=87">
+  <link rel="stylesheet" href="css/style.css?v=88">
   <link rel="modulepreload" href="js/whatsapp.js?v=64">
   <link rel="modulepreload" href="js/horario.js?v=43">
   <link rel="modulepreload" href="js/galeria.js?v=45">
@@ -92,6 +92,8 @@
     <symbol id="i-bigode" viewBox="0 0 24 24"><path d="M12 11c-1.4-1.9-4-2.4-5.5-1.1C5 11.3 4 13.3 2 12.2c.8 2.9 4.4 4.1 7 3.1 1.4-.5 2.4-1.5 3-2.5.6 1 1.6 2 3 2.5 2.6 1 6.2-.2 7-3.1-2 1.1-3-.9-4.5-2.3C16 8.6 13.4 9.1 12 11z"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
     <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8 5h3v14H8zM13 5h3v14h-3z"/></symbol>
+    <symbol id="i-som" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-mudo" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></symbol>
     <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
     <symbol id="i-calendario" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol>
     <symbol id="i-pino" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></symbol>
@@ -480,9 +482,10 @@
           <ul class="filme-notas">
             <li><svg class="ic" aria-hidden="true"><use href="#i-cadeira"/></svg><span><strong>Gravado na casa</strong>Na própria barbearia, com a luz de lá.</span></li>
             <li><svg class="ic" aria-hidden="true"><use href="#i-tesoura"/></svg><span><strong>Do menino ao adulto</strong>Corte infantil, degradê, platinado e barba.</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span><strong>Toca sem som</strong>Dá para assistir até no horário do serviço.</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-som"/></svg><span><strong>Som só se você quiser</strong>Os vídeos começam mudos. No do corte de perto, um toque no alto-falante liga o som.</span></li>
           </ul>
         </div>
+        <div class="rolos">
         <div class="rolo">
           <figure>
             <div class="rolo-tela">
@@ -492,6 +495,18 @@
             </div>
             <figcaption><strong>Quem senta na cadeira</strong></figcaption>
           </figure>
+        </div>
+        <div class="rolo">
+          <figure>
+            <div class="rolo-tela">
+              <video src="video/corte-de-perto.mp4" poster="img/video-corte.webp" width="432" height="768" muted loop playsinline preload="none" controls aria-label="Vídeo: cliente na cadeira mostra o corte de perto, de vários lados. Começa sem som"></video>
+              <button class="rolo-som" type="button" aria-pressed="false" aria-label="Ligar o som: O corte de perto" hidden><svg class="ic" aria-hidden="true"><use href="#i-mudo"/></svg></button>
+              <button class="rolo-botao" type="button" aria-label="Assistir: O corte de perto" hidden><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></button>
+              <span class="rolo-tempo" aria-hidden="true"><span></span></span>
+            </div>
+            <figcaption><strong>O corte de perto</strong></figcaption>
+          </figure>
+        </div>
         </div>
       </div>
     </section>
@@ -759,7 +774,7 @@
   <!-- /comum:rodape -->
 
   <!-- comum:scripts -->
-  <script src="js/main.js?v=68" type="module"></script>
+  <script src="js/main.js?v=69" type="module"></script>
   <!-- /comum:scripts -->
 </body>
 </html>

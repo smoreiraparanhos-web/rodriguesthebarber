@@ -9,7 +9,7 @@ import { iniciarGaleria } from './galeria.js?v=45';
 import { iniciarMapa } from './mapa.js?v=42';
 import { iniciarEfeitos } from './efeitos.js?v=44';
 import { iniciarPrecos } from './precos.js?v=43';
-import { iniciarVideos } from './videos.js?v=2';
+import { iniciarVideos } from './videos.js?v=3';
 
 // confirma ao script do <head> que os módulos carregaram: sem isso, em 3 s ele mostra
 // todo o conteúdo sem animação, para nada ficar escondido se o JavaScript falhar
