@@ -51,6 +51,12 @@ direto, e explique o porquê das decisões técnicas.
 - `js/config.js`: `SUPABASE.reservar: false`. Com isso, cada toque no botão grava só
   serviço, dia e hora (sem nome nem telefone) em `pedidos_site`, via `registrar_pedido`
   (`supabase/pedidos-site.sql`, já aplicado no projeto Supabase `bxajdvsbfnysuqbhroso`).
+- O toque também **segura o horário** para outros visitantes (`pedir_horario`/`horarios_pedidos`, fim de
+  `pedidos-site.sql`), sem trabalho para o Tiago: o mesmo aparelho trocando de horário libera o anterior.
+  O Tiago **não** marca nada no painel (pedido dele: zero trabalho no celular).
+- Durações no modo WhatsApp (`DURACAO_SITE` em `js/agenda.js`): corte+barba+sobrancelha = 30 min (medido);
+  platinado, luzes e Ritual = 90 min provisórios até o Tiago passar o tempo real.
+- Preço só na tabela de serviços: não colocar valores em fluxos novos.
 - Painel (`painel/`): administração e histórico. Aba "Pedidos" mostra os últimos 30 dias.
   Não tem confirmar/recusar, e não é para criar.
 - O projeto Supabase `ximxfdicxakxgmlswqly` é a agenda antiga desativada. Não reativar.

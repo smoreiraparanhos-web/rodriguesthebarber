@@ -10,24 +10,51 @@ import { SUPABASE } from './config.js?v=50';
 
 const ESPERA = 8000; // ms: depois disso, o site desiste e oferece o WhatsApp
 
-const bancoLigado = () => /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SUPABASE.url) && SUPABASE.chave.length > 20;
+export const bancoLigado = () => /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SUPABASE.url) && SUPABASE.chave.length > 20;
 export const agendaOnline = () => bancoLigado() && SUPABASE.reservar === true;
 
 // Histórico do painel (supabase/pedidos-site.sql): no toque em "Agendar pelo WhatsApp", anota
 // serviço, dia e horário pedidos, sem nome nem telefone e sem ocupar horário. Não espera
 // resposta nem mostra erro: o cliente segue para o WhatsApp de qualquer jeito. keepalive deixa
 // o pedido terminar mesmo com a página saindo para o WhatsApp.
-export function registrarPedido({ pedido, servico, data, min }) {
+// O mesmo toque também segura o horário para os próximos visitantes (pedir_horario). Se o banco
+// ainda não tem essa função, cai no registrar_pedido antigo e só anota.
+export function registrarPedido({ pedido, servico, data, min, minutos = 30 }) {
   if (!bancoLigado()) return;
+  const post = (funcao, corpo) => fetch(`${SUPABASE.url}/rest/v1/rpc/${funcao}`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE.chave, 'Content-Type': 'application/json' },
+    body: JSON.stringify(corpo),
+    keepalive: true,
+    cache: 'no-store',
+  });
+  const base = { p_pedido: pedido, p_servico: servico, p_inicio: inicioTexto(data, min) };
   try {
-    fetch(`${SUPABASE.url}/rest/v1/rpc/registrar_pedido`, {
-      method: 'POST',
-      headers: { apikey: SUPABASE.chave, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_pedido: pedido, p_servico: servico, p_inicio: inicioTexto(data, min) }),
-      keepalive: true,
-      cache: 'no-store',
-    }).catch(() => {});
+    post('pedir_horario', { p_aparelho: aparelho(), ...base, p_minutos: minutos })
+      .then((r) => { if (r.status === 404) return post('registrar_pedido', base); })
+      .catch(() => {});
   } catch { /* sem rede ou navegador antigo: o WhatsApp abre do mesmo jeito */ }
+}
+
+// Número sorteado deste navegador: deixa o cliente trocar o próprio pedido sem esconder o horário dele
+// de si mesmo. Não identifica ninguém. Sem armazenamento (aba anônima), vale só para esta visita.
+let aparelhoDaVisita = '';
+export function aparelho() {
+  try {
+    let id = localStorage.getItem('rtb-aparelho');
+    if (!/^[0-9a-f-]{36}$/.test(id || '')) { id = novoPedido(); localStorage.setItem('rtb-aparelho', id); }
+    return id;
+  } catch { return (aparelhoDaVisita ||= novoPedido()); }
+}
+
+// Modo WhatsApp: o que o site esconde, já pedido por outros visitantes ou bloqueado pelo Tiago.
+// Se o banco não responder, devolve vazio e todos os horários ficam à mostra (como antes).
+export async function carregarPedidos() {
+  const [agenda, pedidos] = await Promise.all([
+    chamar('agenda_publica', { p_dias: 15 }).catch(() => null),
+    chamar('horarios_pedidos', { p_aparelho: aparelho() }).catch(() => null),
+  ]);
+  return ocupadosPorDia([...(agenda?.ocupados || []), ...(Array.isArray(pedidos) ? pedidos : [])]);
 }
 
 // erro com mensagem que pode ir para a tela: as do banco (código P0001) foram escritas para o cliente

@@ -85,26 +85,46 @@ test('sem config, a agenda é só WhatsApp e não chama banco nenhum', async () 
   assert.ok(visivel($('agenda-nota')));
 });
 
-test('modo WhatsApp com o banco ligado: o toque em enviar anota o pedido no histórico, sem nome', async () => {
+test('modo WhatsApp com o banco ligado: o toque em enviar segura o horário e anota o pedido, sem nome', async () => {
   SUPABASE.reservar = false;
+  // outro visitante já pediu terça às 15h
+  responder = (f) => (f === 'horarios_pedidos' ? { status: 200, json: [{ inicio: '2026-12-15T15:00:00', fim: '2026-12-15T15:30:00' }] }
+    : { status: 200, json: { ocupados: [], duracoes: {}, expediente: {} } });
   abrirPagina();
   await iniciarAgenda();
-  assert.equal(chamadas.length, 0); // não busca horários ocupados: todos ficam à mostra
+  assert.deepEqual(chamadas.map((c) => c.funcao).sort(), ['agenda_publica', 'horarios_pedidos']);
   assert.ok(visivel($('agenda-enviar')));
   assert.ok($('agenda-form').hidden);
   clicar(servico('Corte do jaca'));
   clicar(dia('2026-12-15'));
+  assert.ok(horasVisiveis().includes('14:00') && !horasVisiveis().includes('15:00'), 'o horário pedido por outro some');
   clicar(hora('14:00'));
+  chamadas.length = 0;
   clicar($('agenda-enviar'));
   clicar($('agenda-enviar')); // tocou de novo: mesmo pedido, o banco não duplica
-  assert.equal(chamadas.length, 2);
-  assert.ok(chamadas.every((c) => c.funcao === 'registrar_pedido'));
-  assert.deepEqual(Object.keys(chamadas[0].corpo).sort(), ['p_inicio', 'p_pedido', 'p_servico']);
-  assert.equal(chamadas[0].corpo.p_servico, 'Corte do jaca');
-  assert.equal(chamadas[0].corpo.p_inicio, '2026-12-15T14:00:00');
-  assert.equal(chamadas[0].corpo.p_pedido, chamadas[1].corpo.p_pedido);
-  // e o link continua sendo a mensagem pronta no WhatsApp
+  await new Promise((r) => setImmediate(r));
+  const pedidos = chamadas.filter((c) => c.funcao === 'pedir_horario');
+  assert.equal(pedidos.length, 2);
+  assert.deepEqual(Object.keys(pedidos[0].corpo).sort(), ['p_aparelho', 'p_inicio', 'p_minutos', 'p_pedido', 'p_servico']);
+  assert.equal(pedidos[0].corpo.p_servico, 'Corte do jaca');
+  assert.equal(pedidos[0].corpo.p_inicio, '2026-12-15T14:00:00');
+  assert.equal(pedidos[0].corpo.p_minutos, 30);
+  assert.equal(pedidos[0].corpo.p_pedido, pedidos[1].corpo.p_pedido);
   assert.match(decodeURIComponent($('agenda-enviar').href), /Serviço: Corte do jaca/);
+});
+
+test('modo WhatsApp: platinado não aparece em horário que não cabe até fechar', async () => {
+  SUPABASE.reservar = false;
+  responder = () => ({ status: 200, json: [] });
+  abrirPagina();
+  await iniciarAgenda();
+  clicar(servico('Platinado'));
+  clicar(dia('2026-12-15'));
+  const horas = horasVisiveis();
+  assert.equal(horas.at(-1), '18:30', 'termina às 20h, quando a casa fecha');
+  clicar(servico('Corte do jaca'));
+  clicar(dia('2026-12-15'));
+  assert.equal(horasVisiveis().at(-1), '19:30');
 });
 
 test('online: some o botão do WhatsApp, aparece o formulário e só horários livres', async () => {
