@@ -401,6 +401,31 @@ test('achar o horário em outro aparelho: WhatsApp e número do pedido juntos de
   await falha(como('anon', null, 'select * from public.achar_tentativas'), /permission denied/);
 });
 
+test('pedido pelo site segura o horário para os outros, e o mesmo aparelho pode trocar', async () => {
+  const pedir = (aparelho, inicio, servico = 'Corte do jaca', minutos = 30) =>
+    como('anon', null, 'select public.pedir_horario($1, $2, $3, $4::timestamp, $5)', [aparelho, randomUUID(), servico, inicio, minutos]);
+  const vistos = (aparelho = null) => como('anon', null, 'select public.horarios_pedidos($1) as h', [aparelho]).then((x) => x.rows[0].h);
+  const joao = randomUUID();
+  const ana = randomUUID();
+  await pedir(joao, '2026-12-17 14:00');
+  let h = await vistos(ana);
+  assert.deepEqual(h.map((x) => [x.inicio, x.fim]), [['2026-12-17T14:00:00', '2026-12-17T14:30:00']]);
+  assert.deepEqual(Object.keys(h[0]).sort(), ['fim', 'inicio'], 'só o horário, sem serviço nem nada do cliente');
+  assert.equal((await vistos(joao)).length, 0, 'quem pediu continua vendo o próprio horário');
+  // João trocou de ideia: o das 14h volta, o das 16h passa a contar
+  await pedir(joao, '2026-12-17 16:00');
+  h = await vistos(ana);
+  assert.deepEqual(h.map((x) => x.inicio), ['2026-12-17T16:00:00']);
+  // serviço longo segura o tempo todo
+  await pedir(ana, '2026-12-18 10:00', 'Platinado', 90);
+  assert.ok((await vistos()).some((x) => x.inicio === '2026-12-18T10:00:00' && x.fim === '2026-12-18T11:30:00'));
+  // o histórico do Tiago guarda os dois pedidos do João
+  const { rows } = await como('authenticated', TIAGO, "select count(*)::int as n from public.pedidos_site where aparelho = $1", [joao]);
+  assert.equal(rows[0].n, 2);
+  await falha(pedir(null, '2026-12-17 15:00'), /Pedido incompleto/);
+  await falha(pedir(joao, '2027-03-01 10:00'), /Dia fora da agenda/);
+});
+
 test('pedido pelo site: fica no histórico do Tiago, sem ocupar horário e sem dado pessoal', async () => {
   const registrar = (pedido, servico, inicio) =>
     como('anon', null, 'select public.registrar_pedido($1, $2, $3::timestamp)', [pedido, servico, inicio]);

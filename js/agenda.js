@@ -33,7 +33,7 @@
 
 import { linkAgendamento, linkRemarcar, linkReservaFeita, precoDoLink } from './whatsapp.js?v=64';
 import { proximosDias, feriado } from './horario.js?v=42';
-import { agendaOnline, carregarAgenda, criarReserva, meusHorarios, desmarcar, remarcar, acharHorario, registrarPedido, novoPedido } from './reserva.js?v=65';
+import { agendaOnline, bancoLigado, carregarPedidos, carregarAgenda, criarReserva, meusHorarios, desmarcar, remarcar, acharHorario, registrarPedido, novoPedido } from './reserva.js?v=66';
 import { arquivoCalendario } from './calendario.js?v=49';
 
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
@@ -41,6 +41,10 @@ const DIAS_NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const QUANTOS_DIAS = 14;
 const INTERVALO = 30; // minutos entre um horário e o próximo
+// Quanto cada serviço ocupa no modo WhatsApp. Corte, barba e sobrancelha juntos cabem em 30 min
+// (medido na casa). Os longos usam 1h30 como margem até o Tiago passar o tempo real:
+// assim o site não oferece platinado às 19h30 com a casa fechando às 20h.
+const DURACAO_SITE = { Platinado: 90, 'Luzes (cabelo até 5 cm)': 90, 'Luzes (cabelo até 10 cm)': 90, 'Ritual Rodrigues': 90 };
 const ANTECEDENCIA = 30; // hoje, o primeiro horário oferecido é daqui a pelo menos 30 minutos
 // a grade de horários é sempre a mesma (9h às 19h30); o que o dia não tem fica riscado,
 // assim o quadro não muda de tamanho ao trocar de dia
@@ -134,7 +138,9 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   // horários deste aparelho: lista (os que vão acontecer), remarcando (o que está mudando),
   // confirmar (pedido à espera do "Sim, desmarcar"), desmarcados (avisos da visita), erro
   const meus = { lista: [], remarcando: null, confirmar: null, ocupado: null, desmarcados: [], erro: null, atual: null };
-  const duracao = () => (online.ativo && online.duracoes[estado.servico]) || INTERVALO;
+  const duracao = () => (online.ativo ? online.duracoes[estado.servico] : DURACAO_SITE[estado.servico]) || INTERVALO;
+  // modo WhatsApp: horários já pedidos por outros visitantes (e bloqueios do Tiago), por dia
+  const jaPedidos = { ocupados: {} };
 
   // ---------- 1. serviço: abas por grupo e, em cada uma, as linhas do cardápio ----------
   const grupos = servicosDaTabela(fonte);
@@ -223,7 +229,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     const dur = duracao();
     // remarcando, o horário antigo do cliente conta como livre (ele pode só andar meia hora)
     const antigo = meus.remarcando;
-    const ocupados = (online.ativo ? online.ocupados[d.data] || [] : [])
+    const ocupados = ((online.ativo ? online.ocupados : jaPedidos.ocupados)[d.data] || [])
       .filter(([a, b]) => !(antigo && antigo.data === d.data && antigo.min === a && antigo.fimMin === b));
     const livres = new Set();
     for (let min = inicio; min + dur <= d.horas.fecha; min += INTERVALO) {
@@ -447,8 +453,21 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     return '';
   }
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && conferirRelogio() === 'passou') irParaFalta('hora');
+    if (document.visibilityState !== 'visible') return;
+    if (conferirRelogio() === 'passou') irParaFalta('hora');
+    else atualizarPedidos();
   });
+  // modo WhatsApp com banco: esconde o que outro visitante acabou de pedir. Não trava nada enquanto
+  // carrega; se o horário escolhido sumir, pede outro.
+  async function atualizarPedidos() {
+    if (agendaOnline() || !bancoLigado()) return;
+    try { jaPedidos.ocupados = await carregarPedidos(); } catch { return; }
+    if (!estado.dia) return;
+    const tinha = estado.hora;
+    escolherDia(estado.dia);
+    atualizar();
+    if (tinha !== null && estado.hora === null) irParaFalta('hora');
+  }
 
   enviar.addEventListener('click', (e) => {
     const relogio = conferirRelogio();
@@ -467,7 +486,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     // anota o pedido no histórico do painel; tocar de novo na mesma escolha não duplica
     const chave = `${estado.servico}|${estado.dia.data}|${estado.hora}`;
     if (!anotados.has(chave)) anotados.set(chave, novoPedido());
-    registrarPedido({ pedido: anotados.get(chave), servico: estado.servico, data: estado.dia.data, min: estado.hora });
+    registrarPedido({ pedido: anotados.get(chave), servico: estado.servico, data: estado.dia.data, min: estado.hora, minutos: duracao() });
   });
   const anotados = new Map();
 
@@ -829,7 +848,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
 
   // Liga o modo online só depois que a agenda do banco chegou. Até lá (ou se não chegar),
   // tudo funciona como antes, pelo WhatsApp.
-  if (!agendaOnline()) return;
+  if (!agendaOnline()) { await atualizarPedidos(); return; }
   // Enquanto a agenda do banco não chega: o texto já fala do jeito online, o botão do WhatsApp some
   // e os horários esperam. Assim ninguém escolhe um horário já ocupado nem sai pelo WhatsApp sem
   // reservar. Se o banco falhar, voltarAoWhatsapp devolve tudo.
