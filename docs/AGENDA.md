@@ -1,5 +1,25 @@
 # Agenda online e painel do Tiago
 
+## Como funciona hoje (desde 18/12/2026): pedido pelo WhatsApp + histórico no painel
+
+O site **não guarda a vaga**. O cliente escolhe serviço, dia e horário em `/agendar` e o WhatsApp
+abre com a mensagem pronta para o Tiago, que confirma na conversa. Motivo: quem chega na barbearia
+ou liga não aparece no banco, então o site podia guardar um horário com a cadeira ocupada.
+
+No mesmo toque, o site anota no banco o serviço, o dia e o horário pedidos (sem nome nem telefone).
+O Tiago vê essa lista no painel, aba **Pedidos**. É só histórico: nada ali ocupa horário nem
+precisa de confirmação.
+
+- Chave: `reservar: false` em `js/config.js`. `true` volta ao modo antigo (abaixo), em que o site
+  reserva sozinho.
+- **Histórico de pedidos:** precisa do `supabase/pedidos-site.sql` aplicado uma vez. No Supabase,
+  **SQL Editor > New query**, cole o arquivo inteiro e clique em **Run**. Pode rodar de novo sem
+  perder nada. Até isso ser feito, o site funciona normalmente e a aba Pedidos só avisa que falta.
+
+O resto deste documento descreve o modo `reservar: true`, que continua pronto e testado.
+
+## Modo antigo: reserva pelo site
+
 O cliente escolhe serviço, dia e horário no site, deixa nome e WhatsApp e o horário fica marcado na
 hora, sem confirmação e sem precisar mandar mensagem. O Tiago recebe um aviso no celular (notificação
 do próprio painel; WhatsApp ou e-mail são opcionais) e vê tudo no painel, em `/painel/`.

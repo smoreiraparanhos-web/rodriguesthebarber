@@ -17,7 +17,7 @@
   <meta name="apple-mobile-web-app-title" content="Agenda">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="painel.css?v=53">
-  <script type="module" src="painel.js?v=52"></script>
+  <script type="module" src="painel.js?v=53"></script>
 </head>
 <body>
   <header class="topo">
@@ -44,6 +44,7 @@
   <main class="tela" id="tela-painel" hidden>
     <nav class="abas" aria-label="Seções do painel">
       <button type="button" class="aba" data-aba="agenda" aria-pressed="true">Agenda</button>
+      <button type="button" class="aba" data-aba="pedidos" aria-pressed="false">Pedidos</button>
       <button type="button" class="aba" data-aba="bloqueios" aria-pressed="false">Folgas</button>
       <button type="button" class="aba" data-aba="servicos" aria-pressed="false">Tempos</button>
     </nav>
@@ -121,6 +122,14 @@
       </form>
 
       <ol class="lista" id="lista-dia"></ol>
+    </section>
+
+    <!-- histórico do que os clientes pediram pelo site (o pedido em si chega no WhatsApp) -->
+    <section class="secao" id="aba-pedidos" aria-labelledby="titulo-pedidos" hidden>
+      <h1 id="titulo-pedidos">Pedidos pelo site</h1>
+      <p class="explica">O que os clientes pediram nos últimos 30 dias, do mais novo para o mais antigo. É só histórico: nada aqui ocupa horário no site. Quem pediu e a confirmação ficam na conversa do WhatsApp.</p>
+      <p class="explica" id="pedidos-vazio" hidden>Nenhum pedido pelo site nos últimos 30 dias.</p>
+      <ol class="lista" id="lista-pedidos"></ol>
     </section>
 
     <!-- folgas, feriados extras, horário de almoço -->

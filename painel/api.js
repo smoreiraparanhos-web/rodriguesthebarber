@@ -7,7 +7,7 @@
 // Quem protege os dados não é este arquivo: é o banco (RLS em supabase/agenda.sql).
 // Mesmo que alguém mexa aqui pelo navegador, sem ser admin o banco não devolve nada.
 
-import { SUPABASE } from '../js/config.js?v=49';
+import { SUPABASE } from '../js/config.js?v=50';
 
 const CHAVE = 'rodrigues-painel-sessao';
 const ESPERA = 10000;
@@ -97,6 +97,9 @@ export const souAdmin = async () => (await rest('admins?select=nome')).length > 
 export const expediente = () => rest('expediente?select=semana,abre,fecha');
 export const duracoes = () => rest('duracoes?select=servico,minutos');
 export const limparAntigos = () => rpc('limpar_antigos');
+// histórico dos pedidos feitos pelo site (supabase/pedidos-site.sql), do mais novo para o mais antigo
+export const pedidosSite = (desde) =>
+  rest(`pedidos_site?select=id,servico,inicio,criado_em&criado_em=gte.${q(desde)}&order=criado_em.desc&limit=200`);
 
 const COLUNAS = 'id,codigo,nome,telefone,servico,inicio,fim,status,origem,criado_em,visto_em,cancelado_por,remarcado_de';
 

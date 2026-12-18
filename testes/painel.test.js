@@ -5,7 +5,7 @@ import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
-import { SUPABASE, AVISOS } from '../js/config.js?v=49';
+import { SUPABASE, AVISOS } from '../js/config.js?v=50';
 
 const PAGINA = await readFile(new URL('../painel/index.html', import.meta.url), 'utf8');
 const SITE = await readFile(new URL('../servicos.html', import.meta.url), 'utf8');
@@ -94,6 +94,10 @@ beforeEach(() => {
       return resposta(204);
     }
     if (tabela === 'bloqueios' && metodo === 'GET') return resposta(200, banco.bloqueios);
+    if (tabela === 'pedidos_site') {
+      return banco.pedidosSite ? resposta(200, banco.pedidosSite)
+        : resposta(404, { code: 'PGRST205', message: "Could not find the table 'public.pedidos_site' in the schema cache" });
+    }
     if (tabela === 'rpc/marcar_pelo_painel') {
       const inicio = corpo.p_inicio;
       const fim = new Date(Date.parse(`${inicio}Z`) + (corpo.p_minutos || 30) * 60000).toISOString().slice(0, 19);
@@ -429,4 +433,33 @@ test('previsão do dia: soma os preços da tabela e avisa quem ficou sem valor',
   assert.equal(previsao([{ servico: 'Corte do jaca' }, { servico: 'Atendimento' }], precos), 'R$ 45 previstos (1 sem valor)');
   assert.equal(previsao([{ servico: 'Atendimento' }], precos), '', 'sem nenhum valor, não mostra conta');
   assert.equal(previsao([], precos), '');
+});
+
+test('aba Pedidos: histórico do site, do mais novo para o mais antigo, na hora de Brasília', async () => {
+  banco.pedidosSite = [
+    { id: 2, servico: 'Corte do jaca', inicio: '2026-12-16T15:00:00', criado_em: '2026-12-14T12:05:00+00:00' },
+    { id: 1, servico: 'Barba aparada', inicio: '2026-12-15T09:30:00', criado_em: '2026-12-13T22:40:00+00:00' },
+  ];
+  await abrir({ logado: true });
+  clicar(document.querySelector('.aba[data-aba="pedidos"]'));
+  await esperar();
+  assert.ok(!$('aba-pedidos').hidden && $('aba-agenda').hidden);
+  const itens = [...$('lista-pedidos').children].map((li) => li.textContent);
+  assert.equal(itens.length, 2);
+  assert.match(itens[0], /15h.*qua, 16\/12.*Corte do jaca.*pedido seg, 14\/12 às 9h05/);
+  assert.match(itens[1], /9h30.*ter, 15\/12.*Barba aparada.*pedido dom, 13\/12 às 19h40/);
+  assert.ok($('pedidos-vazio').hidden);
+  // só lê: nenhum botão de confirmar ou recusar
+  assert.equal($('lista-pedidos').querySelectorAll('button').length, 0);
+  const pedido = pedidos.find((p) => p.caminho.startsWith('/rest/v1/pedidos_site'));
+  assert.match(decodeURIComponent(pedido.caminho), /criado_em=gte\.2026-11-14T13:00:00/);
+});
+
+test('aba Pedidos sem a tabela no banco: explica o que falta, sem erro vermelho', async () => {
+  await abrir({ logado: true });
+  clicar(document.querySelector('.aba[data-aba="pedidos"]'));
+  await esperar();
+  assert.match($('pedidos-vazio').textContent, /ainda não foi ligado/);
+  assert.ok(!$('pedidos-vazio').hidden);
+  assert.ok($('erro-geral').hidden);
 });

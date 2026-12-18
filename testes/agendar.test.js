@@ -7,7 +7,7 @@ import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
-import { SUPABASE } from '../js/config.js?v=48';
+import { SUPABASE } from '../js/config.js?v=50';
 
 const ler = (arquivo) => readFile(new URL(`../${arquivo}`, import.meta.url), 'utf8');
 const PAGINA = await ler('agendar.html');
@@ -115,6 +115,7 @@ test('sem rede: também fica o botão do WhatsApp', async () => {
 test('com a agenda ligada ao banco, a página reserva como a página inicial', async () => {
   SUPABASE.url = 'https://abcdefgh.supabase.co';
   SUPABASE.chave = 'chave-publica-de-teste-bem-comprida';
+  SUPABASE.reservar = true;
   globalThis.fetch = async (url) => {
     buscas.push(String(url));
     if (String(url).includes('/rpc/agenda_publica')) return { ok: true, status: 200, json: async () => ({ ocupados: [], duracoes: {}, expediente: {} }) };
@@ -158,6 +159,7 @@ test('horário e endereço da página batem com os do index.html', () => {
 function ligarBanco(responderAgenda) {
   SUPABASE.url = 'https://abcdefgh.supabase.co';
   SUPABASE.chave = 'chave-publica-de-teste-bem-comprida';
+  SUPABASE.reservar = true;
   globalThis.fetch = async (url) => {
     buscas.push(String(url));
     if (String(url).includes('/rpc/agenda_publica')) return responderAgenda();

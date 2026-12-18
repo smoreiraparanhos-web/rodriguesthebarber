@@ -6,11 +6,29 @@
 //   achar_horario:  em outro aparelho, o WhatsApp e o número curto do pedido devolvem o pedido.
 // Sem biblioteca: são pedidos HTTP simples, e o site continua sem código de terceiros.
 
-import { SUPABASE } from './config.js?v=48';
+import { SUPABASE } from './config.js?v=50';
 
 const ESPERA = 8000; // ms: depois disso, o site desiste e oferece o WhatsApp
 
-export const agendaOnline = () => /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SUPABASE.url) && SUPABASE.chave.length > 20;
+const bancoLigado = () => /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SUPABASE.url) && SUPABASE.chave.length > 20;
+export const agendaOnline = () => bancoLigado() && SUPABASE.reservar === true;
+
+// Histórico do painel (supabase/pedidos-site.sql): no toque em "Agendar pelo WhatsApp", anota
+// serviço, dia e horário pedidos, sem nome nem telefone e sem ocupar horário. Não espera
+// resposta nem mostra erro: o cliente segue para o WhatsApp de qualquer jeito. keepalive deixa
+// o pedido terminar mesmo com a página saindo para o WhatsApp.
+export function registrarPedido({ pedido, servico, data, min }) {
+  if (!bancoLigado()) return;
+  try {
+    fetch(`${SUPABASE.url}/rest/v1/rpc/registrar_pedido`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE.chave, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_pedido: pedido, p_servico: servico, p_inicio: inicioTexto(data, min) }),
+      keepalive: true,
+      cache: 'no-store',
+    }).catch(() => {});
+  } catch { /* sem rede ou navegador antigo: o WhatsApp abre do mesmo jeito */ }
+}
 
 // erro com mensagem que pode ir para a tela: as do banco (código P0001) foram escritas para o cliente
 export class ErroAgenda extends Error {
@@ -66,7 +84,7 @@ export async function carregarAgenda() {
   return { ocupados: ocupadosPorDia(a?.ocupados || []), duracoes: a?.duracoes || {} };
 }
 
-function novoPedido() {
+export function novoPedido() {
   if (crypto.randomUUID) return crypto.randomUUID();
   const b = crypto.getRandomValues(new Uint8Array(16));
   b[6] = (b[6] & 0x0f) | 0x40;

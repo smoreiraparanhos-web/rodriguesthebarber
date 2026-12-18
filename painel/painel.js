@@ -5,9 +5,9 @@
 // Reserva do site já nasce marcada: o Tiago não precisa confirmar nada. O painel só destaca as
 // que ele ainda não viu, e o aviso chega sozinho no celular (função avisar-tiago).
 
-import * as api from './api.js?v=49';
+import * as api from './api.js?v=50';
 import { feriado } from '../js/horario.js?v=42';
-import { ligarAvisos } from './avisos.js?v=49';
+import { ligarAvisos } from './avisos.js?v=50';
 
 const $ = (id) => document.getElementById(id);
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -132,9 +132,10 @@ for (const aba of document.querySelectorAll('.aba')) {
 }
 function abrirAba(nome) {
   for (const a of document.querySelectorAll('.aba')) a.setAttribute('aria-pressed', String(a.dataset.aba === nome));
-  for (const s of ['agenda', 'bloqueios', 'servicos']) $(`aba-${s}`).hidden = s !== nome;
+  for (const s of ['agenda', 'pedidos', 'bloqueios', 'servicos']) $(`aba-${s}`).hidden = s !== nome;
   erroEm($('erro-geral'), '');
   if (nome === 'agenda') carregarDia().catch(tratar);
+  if (nome === 'pedidos') carregarPedidos().catch(tratar);
   if (nome === 'bloqueios') carregarBloqueios().catch(tratar);
   if (nome === 'servicos') mostrarServicos();
 }
@@ -523,6 +524,40 @@ $('form-marcar').addEventListener('submit', (e) => {
 
 // ---------- folgas e bloqueios ----------
 // o dia começa vazio de propósito: um toque sem querer em Bloquear não fecha a agenda de hoje
+// ---------- pedidos pelo site (só histórico) ----------
+// "pedido qui, 18/12 às 14h05", na hora de Brasília
+const quandoPediu = (criado) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date(criado)).map((x) => [x.type, x.value]));
+  return `pedido ${dataCurta(`${p.year}-${p.month}-${p.day}`)} às ${horaTexto(Number(p.hour) * 60 + Number(p.minute))}`;
+};
+async function carregarPedidos() {
+  let lista;
+  try {
+    lista = await api.pedidosSite(new Date(Date.now() - 30 * 864e5).toISOString());
+  } catch (falha) {
+    // tabela ainda não criada no banco (supabase/pedidos-site.sql não foi aplicado)
+    if (/pedidos_site|schema cache|404/i.test(falha.message)) {
+      $('lista-pedidos').replaceChildren();
+      erroEm($('pedidos-vazio'), 'O histórico ainda não foi ligado no banco. Veja docs/AGENDA.md, parte "Histórico de pedidos".');
+      return;
+    }
+    throw falha;
+  }
+  erroEm($('pedidos-vazio'), lista.length ? '' : 'Nenhum pedido pelo site nos últimos 30 dias.');
+  $('lista-pedidos').replaceChildren(...lista.map((p) => {
+    const li = criar('li', 'item pedido');
+    const dia = p.inicio.slice(0, 10);
+    const hora = criar('div', 'item-hora');
+    hora.append(criar('strong', '', horaDe(p.inicio)), criar('small', '', dataCurta(dia)));
+    const corpo = criar('div', 'item-corpo');
+    corpo.append(criar('p', 'item-servico', p.servico), criar('p', 'item-selos', quandoPediu(p.criado_em)));
+    li.append(hora, corpo);
+    return li;
+  }));
+}
+
 const formBloq = $('form-bloquear');
 formBloq.elements.inteiro.addEventListener('change', () => { $('horas-bloqueio').hidden = formBloq.elements.inteiro.checked; });
 

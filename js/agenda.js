@@ -26,12 +26,14 @@
 //  - não vai poder ir: no começo da agenda (e no comprovante) aparece o horário marcado neste
 //    aparelho, com Remarcar e Desmarcar. O banco muda na hora (o horário antigo volta para o
 //    site e o painel mostra o que o cliente fez) e o Tiago recebe o aviso sozinho;
+//  - modo WhatsApp com o banco configurado: o toque em enviar anota serviço, dia e horário no
+//    histórico do painel (aba Pedidos), sem ocupar horário e sem nome ou telefone;
 //  - trocou de celular ou de navegador: "Já marcou? Achar meu horário", embaixo dos serviços, traz
 //    o horário de volta com o WhatsApp e o número do pedido.
 
 import { linkAgendamento, linkRemarcar, linkReservaFeita, precoDoLink } from './whatsapp.js?v=64';
 import { proximosDias, feriado } from './horario.js?v=42';
-import { agendaOnline, carregarAgenda, criarReserva, meusHorarios, desmarcar, remarcar, acharHorario } from './reserva.js?v=64';
+import { agendaOnline, carregarAgenda, criarReserva, meusHorarios, desmarcar, remarcar, acharHorario, registrarPedido, novoPedido } from './reserva.js?v=65';
 import { arquivoCalendario } from './calendario.js?v=49';
 
 const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
@@ -435,7 +437,12 @@ export async function iniciarAgenda({ fonte = document } = {}) {
       return;
     }
     guardarUltimo(estado.servico);
+    // anota o pedido no histórico do painel; tocar de novo na mesma escolha não duplica
+    const chave = `${estado.servico}|${estado.dia.data}|${estado.hora}`;
+    if (!anotados.has(chave)) anotados.set(chave, novoPedido());
+    registrarPedido({ pedido: anotados.get(chave), servico: estado.servico, data: estado.dia.data, min: estado.hora });
   });
+  const anotados = new Map();
 
   // ---------- reserva online ----------
   const form = $('agenda-form');

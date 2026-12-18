@@ -38,6 +38,9 @@ before(async () => {
   await db.exec(await readFile(new URL('../supabase/agenda.sql', import.meta.url), 'utf8'));
   // rodar de novo não pode quebrar nem apagar nada
   await db.exec(await readFile(new URL('../supabase/agenda.sql', import.meta.url), 'utf8'));
+  // histórico dos pedidos do site: também pode rodar duas vezes
+  await db.exec(await readFile(new URL('../supabase/pedidos-site.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../supabase/pedidos-site.sql', import.meta.url), 'utf8'));
   await db.exec(`
     create or replace function public.agora_local() returns timestamp language sql stable as $$ select '${AGORA}'::timestamp $$;
     insert into auth.users values ('${TIAGO}'), ('${ESTRANHO}');
@@ -396,4 +399,28 @@ test('achar o horário em outro aparelho: WhatsApp e número do pedido juntos de
   assert.ok((await achar('51955550032', outro.codigo)).pedido);
   // a tabela de tentativas não é visível para o site
   await falha(como('anon', null, 'select * from public.achar_tentativas'), /permission denied/);
+});
+
+test('pedido pelo site: fica no histórico do Tiago, sem ocupar horário e sem dado pessoal', async () => {
+  const registrar = (pedido, servico, inicio) =>
+    como('anon', null, 'select public.registrar_pedido($1, $2, $3::timestamp)', [pedido, servico, inicio]);
+  const pedido = randomUUID();
+  await registrar(pedido, 'Corte degradê (na 0 ou na 1)', '2026-12-16 15:00');
+  await registrar(pedido, 'Corte degradê (na 0 ou na 1)', '2026-12-16 15:00'); // tocou duas vezes
+  const { rows } = await como('authenticated', TIAGO, 'select servico, inicio from public.pedidos_site where pedido = $1', [pedido]);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].servico, 'Corte degradê (na 0 ou na 1)');
+  // o horário continua livre para o site
+  const livre = await como('anon', null, 'select public.agenda_publica(14) as a').then((x) => x.rows[0].a);
+  assert.ok(!livre.ocupados.some((o) => o.inicio.startsWith('2026-12-16T15:00')));
+  // visitante não lê o histórico; outro usuário logado não vê nada
+  await falha(como('anon', null, 'select * from public.pedidos_site'), /permission denied/);
+  const estranho = await como('authenticated', ESTRANHO, 'select * from public.pedidos_site');
+  assert.equal(estranho.rows.length, 0);
+  // dia muito no passado ou longe demais, ou serviço vazio: recusado
+  await falha(registrar(randomUUID(), 'Corte', '2026-12-01 10:00'), /Dia fora da agenda/);
+  await falha(registrar(randomUUID(), 'Corte', '2027-03-01 10:00'), /Dia fora da agenda/);
+  await falha(registrar(randomUUID(), '  ', '2026-12-16 10:00'), /Pedido incompleto/);
+  // o visitante não escreve direto na tabela
+  await falha(como('anon', null, "insert into public.pedidos_site (pedido, servico, inicio) values (gen_random_uuid(), 'x', '2026-12-16 10:00')"), /permission denied/);
 });
