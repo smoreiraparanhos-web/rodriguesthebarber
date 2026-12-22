@@ -31,8 +31,8 @@
 //  - trocou de celular ou de navegador: "Já marcou? Achar meu horário", embaixo dos serviços, traz
 //    o horário de volta com o WhatsApp e o número do pedido.
 
-import { linkAgendamento, linkRemarcar, linkReservaFeita, precoDoLink } from './whatsapp.js?v=64';
-import { proximosDias, feriado } from './horario.js?v=42';
+import { linkAgendamento, linkMudarPedido, linkRemarcar, linkReservaFeita, precoDoLink } from './whatsapp.js?v=65';
+import { proximosDias, feriado } from './horario.js?v=44';
 import { agendaOnline, bancoLigado, carregarPedidos, carregarAgenda, criarReserva, meusHorarios, desmarcar, remarcar, acharHorario, registrarPedido, novoPedido } from './reserva.js?v=66';
 import { arquivoCalendario } from './calendario.js?v=49';
 
@@ -72,6 +72,15 @@ const lerPedidos = () => {
   } catch { return []; }
 };
 const guardarPedidos = (lista) => { try { localStorage.setItem(CHAVE_PEDIDOS, JSON.stringify(lista.slice(-10))); } catch { /* segue sem lembrar */ } };
+// modo WhatsApp: o último horário pedido, só neste aparelho (veja privacidade.html#ultimo-servico)
+const CHAVE_WHATS = 'rodrigues-pedido-whatsapp';
+const lerPedidoWhats = () => {
+  try {
+    const p = JSON.parse(localStorage.getItem(CHAVE_WHATS));
+    return p && typeof p.servico === 'string' && /^\d{4}-\d\d-\d\d$/.test(p.data) && Number.isInteger(p.min) && Number.isInteger(p.fimMin) ? p : null;
+  } catch { return null; }
+};
+const guardarPedidoWhats = (p) => { try { localStorage.setItem(CHAVE_WHATS, JSON.stringify(p)); } catch { /* segue sem lembrar */ } };
 const telefoneTexto = (t) => `(${t.slice(0, 2)}) ${t.slice(2, -4)}-${t.slice(-4)}`;
 
 const criar = (tag, classe, texto = '') => Object.assign(document.createElement(tag), { className: classe, textContent: texto });
@@ -104,15 +113,38 @@ function servicosDaTabela(fonte) {
   return grupos.filter((g) => g.servicos.length);
 }
 
-// linha do cardápio: marcador, nome com detalhe, pontilhado e preço
-function linhaServico({ servico, preco }) {
+// cartão do serviço: foto (ou ícone), nome com detalhe, preço e o convite para reservar
+// Foto da galeria só onde a legenda dela diz que é aquele serviço (veja index.html). Os outros
+// ficam com o ícone do grupo até o Tiago mandar a foto certa. Nenhuma foto de criança aqui.
+const FOTOS = {
+  'Corte degradê (na 0 ou na 1)': 'degrade-depois',
+  'Low, mid ou high fade': 'corte-11',
+  'Skin fade navalhado': 'corte-14',
+  'Barba aparada': 'corte-09',
+  Platinado: 'platinado-depois',
+};
+const ICONE_GRUPO = { Cortes: 'tesoura', 'Barba e alinhamento': 'navalha', 'Pigmentação': 'pigmento', 'Luzes e cor': 'luz', Completo: 'cadeira' };
+function fotoServico(servico, grupo) {
+  const caixa = criar('span', 'linha-foto');
+  if (FOTOS[servico]) {
+    const img = document.createElement('img');
+    Object.assign(img, { alt: '', width: 480, height: 600, loading: 'lazy', decoding: 'async' });
+    img.src = `img/${FOTOS[servico]}-480.webp`;
+    caixa.append(img);
+  } else {
+    caixa.append(icone(ICONE_GRUPO[grupo] || 'tesoura'));
+  }
+  return caixa;
+}
+
+function linhaServico({ servico, preco }, grupo) {
   const b = criar('button', 'linha-servico');
   b.type = 'button';
   b.dataset.servico = servico;
   b.setAttribute('aria-pressed', 'false');
   const nome = criar('span', 'linha-nome', nomeCurto(servico));
   if (detalhe(servico)) nome.append(criar('small', '', detalhe(servico)));
-  b.append(criar('span', 'linha-marca'), nome, criar('span', 'linha-pontos'), criar('span', 'linha-preco', preco));
+  b.append(fotoServico(servico, grupo), nome, criar('span', 'linha-preco', preco), criar('span', 'linha-reservar', 'Reservar'));
   b.setAttribute('aria-label', preco ? `${servico}, ${preco}` : servico);
   return b;
 }
@@ -129,9 +161,10 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   const mes = $('agenda-mes');
   const enviar = $('agenda-enviar');
   const enviarTxt = $('agenda-enviar-txt');
+  const escolhido = $('bloco-escolhido');
   const res = { servico: $('res-servico'), dia: $('res-dia'), hora: $('res-hora'), valor: $('res-valor') };
 
-  const estado = { servico: '', dia: null, hora: null };
+  const estado = { servico: '', dia: null, hora: null, pagamento: '' };
   // modo online: ocupados por dia ({ 'AAAA-MM-DD': [[início, fim], ...] } em minutos) e duração de cada serviço
   // carregando: a agenda do banco ainda não chegou; nenhum horário aparece para não oferecer um que já está ocupado
   const online = { ativo: false, carregando: false, ocupados: {}, duracoes: {} };
@@ -151,7 +184,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     painel.id = `agenda-painel-${i}`;
     painel.setAttribute('role', 'group');
     painel.setAttribute('aria-label', grupo);
-    for (const s of servicos) painel.append(linhaServico(s));
+    for (const s of servicos) painel.append(linhaServico(s, grupo));
     caixaServicos.append(painel);
     return painel;
   });
@@ -310,19 +343,31 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     reservarBtn.setAttribute('aria-disabled', String(!!faltando));
     reservarBtn.classList.toggle('pronto', !faltando);
     atualizarSeguir();
+    // o serviço da vez, no alto da reserva
+    if (escolhido.dataset.servico !== estado.servico) {
+      escolhido.dataset.servico = estado.servico;
+      const nome = criar('p', 'escolhido-nome', nomeCurto(estado.servico));
+      if (detalhe(estado.servico)) nome.append(criar('small', '', detalhe(estado.servico)));
+      $('escolhido-serv').replaceChildren(...(estado.servico
+        ? [fotoServico(estado.servico, grupos[grupoDe.get(estado.servico)]?.grupo), nome, criar('span', 'linha-preco', preco)] : []));
+    }
     enviar.href = linkAgendamento({
       servico: estado.servico,
       preco,
       dia: estado.dia ? diaNaMensagem(estado.dia) : '',
       horario: estado.hora != null ? horaTexto(estado.hora) : '',
+      pagamento: estado.pagamento,
     });
   }
 
   // ---------- uma etapa de cada vez ----------
   // Cada bloco diz em data-etapa a(s) etapa(s) em que aparece; os outros saem da tela (classe
-  // "fora"). Trocar de etapa entra no histórico do navegador: o voltar do celular volta uma etapa.
+  // "fora"). Horário e confirmar são a mesma tela: ao escolher o horário, o pagamento e o resumo
+  // aparecem embaixo do dia e da hora, que continuam à vista para trocar. Por isso as duas ocupam
+  // um lugar só no histórico do navegador: o voltar do celular leva de volta aos serviços.
   const ETAPAS = ['servico', 'horario', 'confirmar'];
-  const ANTERIOR = { horario: 'servico', confirmar: 'horario' };
+  const ANTERIOR = { horario: 'servico', confirmar: 'servico' };
+  const MESMA_TELA = ['horario', 'confirmar'];
   const botoesPasso = [...agenda.querySelectorAll('.agenda-passo')];
   const seguir = $('agenda-seguir');
   const voltar = $('agenda-voltar');
@@ -341,6 +386,8 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   function mostrarPasso(p, { noHistorico = 'empilhar', focar = true } = {}) {
     if (!podeIr(p)) p = meus.remarcando ? 'horario' : etapaDaFalta();
     const mudou = p !== passo;
+    const mesmaTela = mudou && MESMA_TELA.includes(p) && MESMA_TELA.includes(passo);
+    if (mesmaTela && noHistorico === 'empilhar') noHistorico = 'trocar';
     passo = p;
     agenda.dataset.passo = p;
     for (const el of agenda.querySelectorAll('[data-etapa]')) {
@@ -355,7 +402,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
       if (i === atual) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
       b.disabled = p === 'feito' || i === atual || !podeIr(b.dataset.ir);
     }
-    voltar.hidden = !ANTERIOR[p] || (p === 'horario' && !!meus.remarcando);
+    voltar.hidden = !ANTERIOR[p] || !!meus.remarcando;
     atualizarSeguir();
     if (mudou && noHistorico !== 'nada' && historico?.pushState) {
       if (noHistorico === 'empilhar') { historico.pushState({ agendaPasso: p }, ''); empilhados++; }
@@ -364,6 +411,15 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     if (mudou && focar) {
       // a etapa nova começa do alto da agenda, com o foco no título dela (leitor de tela e teclado)
       const r = agenda.getBoundingClientRect();
+      if (mesmaTela) {
+        // só desce até o que acabou de aparecer (ou volta ao dia), sem perder a escolha de vista
+        const bloco = p === 'horario' ? $('bloco-dia') : pagar.hidden ? $('agenda-resumo') : pagar;
+        bloco.scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' });
+        const titulo = bloco.querySelector('.agenda-titulo');
+        if (!titulo.hasAttribute('tabindex')) titulo.tabIndex = -1;
+        titulo.focus({ preventScroll: true });
+        return;
+      }
       if (r.top < 0 || r.top > innerHeight * 0.45) agenda.scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' });
       const alvo = p === 'feito' ? feito : agenda.querySelector(`[data-etapa~="${p}"]:not(.fora):not([hidden]) .agenda-titulo, [data-etapa~="${p}"]:not(.fora):not([hidden]).agenda-meus .meus-titulo`);
       if (alvo) { if (!alvo.hasAttribute('tabindex')) alvo.tabIndex = -1; alvo.focus({ preventScroll: true }); }
@@ -386,6 +442,8 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     if (b && !b.disabled) mostrarPasso(b.dataset.ir);
   });
   // voltar do celular (ou do navegador): volta uma etapa
+  // quem leva a tela até a etapa é mostrarPasso; sem isto o navegador a devolve a um ponto antigo
+  if (historico) historico.scrollRestoration = 'manual';
   window.addEventListener('popstate', (e) => {
     const p = e.state?.agendaPasso;
     if (!p) return;
@@ -417,6 +475,16 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     bloco.classList.add('chamar');
   }
 
+  // como vai pagar: só um aviso para a barbearia, nada é cobrado pelo site
+  const pagar = $('bloco-pagar');
+  pagar.addEventListener('click', (e) => {
+    const b = e.target.closest('.pagar-opcao');
+    if (!b) return;
+    estado.pagamento = b.dataset.pagamento;
+    for (const o of pagar.querySelectorAll('.pagar-opcao')) o.setAttribute('aria-pressed', String(o === b));
+    atualizar();
+  });
+
   agenda.addEventListener('click', (e) => {
     const s = e.target.closest('.linha-servico');
     if (s) {
@@ -430,7 +498,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
       return;
     }
     const d = e.target.closest('.dia-opcao');
-    if (d && !d.disabled) { escolherDia(dias.find((x) => x.data === d.dataset.data)); novaTentativa(); atualizar(); irPara('bloco-hora'); return; }
+    if (d && !d.disabled) { escolherDia(dias.find((x) => x.data === d.dataset.data)); novaTentativa(); atualizar(); if (falta() && passo === 'confirmar') mostrarPasso('horario', { focar: false }); irPara('bloco-hora'); return; }
     const h = e.target.closest('.hora-opcao');
     if (h && !h.disabled) { estado.hora = Number(h.dataset.min); novaTentativa(); atualizar(); if (!falta()) mostrarPasso('confirmar'); }
   });
@@ -487,8 +555,27 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     const chave = `${estado.servico}|${estado.dia.data}|${estado.hora}`;
     if (!anotados.has(chave)) anotados.set(chave, novoPedido());
     registrarPedido({ pedido: anotados.get(chave), servico: estado.servico, data: estado.dia.data, min: estado.hora, minutos: duracao() });
+    guardarPedidoWhats({ servico: estado.servico, data: estado.dia.data, min: estado.hora, fimMin: estado.hora + duracao() });
+    mostrarPedidoWhats();
+    $('agenda-nota').textContent = 'Já enviou no WhatsApp? A barbearia confirma por lá. Se a conversa não abriu, toque de novo.';
   });
   const anotados = new Map();
+
+  // modo WhatsApp: o horário que este aparelho pediu fica à vista no começo, até passar.
+  // O site não sabe se a barbearia confirmou, então só diz que foi pedido.
+  function mostrarPedidoWhats() {
+    const caixa = $('agenda-pedido');
+    const p = agendaOnline() ? null : lerPedidoWhats();
+    const d = p && dias.find((x) => x.data === p.data);
+    const passou = d?.hoje && (!d.horas || p.fimMin <= d.horas.abre);
+    caixa.hidden = !d || passou || !precos.has(p.servico);
+    if (caixa.hidden) return;
+    const quandoPedido = { servico: p.servico, dia: diaNaMensagem(d), horario: horaTexto(p.min) };
+    $('pedido-servico').textContent = nomeCurto(p.servico);
+    $('pedido-quando').textContent = `${quandoPedido.dia} às ${quandoPedido.horario}`;
+    $('pedido-mudar').href = linkMudarPedido(quandoPedido);
+  }
+
 
   // ---------- reserva online ----------
   const form = $('agenda-form');
@@ -516,6 +603,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     online.ativo = false;
     form.hidden = true;
     enviar.hidden = false;
+    pagar.hidden = false;
     $('agenda-nota').hidden = false;
     $('agenda-nota-online').hidden = true;
     $('agenda-achar').hidden = true;
@@ -844,6 +932,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   agenda.hidden = false;
   $('agendar-direto')?.setAttribute('hidden', '');
   atualizar();
+  mostrarPedidoWhats();
   mostrarPasso(veioComServico ? 'horario' : 'servico', { noHistorico: 'trocar', focar: false });
 
   // Liga o modo online só depois que a agenda do banco chegou. Até lá (ou se não chegar),
@@ -856,6 +945,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   const textoWhatsapp = texto?.textContent || '';
   if (texto?.dataset.online) texto.textContent = texto.dataset.online;
   enviar.hidden = true;
+  pagar.hidden = true;
   online.carregando = true;
   agenda.setAttribute('aria-busy', 'true');
   if (estado.dia) escolherDia(estado.dia);

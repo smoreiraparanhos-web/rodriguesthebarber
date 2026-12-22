@@ -30,10 +30,11 @@ export function precoDoLink(link) {
 //   💰 Valor: R$ 180
 //   📅 Dia: sábado, 5/12
 //   🕐 Horário: 14h30
+//   💳 Pagamento: Pix (só se o cliente disser)
 //
 //   Esse horário está livre?
 // Cada linha só entra se tiver valor; sem nenhuma, a mensagem fica em uma linha só.
-export function mensagemAgendamento({ servico = '', preco = '', dia = '', horario = '' } = {}) {
+export function mensagemAgendamento({ servico = '', preco = '', dia = '', horario = '', pagamento = '' } = {}) {
   const nome = limpar(servico);
   const valor = limpar(preco);
   const detalhes = [
@@ -41,6 +42,7 @@ export function mensagemAgendamento({ servico = '', preco = '', dia = '', horari
     nome && valor && `💰 Valor: ${valor}`,
     limpar(dia) && `📅 Dia: ${limpar(dia)}`,
     limpar(horario) && `🕐 Horário: ${limpar(horario)}`,
+    limpar(horario) && limpar(pagamento) && `💳 Pagamento: ${limpar(pagamento)}`,
   ].filter(Boolean);
   return detalhes.length
     ? `${ABERTURA}\n\n${detalhes.join('\n')}\n\n${limpar(horario) ? PERGUNTA_HORA : PERGUNTA}`
@@ -73,6 +75,8 @@ function linkComPedido(abertura, { codigo, servico = '', dia = '', horario = '',
   const texto = `${abertura}\n\n${linhas.join('\n')}`;
   return `https://api.whatsapp.com/send?phone=${NUMERO_WHATSAPP}&text=${encodeURIComponent(texto)}`;
 }
+
+export const linkMudarPedido = (dados) => linkComPedido('Olá! 👋 Pedi um horário pelo site e preciso remarcar ou cancelar.', dados);
 
 export const linkRemarcar = (dados) => linkComPedido('Olá! 👋 Marquei pelo site e preciso remarcar ou cancelar.', dados);
 

@@ -11,6 +11,14 @@
 /* título, agenda e rodapé na mesma coluna central, da largura da agenda */
 .pagina-agendar .agendar > * { width: 100%; max-width: 44rem; justify-self: center; }
 .pagina-agendar .cabeca { margin-bottom: 0; }
+/* a casa: foto, nota e se está aberta. Sai de cena quando a reserva começa. */
+.casa-foto { display: block; width: 100%; height: auto; aspect-ratio: 16 / 8; object-fit: cover; object-position: 60% 60%; border-radius: var(--raio); }
+.casa-linha { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; margin: .9rem 0 .8rem; font-size: 1rem; }
+.casa-nota { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; color: var(--texto); text-decoration: none; }
+.casa-nota .ic, .casa-nota strong { color: var(--ouro-claro); }
+.casa-aberto { display: inline-flex; align-items: center; min-height: 44px; color: var(--cinza); }
+.casa-aberto.aberto-agora { color: #9fd0a6; }
+.pagina-agendar .agendar:has(.agenda[data-passo]:not([data-passo="servico"], [hidden])) .casa { display: none; }
 .pagina-agendar .cabeca-texto { font-size: 1.12rem; }
 .pagina-agendar .agendar-direto { min-height: 64px; }
 
@@ -130,21 +138,19 @@
 .agenda-mes::first-letter { text-transform: uppercase; }
 
 /* abas por grupo */
+/* uma fileira que desliza para o lado, indo até a borda da caixa */
 .agenda-filtros {
-  gap: .4rem;
-  margin: 0 0 .5rem;
-  padding-bottom: .15rem;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr)); /* três por fileira; a última se estica para não sobrar buraco */
+  display: flex;
+  gap: .5rem;
+  margin: 0 calc(-1 * clamp(1.2rem, 3vw, 1.8rem)) 1rem;
+  padding: 2px clamp(1.2rem, 3vw, 1.8rem);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.agenda-filtro { grid-column: span 2; }
-.agenda-filtro:nth-child(3n+1):nth-last-child(2),
-.agenda-filtro:nth-child(3n+1):nth-last-child(2) + .agenda-filtro { grid-column: span 3; }
-.agenda-filtro:nth-child(3n+1):last-child { grid-column: 1 / -1; }
+.agenda-filtros::-webkit-scrollbar { display: none; }
 .agenda-filtro {
-  min-width: 0;
-  min-height: 38px;
-  padding: .45rem .3rem;
+  flex: 1 0 auto;
+  padding: .45rem 1rem;
   white-space: nowrap;
   border: 1px solid rgba(201, 162, 74, .38);
   border-radius: var(--raio);
@@ -154,41 +160,32 @@
 }
 
 .agenda-filtro[aria-pressed="true"] { border-color: transparent; background: var(--folha); background-size: 200% 100%; color: var(--preto); }
-/* painéis empilhados na mesma célula: a altura é a do maior e trocar de aba não empurra nada */
-.agenda-servicos { display: grid; }
-.agenda-painel {
-  grid-area: 1 / 1;
-  display: grid;
-  align-content: start;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity .25s var(--sair), visibility 0s .25s;
-}
-.agenda-painel.ativo { opacity: 1; visibility: visible; transition: opacity .25s var(--sair), visibility 0s; }
-/* linha do cardápio: marcador, nome, pontilhado, preço */
+/* um grupo por vez; os outros saem da tela para não deixar um vão embaixo do grupo curto */
+.agenda-painel { display: none; gap: .7rem; }
+.agenda-painel.ativo { display: grid; }
+@media (prefers-reduced-motion: no-preference) { .agenda-painel.ativo { animation: etapa-entra .25s var(--sair); } }
+/* cartão do serviço: foto, nome, preço e Reservar. O cartão inteiro é o botão. */
 .linha-servico {
   display: grid;
-  grid-template-columns: auto auto 1fr auto;
+  grid-template: "foto nome nome" 1fr "foto preco reservar" auto / 84px minmax(0, 1fr) auto;
   align-items: center;
-  gap: .7rem;
-  min-height: 52px;
-  padding: .55rem .4rem;
-  border: 0;
-  border-bottom: 1px solid rgba(201, 162, 74, .16);
-  background: none;
+  gap: .5rem 1rem;
+  padding: .7rem;
+  border: 1px solid rgba(201, 162, 74, .26);
+  border-radius: var(--raio);
+  background: rgba(0, 0, 0, .34);
   color: var(--branco);
   text-align: left;
-  transition: background-color .2s;
 }
-
-.linha-marca { width: 20px; height: 20px; border: 1.5px solid rgba(201, 162, 74, .6); border-radius: 50%; transition: border-color .2s, box-shadow .2s; }
-.linha-nome { font-weight: 600; font-size: .98rem; line-height: 1.25; }
-.linha-nome small { display: block; color: var(--cinza); font-size: .85rem; font-weight: 500; }
-.linha-pontos { align-self: end; margin-bottom: .45rem; border-bottom: 1px dotted rgba(201, 162, 74, .45); }
-.linha-preco { font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 700; color: var(--ouro-claro); white-space: nowrap; }
-.linha-servico[aria-pressed="true"] { background: linear-gradient(90deg, rgba(201, 162, 74, .16), rgba(201, 162, 74, .03)); }
-.linha-servico[aria-pressed="true"] .linha-marca { border-color: var(--ouro-claro); box-shadow: inset 0 0 0 4px #14100b, inset 0 0 0 10px var(--ouro-claro); }
-.linha-servico[aria-pressed="true"] .linha-nome { color: var(--ouro-claro); }
+.linha-foto { grid-area: foto; display: grid; place-items: center; width: 84px; height: 96px; overflow: hidden; border-radius: 2px; background: linear-gradient(160deg, #3a2a14, #17110a); color: var(--ouro-claro); }
+.linha-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; }
+.linha-foto .ic { width: 2.4rem; height: 2.4rem; }
+.linha-nome { grid-area: nome; align-self: end; font-weight: 600; font-size: 1.12rem; line-height: 1.25; }
+.linha-nome small, .escolhido-nome small { display: block; color: var(--cinza); font-size: .88rem; font-weight: 500; }
+.linha-preco { grid-area: preco; font-family: var(--display); font-weight: 700; font-size: 1.2rem; color: var(--ouro-claro); white-space: nowrap; }
+.linha-reservar { grid-area: reservar; display: grid; place-items: center; min-height: 42px; padding: 0 1.1rem; border: 1px solid var(--ouro); border-radius: var(--raio); color: var(--ouro-claro); font-weight: 600; }
+.linha-servico[aria-pressed="true"] { border-color: var(--ouro); background: linear-gradient(90deg, rgba(201, 162, 74, .18), rgba(201, 162, 74, .04)); }
+.linha-servico[aria-pressed="true"] .linha-reservar { border-color: transparent; background: var(--folha); color: var(--preto); }
 .agenda-ultimo { display: flex; align-items: center; gap: .45rem; margin: -.3rem 0 .7rem; color: var(--cinza); font-size: .85rem; }
 .agenda-ultimo .ic { color: var(--ouro); }
 
@@ -261,6 +258,23 @@
 }
 .agenda-tolerancia strong { color: var(--ouro-claro); }
 .agenda-tolerancia .ic { flex: none; margin-top: .1rem; color: var(--ouro-claro); }
+
+/* o serviço da vez, no alto da reserva */
+.agenda-escolhido { padding: clamp(1.2rem, 3vw, 1.8rem) clamp(1.2rem, 3vw, 1.8rem) 0; }
+.escolhido-serv { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: .6rem; border: 1px solid var(--linha); border-radius: var(--raio); background: rgba(0, 0, 0, .34); }
+.escolhido-serv .linha-foto { grid-area: auto; width: 64px; height: 68px; }
+.escolhido-serv .linha-preco { grid-area: auto; padding-right: .4rem; }
+.escolhido-nome { margin: 0; font-weight: 600; font-size: 1.12rem; line-height: 1.25; color: var(--branco); }
+
+/* como vai pagar */
+.agenda-bloco-pagar[hidden] { display: none; }
+.pagar-opcoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.pagar-opcao { display: grid; justify-items: center; align-content: center; gap: .45rem; min-height: 88px; padding: .5rem; border: 1px solid rgba(201, 162, 74, .36); border-radius: var(--raio); background: rgba(0, 0, 0, .35); color: var(--branco); font: 600 1rem/1.1 var(--sans); cursor: pointer; }
+.pagar-opcao .ic { width: 1.7rem; height: 1.7rem; color: var(--ouro-claro); }
+.pagar-opcao[aria-pressed="true"] { border-color: transparent; background: var(--folha); color: var(--preto); }
+.pagar-opcao[aria-pressed="true"] .ic { color: inherit; }
+.pagar-opcao:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 2px; }
+.pagar-nota { margin: .8rem 0 0; color: var(--cinza); font-size: .95rem; }
 
 /* 3. confirmar: o que foi escolhido, cada linha com seu "Trocar", e o nome por último */
 .agenda-resumo {
@@ -389,7 +403,7 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 .feito-mudar p { flex-basis: 100%; margin: 0; color: var(--cinza); font-size: .88rem; }
 
 /* o horário que este aparelho marcou: fica no topo da agenda, com Remarcar e Desmarcar */
-.agenda-meus {
+.agenda-meus, .agenda-pedido {
   display: grid;
   gap: .7rem;
   padding: clamp(1rem, 2.2vw, 1.4rem) clamp(1.2rem, 2.4vw, 1.7rem);
@@ -397,8 +411,10 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
   background: linear-gradient(90deg, rgba(201, 162, 74, .12), rgba(201, 162, 74, .03));
   scroll-margin-top: 90px;
 }
-.agenda-meus[hidden] { display: none; }
+.agenda-meus[hidden], .agenda-pedido[hidden] { display: none; }
 .meus-titulo { margin: 0; color: var(--ouro); font: 700 .8rem/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+.agenda-pedido .botao-mudar { display: inline-grid; place-items: center; justify-self: start; text-decoration: none; }
+.pedido-nota { margin: 0; color: var(--cinza); font-size: .95rem; }
 .meus-lista { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
 .meu { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.2rem; }
 .meu + .meu { padding-top: .7rem; border-top: 1px dashed var(--linha); }
@@ -448,11 +464,7 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 .pagina-agendar .agenda-titulo { font-size: 1.45rem; }
 /* uma frase da casa em cada etapa, no pincel dourado do site */
 .agenda-sal { margin: -.35rem 0 .9rem; font-size: clamp(1.1rem, 4.4vw, 1.3rem); }
-.pagina-agendar .agenda-filtro { min-height: 48px; font-size: clamp(.86rem, 3.8vw, .98rem); }
-.pagina-agendar .linha-servico { min-height: 62px; padding-block: .7rem; }
-.pagina-agendar .linha-nome { font-size: 1.08rem; }
-.pagina-agendar .linha-nome small { font-size: .86rem; }
-.pagina-agendar .linha-preco { font-size: 1.15rem; }
+.pagina-agendar .agenda-filtro { min-height: 48px; font-size: .98rem; }
 .pagina-agendar .dia-opcao { min-height: 78px; }
 .pagina-agendar .dia-sem { font-size: .78rem; }
 .pagina-agendar .dia-num { font-size: 1.6rem; }
@@ -495,6 +507,10 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 
 @media (max-width: 760px) {
   .pagina-agendar .agendar-direto { justify-self: stretch; }
+  /* celular: a foto encosta no topo e nas bordas da tela */
+  .pagina-agendar .agendar { padding-top: 0; }
+  .casa-foto { width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); border-radius: 0; }
+  .casa-linha { gap: 0 .8rem; margin-top: .4rem; font-size: .92rem; }
   .agendar-casa { grid-template-columns: minmax(0, 1fr); }
   .agendar-casa .link-ouro { display: block; }
 }
