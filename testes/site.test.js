@@ -141,6 +141,8 @@ test('online: some o botão do WhatsApp, aparece o formulário e só horários l
   assert.ok($('agenda-enviar').hidden);
   assert.ok(visivel($('agenda-form')));
   assert.ok(visivel($('agenda-nota-online')));
+  assert.ok(!estaNaTela($('bloco-hora')), 'as horas esperam o dia');
+  clicar(dia(HOJE));
   const horas = horasVisiveis();
   assert.equal(horas[0], '11:00'); // 10:30 está ocupado; antes disso, falta a antecedência
   assert.ok(!horas.includes('10:30'));
@@ -153,6 +155,7 @@ test('serviço mais longo só aparece onde cabe inteiro', async () => {
   } };
   abrirPagina();
   await iniciarAgenda();
+  clicar(dia(HOJE));
   assert.ok(horasVisiveis().includes('11:00')); // com 30 min, 11h cabe
   clicar(servico(longo));
   const horas = horasVisiveis();
@@ -210,6 +213,7 @@ test('quem já reservou neste aparelho encontra nome e WhatsApp preenchidos', as
   abrirPagina();
   await iniciarAgenda();
   clicar(servico('Corte do jaca'));
+  clicar(dia('2026-12-15'));
   clicar(hora('14:00'));
   await enviarFormulario({ nome: 'João da Silva', tel: '51 97777-1234' });
   const guardado = localStorage.getItem('rodrigues-contato');
@@ -225,6 +229,7 @@ test('dados errados não chegam ao banco', async () => {
   abrirPagina();
   await iniciarAgenda();
   clicar(servico('Corte do jaca'));
+  clicar(dia('2026-12-15'));
   clicar(hora('14:00'));
   await enviarFormulario({ tel: '9999' });
   assert.match($('agenda-erro').textContent, /Confira o WhatsApp/);
@@ -257,6 +262,7 @@ test('rede caiu na hora de reservar: tentar de novo usa o mesmo pedido', async (
   abrirPagina();
   await iniciarAgenda();
   clicar(servico('Corte do jaca'));
+  clicar(dia('2026-12-15'));
   clicar(hora('14:00'));
   await enviarFormulario();
   assert.match($('agenda-erro').textContent, /Não conseguimos falar com a agenda/);
@@ -278,13 +284,53 @@ test('banco fora do ar ao abrir: a página segue pelo WhatsApp e explica', async
   assert.match(document.querySelector('#agenda .agenda-erro[role="alert"]').textContent, /não respondeu/);
 });
 
-test('dia lotado: a agenda já marca o próximo dia com horário', async () => {
+test('dia lotado: diz que não há mais horário, nos dois modos, em vez de deixar a tela vazia', async () => {
   responder = (f) => f === 'agenda_publica' && { status: 200, json: {
     ocupados: [{ inicio: `${HOJE}T09:00:00`, fim: `${HOJE}T20:00:00` }], duracoes: {}, expediente: {},
   } };
+  for (const reservar of [true, false]) {
+    SUPABASE.reservar = reservar;
+    abrirPagina();
+    await iniciarAgenda();
+    clicar(servico('Corte do jaca'));
+    clicar(dia(HOJE));
+    assert.deepEqual(horasVisiveis(), []);
+    assert.match($('bloco-hora').textContent, /já está lotado\. Escolha outro/);
+  }
+});
+
+test('WhatsApp: serviço mais longo não fica com a hora antiga em que não cabe, e a tela explica', async () => {
+  SUPABASE.reservar = false;
+  responder = () => ({ status: 200, json: [] });
   abrirPagina();
   await iniciarAgenda();
-  assert.equal(document.querySelector('.dia-opcao[aria-pressed="true"]').dataset.data, '2026-12-15');
+  clicar(servico('Corte do jaca'));
+  clicar(dia('2026-12-15'));
+  clicar(hora('19:30'));
+  clicar($('agenda-voltar'));
+  await new Promise((r) => setTimeout(r, 30));
+  clicar(servico('Platinado'));
+  assert.equal($('agenda').dataset.passo, 'horario');
+  assert.equal($('agenda-enviar').getAttribute('aria-disabled'), 'true');
+  assert.match($('agenda-perdeu').textContent, /não cabe no horário de antes/);
+  clicar(hora('14:00'));
+  assert.ok($('agenda-perdeu').hidden);
+});
+
+test('WhatsApp: outra pessoa pediu o mesmo horário antes: ele sai da tela e o cliente é avisado', async () => {
+  SUPABASE.reservar = false;
+  let tomado = false;
+  responder = (f) => ({ status: 200, json: f === 'horarios_pedidos' && tomado ? [{ inicio: '2026-12-15T14:00:00', fim: '2026-12-15T14:30:00' }] : f === 'agenda_publica' ? { ocupados: [] } : [] });
+  abrirPagina();
+  await iniciarAgenda();
+  clicar(servico('Corte do jaca'));
+  clicar(dia('2026-12-15'));
+  tomado = true;
+  clicar(hora('14:00'));
+  await new Promise((r) => setTimeout(r, 30));
+  assert.ok(hora('14:00').hidden);
+  assert.equal($('agenda-enviar').getAttribute('aria-disabled'), 'true');
+  assert.match($('agenda-perdeu').textContent, /pedido por outra pessoa/);
 });
 
 test('todo botão de agendar leva para /agendar, e os da tabela de Serviços com o serviço no endereço', () => {
@@ -314,7 +360,7 @@ test('vindo da tabela (agendar?servico=...), a agenda abre já no dia e horário
   assert.equal(servico('Platinado').getAttribute('aria-pressed'), 'true');
   assert.equal($('res-servico').textContent, 'Platinado');
   assert.equal($('agenda').dataset.passo, 'horario');
-  assert.ok(estaNaTela($('bloco-dia')) && estaNaTela($('bloco-hora')));
+  assert.ok(estaNaTela($('bloco-dia')) && !estaNaTela($('bloco-hora')));
   assert.ok(!estaNaTela($('bloco-servico')));
   // serviço que não existe na tabela: começa do começo, sem nada marcado
   abrirPagina('https://rodriguesthebarber.com.br/agendar?servico=Inventado');
@@ -323,7 +369,7 @@ test('vindo da tabela (agendar?servico=...), a agenda abre já no dia e horário
   assert.equal(document.querySelector('.linha-servico[aria-pressed="true"]'), null);
 });
 
-test('uma etapa de cada vez: serviço, dia e horário, confirmar; Voltar e Trocar levam de volta', async () => {
+test('duas telas: a lista de serviços e a reserva, onde cada escolha traz a próxima; o X volta', async () => {
   abrirPagina();
   await iniciarAgenda();
   const agenda = $('agenda');
@@ -332,15 +378,14 @@ test('uma etapa de cada vez: serviço, dia e horário, confirmar; Voltar e Troca
   assert.ok(estaNaTela($('bloco-servico')));
   assert.ok(!estaNaTela($('bloco-dia')) && !estaNaTela($('bloco-hora')) && !estaNaTela($('agenda-resumo')));
   assert.ok($('agenda-voltar').hidden);
-  assert.equal(document.querySelector('.agenda-passo[aria-current="step"]').dataset.ir, 'servico');
+  assert.ok(!estaNaTela($('agenda-barra')));
   // 2. escolheu o serviço: vai sozinho para o dia e o horário
   clicar(servico('Corte do jaca'));
   assert.equal(agenda.dataset.passo, 'horario');
-  assert.ok(!estaNaTela($('bloco-servico')) && estaNaTela($('bloco-dia')) && estaNaTela($('bloco-hora')));
+  assert.ok(!estaNaTela($('bloco-servico')) && estaNaTela($('bloco-dia')) && !estaNaTela($('bloco-hora')));
+  assert.match($('topo-servico').textContent, /^Corte do jaca · R\$\s\d/);
   assert.ok(!$('agenda-voltar').hidden);
-  assert.ok(document.querySelector('.agenda-passo[data-ir="servico"]').classList.contains('feito'));
-  assert.ok(document.querySelector('.agenda-passo[data-ir="confirmar"]').disabled, 'sem horário, não dá para pular para o fim');
-  // 3. escolheu o horário: vai para confirmar, com o resumo e o nome
+  // 3. escolheu o dia, aparecem as horas; escolheu a hora, vai para confirmar, com o resumo e o nome
   clicar(dia('2026-12-15'));
   clicar(hora('14:00'));
   assert.equal(agenda.dataset.passo, 'confirmar');
@@ -348,16 +393,9 @@ test('uma etapa de cada vez: serviço, dia e horário, confirmar; Voltar e Troca
   // o dia e a hora continuam à vista, com o resumo embaixo: dá para trocar sem voltar
   assert.ok(estaNaTela($('bloco-dia')) && estaNaTela($('bloco-hora')));
   assert.equal($('res-servico').textContent, 'Corte do jaca');
-  // Trocar o horário volta para a etapa 2 com o que já foi escolhido
-  clicar(document.querySelector('.res-trocar[data-ir="horario"]'));
-  assert.equal(agenda.dataset.passo, 'horario');
-  assert.equal(hora('14:00').getAttribute('aria-pressed'), 'true');
-  // com tudo escolhido, o Continuar leva de volta ao fim sem escolher de novo
-  assert.ok(!$('agenda-seguir').hidden);
-  clicar($('agenda-seguir'));
-  assert.equal(agenda.dataset.passo, 'confirmar');
-  // a barra das etapas também leva de volta ao serviço
-  clicar(document.querySelector('.agenda-passo[data-ir="servico"]'));
+  // o X volta para a lista, com o serviço destacado; reservar de novo já cai com tudo escolhido
+  clicar($('agenda-voltar'));
+  await new Promise((r) => setTimeout(r, 30));
   assert.equal(agenda.dataset.passo, 'servico');
   assert.equal(servico('Corte do jaca').getAttribute('aria-pressed'), 'true');
 });
@@ -376,12 +414,11 @@ test('sem "valor a combinar": serviço sem preço fixo não mostra linha de valo
   abrirPagina();
   await iniciarAgenda();
   clicar(servico('Freestyle e desenho'));
-  assert.ok($('resumo-valor').hidden);
+  assert.ok($('res-valor').hidden);
   assert.doesNotMatch($('agenda').textContent, /a combinar/i);
   assert.equal(servico('Freestyle e desenho').getAttribute('aria-label'), 'Freestyle e desenho');
-  clicar(document.querySelector('.agenda-passo[data-ir="servico"]'));
   clicar(servico('Platinado'));
-  assert.ok(!$('resumo-valor').hidden);
+  assert.ok(!$('res-valor').hidden);
   assert.match($('res-valor').textContent, /^R\$ \d/);
 });
 
