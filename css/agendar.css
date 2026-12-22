@@ -4,201 +4,98 @@
    para quem marca pelo celular, muitas vezes com uma mão só e sem óculos.
    Alvos de toque de 48 px para cima (o mínimo recomendado é 44) e letra um pouco maior. */
 
-.pagina-agendar { padding-top: 4.6rem; }
-.pagina-agendar .botao-topo { display: inline-flex; }
+.pagina-agendar { --raio: 14px; }
+.pagina-agendar .agendar { padding: 0; gap: 0; }
+.pagina-agendar .agendar > * { width: 100%; max-width: 40rem; justify-self: center; }
+.pagina-agendar .agendar-direto { width: calc(100% - 2 * var(--gutter)); min-height: 64px; margin-top: 1.2rem; }
 
-.pagina-agendar .agendar { padding-top: clamp(1.8rem, 4vw, 3rem); gap: clamp(1.3rem, 3vw, 2rem); }
-/* título, agenda e rodapé na mesma coluna central, da largura da agenda */
-.pagina-agendar .agendar > * { width: 100%; max-width: 44rem; justify-self: center; }
-.pagina-agendar .cabeca { margin-bottom: 0; }
-/* a casa: foto, nota e se está aberta. Sai de cena quando a reserva começa. */
-.casa-foto { display: block; width: 100%; height: auto; aspect-ratio: 16 / 8; object-fit: cover; object-position: 60% 60%; border-radius: var(--raio); }
-.casa-linha { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; margin: .9rem 0 .8rem; font-size: 1rem; }
+/* ---------- a casa: foto no alto, e a ficha sobe por cima dela com os cantos redondos ---------- */
+.casa-capa { position: relative; }
+.casa-foto { display: block; width: 100%; height: auto; aspect-ratio: 16 / 11; object-fit: cover; object-position: 62% 50%; }
+.casa-voltar { position: absolute; top: calc(.9rem + env(safe-area-inset-top, 0px)); left: var(--gutter); display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: rgba(10, 10, 9, .78); color: var(--creme); }
+.casa-voltar .ic { width: 1.4rem; height: 1.4rem; }
+.casa-voltar:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 2px; }
+.casa-info { position: relative; display: grid; gap: .35rem; margin-top: -1.4rem; padding: .8rem var(--gutter) .4rem; border-radius: 22px 22px 0 0; background: var(--preto); }
+.casa-info p { margin: 0; }
+.casa-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; font-size: .95rem; }
 .casa-nota { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; color: var(--texto); text-decoration: none; }
+.casa-nota .ic { fill: var(--ouro-claro); }
 .casa-nota .ic, .casa-nota strong { color: var(--ouro-claro); }
-.casa-aberto { display: inline-flex; align-items: center; min-height: 44px; color: var(--cinza); }
-.casa-aberto.aberto-agora { color: #9fd0a6; }
-.pagina-agendar .agendar:has(.agenda[data-passo]:not([data-passo="servico"], [hidden])) .casa { display: none; }
-.pagina-agendar .cabeca-texto { font-size: 1.12rem; }
-.pagina-agendar .agendar-direto { min-height: 64px; }
+.casa-aberto { display: inline-flex; align-items: center; gap: .45rem; color: var(--cinza); }
+.casa-aberto:not(:empty)::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: currentColor; }
+.casa-aberto.aberto-agora { color: #7fcf8b; }
+.casa-nome { margin: 0; font-family: var(--placa); font-weight: 400; font-size: clamp(1.75rem, 7.6vw, 2.3rem); line-height: 1.1; color: var(--creme); }
+.casa-endereco a { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; color: var(--texto); font-size: .9rem; text-decoration: none; }
+.casa-endereco .ic { flex: none; color: var(--ouro-claro); }
+.casa-texto { color: var(--cinza); font-size: .98rem; line-height: 1.45; }
 
-/* ---------- a agenda: uma etapa de cada vez (serviço, dia e horário, confirmar) ----------
-   Uma coluna só, do tamanho de um cartão, no celular e no computador. Cada bloco diz em
-   data-etapa onde aparece e js/agenda.js põe "fora" no que não é da etapa da vez. */
-.agenda {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 0;
-  width: 100%;
-  max-width: 44rem;
-  justify-self: center;
-  scroll-margin-top: 84px;
-  border: 1px solid rgba(201, 162, 74, .5);
-  border-radius: var(--raio);
-  background:
-    radial-gradient(ellipse 70% 40% at 30% 0%, rgba(214, 172, 82, .1), transparent 70%),
-    linear-gradient(170deg, #1b150d, #0d0a07 75%);
-  box-shadow: 0 40px 80px -40px #000, inset 0 0 0 6px rgba(10, 8, 6, .6), inset 0 0 0 7px rgba(201, 162, 74, .16);
-  overflow: hidden;
-}
+/* ---------- a agenda: a lista de serviços e a tela "Fazer reserva" ----------
+   Cada bloco diz em data-etapa onde aparece; js/agenda.js põe "fora" no que não é da vez. */
+.agenda { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; width: 100%; background: var(--preto); }
 .agenda .fora { display: none !important; }
-.agenda-erro-topo { margin: 1rem clamp(1.2rem, 3vw, 1.8rem) 0; }
-.agenda-bloco { padding: clamp(1.2rem, 3vw, 1.8rem); scroll-margin-top: 90px; }
-.agenda-bloco-dia, .agenda-bloco-hora { min-width: 0; }
-.agenda-bloco-dia { padding-bottom: .4rem; }
-.agenda-bloco-hora { padding-top: .8rem; }
-/* cada etapa entra de leve, sem pular */
+.agenda-bloco { min-width: 0; padding: 1rem var(--gutter); scroll-margin-top: 84px; }
+.agenda-bloco[hidden] { display: none; }
+.agenda-bloco-servico { padding-top: 0; }
+/* aberta a reserva, a casa sai de cena e a tela é só dela */
+.pagina-agendar:has(.agenda[data-passo]:not([data-passo="servico"], [hidden])) :is(.casa, .agendar-conversa, .agendar-casa, .agendar-rodape) { display: none; }
+.agenda[data-passo]:not([data-passo="servico"]) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 @media (prefers-reduced-motion: no-preference) {
-  .agenda [data-etapa]:not(.fora) { animation: etapa-entra .35s var(--sair); }
+  .agenda-bloco:not(.fora, [hidden]), .agenda-resumo:not(.fora) { animation: etapa-entra .3s var(--sair); }
 }
-@keyframes etapa-entra { from { opacity: 0; translate: 0 8px; } }
+@keyframes etapa-entra { from { opacity: 0; translate: 0 10px; } }
 
-/* barra das etapas: 1 Serviço · 2 Dia e horário · 3 Confirmar, com o Voltar à esquerda */
-.agenda-topo {
-  display: flex;
-  align-items: center;
-  gap: .6rem;
-  padding: .8rem clamp(.8rem, 2.4vw, 1.4rem);
-  border-bottom: 1px solid var(--linha);
-  background: rgba(0, 0, 0, .3);
-}
-.agenda-voltar {
-  display: inline-flex;
-  align-items: center;
-  gap: .25rem;
-  flex: none;
-  min-height: 44px;
-  padding: .3rem .7rem .3rem .4rem;
-  border: 1px solid rgba(201, 162, 74, .4);
-  border-radius: var(--raio);
-  background: none;
-  color: var(--ouro-claro);
-  font: 600 .9rem/1 var(--sans);
-  cursor: pointer;
-}
+.agenda-topo { position: sticky; top: 0; z-index: 3; display: grid; justify-items: center; align-content: center; gap: .15rem; min-height: 72px; padding: calc(.6rem + env(safe-area-inset-top, 0px)) 4.4rem .6rem; border-bottom: 1px solid var(--linha); background: var(--preto); text-align: center; }
+.topo-titulo { margin: 0; font-family: var(--placa); font-weight: 400; font-size: 1.2rem; line-height: 1.2; color: var(--creme); }
+.topo-servico { margin: 0; text-wrap: balance; color: var(--ouro-claro); font-size: .92rem; line-height: 1.3; }
+.agenda-voltar { position: absolute; right: var(--gutter); bottom: 13px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 12px; background: #24211b; color: var(--creme); cursor: pointer; }
 .agenda-voltar[hidden] { display: none; }
-.agenda-voltar .ic { width: 1.2rem; height: 1.2rem; }
-.agenda-passos { display: flex; flex: 1; justify-content: center; gap: .3rem; margin: 0; padding: 0; list-style: none; counter-reset: none; }
-.agenda-passos li { display: flex; align-items: center; gap: .3rem; }
-.agenda-passos li + li::before { content: ""; width: clamp(.6rem, 3vw, 1.6rem); height: 1px; background: rgba(201, 162, 74, .4); }
-.agenda-passo {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  min-height: 44px;
-  padding: .2rem .35rem;
-  border: 0;
-  background: none;
-  color: var(--cinza);
-  font: 600 .86rem/1.1 var(--sans);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.agenda-passo:disabled { cursor: default; }
-.passo-num {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  flex: none;
-  border: 1.5px solid rgba(201, 162, 74, .5);
-  border-radius: 50%;
-  font: 800 .8rem/1 var(--sans);
-  font-variant-numeric: lining-nums;
-}
-.agenda-passo[aria-current="step"] { color: var(--creme); }
-.agenda-passo[aria-current="step"] .passo-num { border-color: transparent; background: var(--folha); background-size: 200% 100%; color: var(--preto); }
-.agenda-passo.feito { color: var(--ouro-claro); }
-.agenda-passo.feito .passo-num { border-color: var(--ouro); color: var(--ouro-claro); }
-.agenda-passo:focus-visible, .agenda-voltar:focus-visible, .res-trocar:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 2px; border-radius: var(--raio); }
-@media (hover: hover) and (pointer: fine) {
-  .agenda-passo:not(:disabled):hover { color: var(--branco); }
-  .agenda-voltar:hover { background: rgba(201, 162, 74, .12); }
-}
-/* no comprovante, a barra fica só como lembrança do caminho feito */
-.agenda[data-passo="feito"] .agenda-topo { opacity: .7; }
+.agenda-voltar .ic { width: 1.4rem; height: 1.4rem; }
+.agenda-voltar:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 2px; }
+.agenda .agenda-perdeu, .agenda .agenda-erro-topo { margin: 1rem var(--gutter) 0; }
 
-/* Continuar: quem voltou para olhar segue sem precisar tocar de novo */
-.agenda-seguir { margin: 0 clamp(1.2rem, 3vw, 1.8rem) clamp(1.2rem, 3vw, 1.8rem); min-height: 56px; }
-.agenda-seguir[hidden] { display: none; }
+/* o botão, sempre no pé da tela */
+.agenda-barra { position: sticky; bottom: 0; z-index: 3; margin-top: auto; padding: .8rem var(--gutter) calc(.8rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--linha); background: var(--preto); }
+.agenda-barra:has(#agenda-enviar[hidden]) { display: none; }
+
 .agenda-bloco.chamar { animation: chamar 1.1s var(--sair); }
-.agenda-titulo {
-  display: flex;
-  align-items: center;
-  gap: .6rem;
-  margin-bottom: .9rem;
-  outline: none;
-  font-family: var(--placa);
-  font-weight: 400;
-  font-size: 1.3rem;
-  color: var(--creme);
-}
-.agenda-mes { margin-left: auto; color: var(--cinza); font: 700 .95rem var(--display); font-variation-settings: "wdth" var(--estreito, 78); }
+.agenda-titulo { display: flex; align-items: baseline; gap: .6rem; margin: 0 0 .2rem; outline: none; font-family: var(--placa); font-weight: 400; font-size: 1.3rem; color: var(--creme); }
+.agenda-mes { margin-left: auto; color: var(--cinza); font: 600 .92rem var(--sans); }
 .agenda-mes::first-letter { text-transform: uppercase; }
 
-/* abas por grupo */
-/* uma fileira que desliza para o lado, indo até a borda da caixa */
-.agenda-filtros {
-  display: flex;
-  gap: .5rem;
-  margin: 0 calc(-1 * clamp(1.2rem, 3vw, 1.8rem)) 1rem;
-  padding: 2px clamp(1.2rem, 3vw, 1.8rem);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
+/* abas: uma fileira que desliza, com a linha dourada embaixo da aba da vez */
+.agenda-filtros { position: sticky; top: 0; z-index: 2; display: flex; gap: 1.5rem; margin: 0 calc(-1 * var(--gutter)) 1.1rem; padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--linha); background: var(--preto); }
 .agenda-filtros::-webkit-scrollbar { display: none; }
-.agenda-filtro {
-  flex: 1 0 auto;
-  padding: .45rem 1rem;
-  white-space: nowrap;
-  border: 1px solid rgba(201, 162, 74, .38);
-  border-radius: var(--raio);
-  background: rgba(0, 0, 0, .35);
-  color: var(--texto);
-  font: 600 clamp(.74rem, 3.5vw, .86rem)/1 var(--sans);
-}
-
-.agenda-filtro[aria-pressed="true"] { border-color: transparent; background: var(--folha); background-size: 200% 100%; color: var(--preto); }
-/* um grupo por vez; os outros saem da tela para não deixar um vão embaixo do grupo curto */
-.agenda-painel { display: none; gap: .7rem; }
+.agenda-filtro { display: grid; place-items: center; flex: none; min-height: 52px; padding: 0 .1rem; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--cinza); font: 600 1.02rem/1 var(--sans); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.agenda-filtro[aria-pressed="true"] { border-bottom-color: var(--ouro); color: var(--creme); }
+.agenda-filtro:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: -3px; }
+.agenda-painel { display: none; gap: .8rem; }
 .agenda-painel.ativo { display: grid; }
 @media (prefers-reduced-motion: no-preference) { .agenda-painel.ativo { animation: etapa-entra .25s var(--sair); } }
-/* cartão do serviço: a foto inteira em cima (4:5, o formato da galeria), nome, preço e Reservar.
+
+/* serviço: a foto inteira (4:5, o formato da galeria) de um lado; nome, preço e Reservar do outro.
    O cartão inteiro é o botão. */
-.agenda-painel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.linha-servico {
-  display: grid;
-  grid-template-rows: auto 1fr auto auto;
-  gap: .55rem;
-  padding: 0 0 .7rem;
-  overflow: hidden;
-  border: 1px solid rgba(201, 162, 74, .26);
-  border-radius: var(--raio);
-  background: rgba(0, 0, 0, .34);
-  color: var(--branco);
-  text-align: left;
-}
-.linha-servico > :not(.linha-foto) { margin-inline: .7rem; }
-.linha-foto { display: grid; place-items: center; aspect-ratio: 4 / 5; overflow: hidden; background: #17110a; color: var(--ouro-claro); }
+.linha-servico { display: grid; grid-template: "foto nome nome" 1fr "foto preco reservar" auto / 112px minmax(0, 1fr) auto; gap: .5rem .9rem; width: 100%; padding: .7rem; border: 1px solid transparent; border-radius: 18px; background: #171511; color: var(--branco); text-align: left; cursor: pointer; }
+.linha-foto { grid-area: foto; display: grid; place-items: center; align-self: center; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 12px; background: #17110a; color: var(--ouro-claro); }
 .linha-foto img { width: 100%; height: 100%; object-fit: cover; }
 .linha-foto.sem-foto { background: linear-gradient(rgba(10, 10, 9, .72), rgba(10, 10, 9, .72)), url("../img/ferramentas-fundo-600.webp") center / cover; }
 .linha-foto .ic { width: 34%; height: auto; aspect-ratio: 1; }
-.linha-nome { font-weight: 600; font-size: 1.08rem; line-height: 1.25; }
-.linha-nome small, .escolhido-nome small { display: block; color: var(--cinza); font-size: .88rem; font-weight: 500; }
-.linha-preco { font-family: var(--display); font-weight: 700; font-size: 1.25rem; color: var(--ouro-claro); white-space: nowrap; }
-.linha-reservar { grid-row: 4; display: grid; place-items: center; min-height: 42px; padding: 0 1.1rem; border: 1px solid var(--ouro); border-radius: var(--raio); color: var(--ouro-claro); font-weight: 600; }
-.linha-servico[aria-pressed="true"] { border-color: var(--ouro); background: linear-gradient(90deg, rgba(201, 162, 74, .18), rgba(201, 162, 74, .04)); }
-.linha-servico[aria-pressed="true"] .linha-reservar { border-color: transparent; background: var(--folha); color: var(--preto); }
-.agenda-ultimo { display: flex; align-items: center; gap: .45rem; margin: -.3rem 0 .7rem; color: var(--cinza); font-size: .85rem; }
-.agenda-ultimo .ic { color: var(--ouro); }
+.linha-nome { grid-area: nome; align-self: center; font-weight: 700; font-size: 1.12rem; line-height: 1.25; }
+.linha-nome small { display: block; margin-top: .25rem; color: var(--cinza); font-size: .9rem; font-weight: 400; line-height: 1.4; }
+.linha-preco { grid-area: preco; align-self: center; font-weight: 800; font-size: 1.2rem; color: var(--ouro-claro); white-space: nowrap; }
+.linha-reservar { grid-area: reservar; display: grid; place-items: center; min-height: 44px; padding: 0 1.05rem; border-radius: 12px; background: #2b2720; color: var(--creme); font-weight: 600; }
+.linha-servico[aria-pressed="true"] { border-color: var(--ouro); }
+.linha-servico[aria-pressed="true"] .linha-reservar { background: var(--folha); color: var(--preto); }
+.linha-servico:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 2px; }
 
 /* dias: faixa que desliza para o lado */
 .agenda-dias {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 6 * .4rem) / 7);
-  gap: .4rem;
+  grid-auto-columns: 82px;
+  gap: .6rem;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  scroll-padding-inline: var(--gutter);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -213,15 +110,15 @@
   gap: .1rem;
   min-height: 66px;
   padding: .4rem .1rem;
-  border: 1px solid rgba(201, 162, 74, .36);
-  border-radius: var(--raio);
-  background: rgba(0, 0, 0, .35);
+  border: 0;
+  border-radius: 16px;
+  background: #1d1a15;
   color: var(--branco);
   line-height: 1.1;
   scroll-snap-align: start;
   transition: border-color .2s, background-color .2s;
 }
-.dia-sem { color: var(--ouro); font-size: .76rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.dia-sem { color: var(--ouro); font-size: .74rem; font-weight: 700; text-transform: uppercase; }
 .dia-num { font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 800; font-size: 1.3rem; font-variant-numeric: lining-nums tabular-nums; }
 .dia-fechado { color: var(--cinza); font-size: .7rem; }
 
@@ -239,9 +136,9 @@
 .turno-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: .35rem; }
 .hora-opcao {
   min-height: 40px;
-  border: 1px solid rgba(201, 162, 74, .32);
-  border-radius: var(--raio);
-  background: rgba(0, 0, 0, .3);
+  border: 0;
+  border-radius: 14px;
+  background: #1d1a15;
   color: var(--branco);
   font: 600 .92rem/1 var(--sans);
   font-variant-numeric: tabular-nums;
@@ -263,79 +160,26 @@
 .agenda-tolerancia strong { color: var(--ouro-claro); }
 .agenda-tolerancia .ic { flex: none; margin-top: .1rem; color: var(--ouro-claro); }
 
-/* cartão que sobra sozinho na linha: ocupa a largura toda, com a foto do mesmo tamanho ao lado do texto */
-@media (max-width: 620px) {
-  .linha-servico:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template: "foto nome" 1fr "foto preco" auto "foto reservar" auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: .7rem; padding: 0; }
-  .linha-servico:last-child:nth-child(odd) .linha-foto { grid-area: foto; }
-  .linha-servico:last-child:nth-child(odd) .linha-nome { grid-area: nome; align-self: end; }
-  .linha-servico:last-child:nth-child(odd) .linha-preco { grid-area: preco; }
-  .linha-servico:last-child:nth-child(odd) .linha-reservar { grid-area: reservar; margin-bottom: .7rem; }
-  .linha-servico:last-child:nth-child(odd) > :not(.linha-foto) { margin-left: 0; }
-}
-@media (min-width: 621px) {
-  .agenda-painel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .agenda-painel:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .linha-servico:only-child { grid-column: 1 / -1; grid-template: "foto nome" 1fr "foto preco" auto "foto reservar" auto / minmax(0, 1fr) minmax(0, 2fr); column-gap: .7rem; padding: 0; }
-  .linha-servico:only-child .linha-foto { grid-area: foto; }
-  .linha-servico:only-child .linha-nome { grid-area: nome; align-self: end; }
-  .linha-servico:only-child .linha-preco { grid-area: preco; }
-  .linha-servico:only-child .linha-reservar { grid-area: reservar; margin-bottom: .7rem; }
-  .linha-servico:only-child > :not(.linha-foto) { margin-left: 0; }
-}
-
-/* o serviço da vez, no alto da reserva */
-.agenda-escolhido { padding: clamp(1.2rem, 3vw, 1.8rem) clamp(1.2rem, 3vw, 1.8rem) 0; }
-.escolhido-serv { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: .6rem; border: 1px solid var(--linha); border-radius: var(--raio); background: rgba(0, 0, 0, .34); }
-.escolhido-serv .linha-foto { width: 64px; border-radius: 2px; }
-.escolhido-serv .linha-preco { padding-right: .4rem; }
-.escolhido-nome { margin: 0; font-weight: 600; font-size: 1.12rem; line-height: 1.25; color: var(--branco); }
-
 /* como vai pagar */
 .agenda-bloco-pagar[hidden] { display: none; }
-.pagar-opcoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
-.pagar-opcao { display: grid; justify-items: center; align-content: center; gap: .45rem; min-height: 88px; padding: .5rem; border: 1px solid rgba(201, 162, 74, .36); border-radius: var(--raio); background: rgba(0, 0, 0, .35); color: var(--branco); font: 600 1rem/1.1 var(--sans); cursor: pointer; }
+.pagar-opcoes { margin-top: .9rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.pagar-opcao { display: grid; justify-items: center; align-content: center; gap: .45rem; min-height: 88px; padding: .5rem; border: 2px solid transparent; border-radius: 16px; background: #1d1a15; color: var(--branco); font: 600 1rem/1.1 var(--sans); cursor: pointer; }
 .pagar-opcao .ic { width: 1.7rem; height: 1.7rem; color: var(--ouro-claro); }
-.pagar-opcao[aria-pressed="true"] { border-color: transparent; background: var(--folha); color: var(--preto); }
-.pagar-opcao[aria-pressed="true"] .ic { color: inherit; }
+.pagar-opcao[aria-pressed="true"] { border-color: var(--ouro); background: #2a2316; }
 .pagar-opcao:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 2px; }
 .pagar-nota { margin: .8rem 0 0; color: var(--cinza); font-size: .95rem; }
 
-/* 3. confirmar: o que foi escolhido, cada linha com seu "Trocar", e o nome por último */
-.agenda-resumo {
-  min-width: 0;
-  display: grid;
-  align-content: start;
-  gap: 1rem;
-  padding: clamp(1.2rem, 3vw, 1.8rem);
-  background: linear-gradient(180deg, rgba(201, 162, 74, .07), rgba(0, 0, 0, .2));
-  scroll-margin-top: 90px;
-}
-.resumo-titulo { margin-bottom: 0; }
-.resumo-linhas { display: grid; margin: 0; padding: .2rem 1rem; border: 1px solid var(--linha); border-radius: var(--raio); background: rgba(0, 0, 0, .35); }
-.resumo-linhas > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "rotulo trocar" "valor trocar"; align-items: center; column-gap: 1rem; row-gap: .15rem; padding: .75rem 0; }
-.resumo-linhas > div + div { border-top: 1px dashed rgba(201, 162, 74, .3); }
+/* resumo: o serviço com o valor em cima, e cada escolha numa linha */
+.agenda-resumo { min-width: 0; display: grid; align-content: start; gap: .9rem; padding: 1rem var(--gutter) 1.4rem; scroll-margin-top: 84px; }
+.agenda-resumo :is(.agenda-titulo, .agenda-sal, .agenda-tolerancia) { margin: 0; }
+.agenda-bloco-hora .agenda-titulo { margin-bottom: .7rem; }
+.resumo-linhas { display: grid; gap: .85rem; margin: 0; padding: 1.1rem; border-radius: 16px; background: #1d1a15; }
+.resumo-linhas > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 .resumo-linhas > div[hidden] { display: none; }
-.resumo-linhas dt { grid-area: rotulo; }
-.resumo-linhas dd { grid-area: valor; }
-.res-trocar {
-  grid-area: trocar;
-  min-height: 44px;
-  padding: .3rem .8rem;
-  border: 0;
-  background: none;
-  color: var(--ouro-claro);
-  font: 600 .88rem/1 var(--sans);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.agenda.remarcando .res-trocar[data-ir="servico"] { visibility: hidden; }
-.resumo-linhas dt { display: flex; align-items: center; gap: .4rem; color: var(--ouro); font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-.resumo-linhas dt .ic { width: .95rem; height: .95rem; }
-.resumo-linhas dd { margin: 0; font-family: var(--display); font-variation-settings: "wdth" var(--estreito, 78); font-weight: 700; font-size: 1.1rem; line-height: 1.25; color: var(--creme); }
-.resumo-linhas dd.vazio { color: var(--cinza); font-family: var(--sans); font-weight: 500; font-size: .92rem; }
-.resumo-linhas .resumo-valor { grid-template-columns: 1fr auto; grid-template-areas: "rotulo valor"; align-items: baseline; }
-.resumo-valor dd { font-size: 1.5rem; color: var(--ouro-claro); }
+.resumo-linhas dt { color: var(--cinza); }
+.resumo-linhas dd { margin: 0; color: var(--creme); font-weight: 600; text-align: right; }
+.resumo-servico dt { color: var(--branco); font-weight: 700; font-size: 1.1rem; }
+.resumo-servico dd { color: var(--ouro-claro); font-weight: 800; font-size: 1.2rem; white-space: nowrap; }
 .agenda-enviar { width: 100%; min-height: 56px; padding-inline: .9rem; font-size: .98rem; white-space: nowrap; text-align: center; }
 .agenda-enviar[aria-disabled="true"] { filter: saturate(.25) brightness(.65); box-shadow: none; }
 .agenda-enviar.pronto { animation: pronto .6s var(--sair); }
@@ -345,18 +189,18 @@
 .linha-servico:active { transform: scale(.985); }
 .agenda-filtro, .dia-opcao, .hora-opcao, .linha-servico { transition-property: transform, background-color, border-color, color; transition-duration: .16s; transition-timing-function: var(--sair); }
 @media (hover: hover) and (pointer: fine) {
-  .agenda-filtro:hover { border-color: var(--ouro); color: var(--branco); }
-  .linha-servico:hover { background: rgba(201, 162, 74, .06); }
-  .dia-opcao:hover:not(:disabled), .hora-opcao:hover:not(:disabled) { border-color: var(--ouro); }
+  .agenda-filtro:hover { color: var(--branco); }
+  .linha-servico:hover { background: #1f1c16; }
+  :is(.dia-opcao, .hora-opcao):hover:not(:disabled, [aria-pressed="true"]) { background: #2b2720; }
 }
-.linha-preco, .resumo-valor, .agenda-enviar { font-variant-numeric: lining-nums tabular-nums; }
+.linha-preco, .resumo-linhas, .agenda-enviar { font-variant-numeric: lining-nums tabular-nums; }
 /* ao trocar de dia, os horários entram de leve em vez de piscar */
 @media (prefers-reduced-motion: no-preference) {
   .hora-opcao { transition-property: transform, background-color, border-color, color, opacity, translate, display; transition-behavior: allow-discrete; }
   @starting-style { .hora-opcao { opacity: 0; translate: 0 4px; } }
 }
 
-.agenda-nota { margin: -.4rem 0 0; color: var(--cinza); font-size: .82rem; text-align: center; }
+.agenda-nota { margin: 0; color: var(--cinza); font-size: .82rem; text-align: center; }
 .agenda-nota .link-ouro { white-space: nowrap; }
 
 /* reserva online (só aparece com o banco ligado, veja js/config.js) */
@@ -401,7 +245,7 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 .feito-duvida { justify-self: center; font-size: .88rem; text-align: center; }
 
 /* "Já marcou? Achar meu horário": fechado por padrão, discreto embaixo dos serviços */
-.agenda-achar { margin: 0 clamp(1.2rem, 3vw, 1.8rem) clamp(1rem, 2.4vw, 1.4rem); border-top: 1px dashed var(--linha); padding-top: .9rem; }
+.agenda-achar { margin: 0 var(--gutter) 1.2rem; border-top: 1px dashed var(--linha); padding-top: .9rem; }
 .agenda-achar[hidden], .agenda.reservada .agenda-achar, .agenda.remarcando .agenda-achar { display: none; }
 .agenda-achar summary {
   display: flex; align-items: center; justify-content: center; gap: .45rem;
@@ -426,19 +270,18 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 .feito-mudar[hidden] { display: none; }
 .feito-mudar p { flex-basis: 100%; margin: 0; color: var(--cinza); font-size: .88rem; }
 
-/* o horário que este aparelho marcou: fica no topo da agenda, com Remarcar e Desmarcar */
-.agenda-meus, .agenda-pedido {
-  display: grid;
-  gap: .7rem;
-  padding: clamp(1rem, 2.2vw, 1.4rem) clamp(1.2rem, 2.4vw, 1.7rem);
-  border-bottom: 1px solid var(--linha);
-  background: linear-gradient(90deg, rgba(201, 162, 74, .12), rgba(201, 162, 74, .03));
-  scroll-margin-top: 90px;
-}
+/* o horário que este aparelho marcou ou pediu: um cartão antes da lista */
+.agenda-meus, .agenda-pedido { display: grid; gap: .7rem; margin: .6rem var(--gutter) .8rem; padding: 1rem; border-radius: 18px; background: #1d1a15; scroll-margin-top: 20px; }
 .agenda-meus[hidden], .agenda-pedido[hidden] { display: none; }
 .meus-titulo { margin: 0; color: var(--ouro); font: 700 .8rem/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
-.agenda-pedido .botao-mudar { display: inline-grid; place-items: center; justify-self: start; text-decoration: none; }
-.pedido-nota { margin: 0; color: var(--cinza); font-size: .95rem; }
+.agenda-pedido { grid-template: "selo data" auto "servico data" auto "nota data" 1fr "mudar mudar" auto / minmax(0, 1fr) auto; gap: .45rem 1rem; }
+.pedido-selo { grid-area: selo; justify-self: start; margin: 0; padding: .35rem .8rem; border-radius: 99px; background: var(--folha); color: var(--preto); font: 700 .85rem/1.2 var(--sans); }
+.pedido-servico { grid-area: servico; margin: 0; color: var(--branco); font-weight: 700; font-size: 1.12rem; line-height: 1.3; }
+.pedido-nota { grid-area: nota; margin: 0; color: var(--cinza); font-size: .92rem; line-height: 1.4; }
+.pedido-data { grid-area: data; display: grid; justify-items: center; align-content: center; gap: .1rem; margin: 0; padding-left: 1.1rem; border-left: 1px solid var(--linha); color: var(--texto); }
+.pedido-data strong { font-size: 1.7rem; line-height: 1.1; color: var(--creme); }
+.pedido-data span:first-child { text-transform: capitalize; }
+.agenda-pedido .botao-mudar { grid-area: mudar; display: grid; place-items: center; margin-top: .4rem; text-decoration: none; }
 .meus-lista { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
 .meu { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.2rem; }
 .meu + .meu { padding-top: .7rem; border-top: 1px dashed var(--linha); }
@@ -472,53 +315,30 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 /* remarcando: o serviço fica o mesmo e nome e WhatsApp não são pedidos de novo */
 .agenda.remarcando .agenda-form .campo { display: none; }
 
-/* celular: sete dias e meio à vista, para mostrar que a faixa desliza */
-@media (max-width: 760px) {
-  .agenda-dias { grid-auto-columns: calc((100% - 6 * .4rem) / 6.6); }
-}
-/* tela estreita: na barra das etapas, só a etapa da vez mostra o nome */
-@media (max-width: 520px) {
-  .agenda-topo { padding-inline: .6rem; gap: .3rem; }
-  .agenda-passo:not([aria-current="step"]) { font-size: 0; gap: 0; }
-  .agenda-passo:not([aria-current="step"]) .passo-num { font-size: .8rem; }
-}
-
 /* ---------- agenda com alvos maiores ---------- */
 
-.pagina-agendar .agenda-titulo { font-size: 1.45rem; }
 /* uma frase da casa em cada etapa, no pincel dourado do site */
-.agenda-sal { margin: -.35rem 0 .9rem; font-size: clamp(1.1rem, 4.4vw, 1.3rem); }
-.pagina-agendar .agenda-filtro { min-height: 48px; font-size: .98rem; }
-.pagina-agendar .dia-opcao { min-height: 78px; }
-.pagina-agendar .dia-sem { font-size: .78rem; }
+.agenda-sal { margin: 0 0 .9rem; font-size: 1.1rem; }
+.pagina-agendar .dia-opcao { min-height: 88px; }
 .pagina-agendar .dia-num { font-size: 1.6rem; }
 .pagina-agendar .dia-fechado { font-size: .68rem; }
 .pagina-agendar .turno-nome { font-size: .8rem; }
-.pagina-agendar .turno-grade { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: .5rem; }
+.pagina-agendar .turno-grade { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: .6rem; }
 .pagina-agendar .hora-opcao { min-height: 54px; font-size: 1.08rem; }
 .pagina-agendar .agenda-aviso { font-size: .95rem; }
-.pagina-agendar .resumo-linhas dd { font-size: 1.2rem; }
-.pagina-agendar .resumo-linhas dd.vazio { font-size: 1rem; }
 .pagina-agendar .agenda-enviar { min-height: 64px; font-size: 1.05rem; }
 .pagina-agendar .agenda-nota { font-size: .92rem; }
 .pagina-agendar .campo input { min-height: 54px; font-size: 1.05rem; }
 
 /* ---------- conversa e dados da casa ---------- */
 
-.agendar-conversa { margin: 0; color: var(--texto); font-size: 1.05rem; line-height: 1.6; text-align: center; }
+.agendar-conversa { margin: 0; padding: 1rem var(--gutter); color: var(--texto); font-size: 1.05rem; line-height: 1.6; text-align: center; }
 .agendar-conversa .ic { width: 1.3rem; height: 1.3rem; margin-right: .45rem; vertical-align: -.25em; color: var(--ouro); }
 .agendar-conversa .link-ouro { white-space: nowrap; }
 
-.agendar-casa {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.1rem 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--linha);
-}
+.agendar-casa { display: grid; margin: 0; padding: 1.2rem var(--gutter); }
 .agendar-casa li { display: flex; align-items: flex-start; gap: .8rem; color: var(--texto); line-height: 1.55; }
 .agendar-casa .ic { width: 1.5rem; height: 1.5rem; margin-top: .05rem; color: var(--ouro); }
-.agendar-casa .link-ouro { display: inline-block; margin-top: .3rem; }
 
 .agendar-rodape {
   padding: 1.4rem var(--gutter) calc(1.8rem + env(safe-area-inset-bottom, 0px));
@@ -529,19 +349,10 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 }
 .agendar-rodape a { color: var(--ouro-claro); }
 
-@media (max-width: 760px) {
-  .pagina-agendar .agendar-direto { justify-self: stretch; }
-  /* celular: a foto encosta no topo e nas bordas da tela */
-  .pagina-agendar .agendar { padding-top: 0; }
-  .casa-foto { width: 100vw; max-width: none; margin-inline: calc(50% - 50vw); border-radius: 0; }
-  .casa-linha { gap: 0 .8rem; margin-top: .4rem; font-size: .92rem; }
-  .agendar-casa { grid-template-columns: minmax(0, 1fr); }
-  .agendar-casa .link-ouro { display: block; }
-}
-@media (max-width: 520px) {
-  .pagina-agendar .marca-nome small { display: none; }
-  /* celular: a marca vai para a esquerda e o "Ver o site" fica à direita, sem um passar por cima do outro */
-  .pagina-agendar .topo { grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; }
-  .pagina-agendar .topo .marca { grid-column: 1; justify-self: start; }
-  .pagina-agendar .botao-topo { grid-column: 2; min-height: 44px; padding-inline: .9rem; font-size: .85rem; }
+/* tela larga: a coluna vira uma ficha no centro */
+@media (min-width: 720px) {
+  .pagina-agendar .agendar { padding-top: 2rem; }
+  .pagina-agendar:has(.agenda[data-passo]:not([data-passo="servico"], [hidden])) .agendar { padding-top: 0; }
+  .casa-foto { aspect-ratio: 16 / 8; border-radius: 22px 22px 0 0; }
+  .linha-servico { grid-template-columns: 132px minmax(0, 1fr) auto; }
 }

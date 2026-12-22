@@ -30,11 +30,11 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/alfa-slab-one-latin.woff2" crossorigin>
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
   <link rel="stylesheet" href="css/style.css?v=89">
-  <link rel="stylesheet" href="css/agendar.css?v=50">
+  <link rel="stylesheet" href="css/agendar.css?v=51">
   <!-- a página Serviços traz a tabela de preços que monta a agenda: começa a baixar junto com o CSS -->
   <link rel="preload" as="fetch" href="servicos" crossorigin="anonymous">
-  <link rel="modulepreload" href="js/agenda.js?v=73">
-  <script type="module" src="js/agendar.js?v=73"></script>
+  <link rel="modulepreload" href="js/agenda.js?v=74">
+  <script type="module" src="js/agendar.js?v=74"></script>
 </head>
 <body class="pagina-agendar">
   <a class="skip" href="#conteudo">Pular para o agendamento</a>
@@ -47,43 +47,41 @@
     <symbol id="i-estrela" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
     <symbol id="i-pix" viewBox="0 0 24 24"><path d="M12 2.500 21.500 12 12 21.500 2.500 12z"/><path d="m7 8 5 4.500L17 8M7 16l5-4.500 5 4.500"/></symbol>
     <symbol id="i-dinheiro" viewBox="0 0 24 24"><path d="M2.500 6.500h19v11h-19z"/><circle cx="12" cy="12" r="2.600"/><path d="M6 10v4M18 10v4"/></symbol>
+    <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-pino" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></symbol>
   </svg>
 
-  <header class="topo rolou">
-    <a class="marca" href="./" aria-label="Rodrigues TheBarber, ver o site">
-      <span class="marca-selo" aria-hidden="true"><svg class="marca-coroa" viewBox="0 0 30 18"><path d="M3 16 1.6 5.5 8.5 10 15 2l6.5 8 6.9-4.5L27 16z"/><path d="M4 16h22"/></svg><span class="marca-r">R</span></span>
-      <span class="marca-nome">Rodrigues<small>The Barber</small></span>
-    </a>
-    <a class="botao botao-linha botao-topo" href="./">Ver o site</a>
-  </header>
-
   <main id="conteudo">
     <section class="agendar" id="agendar" aria-labelledby="ag-titulo">
-      <header class="cabeca casa">
-        <img class="casa-foto" src="img/barbearia-fundo-960.webp" srcset="img/barbearia-fundo-960.webp 960w, img/barbearia-fundo.webp 1600w" sizes="(max-width: 760px) 100vw, 44rem" width="960" height="540" alt="" fetchpriority="high">
-        <p class="casa-linha"><a class="casa-nota" href="./#avaliacoes"><svg class="ic" aria-hidden="true"><use href="#i-estrela"/></svg><strong>5,0</strong> em 73 avaliações</a><span class="casa-aberto" id="faixa-status"></span></p>
-        <h1 id="ag-titulo" class="titulo">Marque seu <em>horário</em></h1>
-        <p class="cabeca-texto" id="ag-texto" data-online="Escolha e pronto: o horário fica marcado na hora e o Tiago recebe o aviso. Sem cadastro e sem senha.">Escolha o serviço, o dia e o horário. O pedido sai pronto no WhatsApp e a barbearia confirma na conversa.</p>
+      <header class="casa">
+        <div class="casa-capa">
+          <img class="casa-foto" src="img/barbearia-fundo-960.webp" srcset="img/barbearia-fundo-960.webp 960w, img/barbearia-fundo.webp 1600w" sizes="(max-width: 760px) 100vw, 44rem" width="960" height="540" alt="" fetchpriority="high">
+          <a class="casa-voltar" href="./"><svg class="ic" aria-hidden="true"><use href="#i-voltar"/></svg><span class="sr">Ver o site</span></a>
+        </div>
+        <div class="casa-info">
+          <p class="casa-linha"><a class="casa-nota" href="./#avaliacoes"><svg class="ic" aria-hidden="true"><use href="#i-estrela"/></svg><strong>5,0</strong> 73 avaliações</a><span class="casa-aberto" id="faixa-status"></span></p>
+          <h1 id="ag-titulo" class="casa-nome">Rodrigues TheBarber</h1>
+          <p class="casa-endereco"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Barbearia+Rodrigues+The+Barber,+Av.+Nestor+Jardim+Filho,+402,+Eldorado+do+Sul+-+RS" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-pino"/></svg>Av. Nestor Jardim Filho, 402, Eldorado do Sul<span class="sr"> (abre o Google Maps)</span></a></p>
+          <p class="casa-texto" id="ag-texto" data-online="Escolha e pronto: o horário fica marcado na hora e o Tiago recebe o aviso. Sem cadastro e sem senha.">Escolha o serviço e reserve. A barbearia confirma no WhatsApp.</p>
+        </div>
       </header>
 
       <!-- Sem JavaScript, ou se a agenda não carregar, fica este botão: a conversa abre no WhatsApp.
            Com a agenda montada, js/agenda.js esconde o botão. -->
       <a class="botao botao-ouro botao-grande agendar-direto" id="agendar-direto" href="https://wa.me/5551994659011" data-agendar target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg>Agendar pelo WhatsApp<span class="sr"> (abre o WhatsApp)</span></a>
 
-      <!-- A agenda, uma etapa de cada vez: 1. serviço, 2. dia e horário, 3. confirmar.
-           Os serviços e os preços vêm da tabela de preços da página Serviços (js/agendar.js busca servicos.html),
-           então mudar um preço lá muda aqui também. js/agenda.js mostra só a etapa da vez e o botão
-           voltar do celular volta uma etapa. data-fonte: endereço da página Serviços, relativo a esta. -->
+      <!-- A agenda tem duas telas: a lista de serviços e a "Fazer reserva" (dia, hora, pagamento e resumo,
+           um embaixo do outro, com o botão sempre à mão). Os serviços e os preços vêm da tabela da página
+           Serviços (js/agendar.js busca servicos.html), então mudar um preço lá muda aqui também.
+           O X e o botão voltar do celular levam de volta à lista. data-fonte: endereço da página Serviços. -->
       <div class="agenda" id="agenda" data-fonte="servicos" hidden>
-        <div class="agenda-topo">
-          <button class="agenda-voltar" id="agenda-voltar" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-voltar"/></svg>Voltar</button>
-          <ol class="agenda-passos" id="agenda-passos" aria-label="Etapas do agendamento">
-            <li><button class="agenda-passo" type="button" data-ir="servico"><span class="passo-num" aria-hidden="true">1</span>Serviço</button></li>
-            <li><button class="agenda-passo" type="button" data-ir="horario"><span class="passo-num" aria-hidden="true">2</span>Dia e horário</button></li>
-            <li><button class="agenda-passo" type="button" data-ir="confirmar"><span class="passo-num" aria-hidden="true">3</span>Confirmar</button></li>
-          </ol>
+        <div class="agenda-topo" data-etapa="horario confirmar">
+          <h2 class="topo-titulo">Fazer reserva</h2>
+          <p class="topo-servico" id="topo-servico"></p>
+          <button class="agenda-voltar" id="agenda-voltar" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-fechar"/></svg><span class="sr">Fechar e voltar aos serviços</span></button>
         </div>
+        <p class="agenda-erro agenda-perdeu" id="agenda-perdeu" role="alert" hidden></p>
 
         <!-- Horários que este aparelho já marcou, com Remarcar e Desmarcar (preenchido por js/agenda.js) -->
         <section class="agenda-meus" id="agenda-meus" data-etapa="servico" aria-labelledby="meus-titulo" hidden>
@@ -93,16 +91,16 @@
 
         <!-- Modo WhatsApp: o último horário que este aparelho pediu (preenchido por js/agenda.js) -->
         <section class="agenda-pedido" id="agenda-pedido" data-etapa="servico" aria-labelledby="pedido-titulo" hidden>
-          <h2 class="meus-titulo" id="pedido-titulo">Horário que você pediu</h2>
-          <p class="meu-linha"><strong id="pedido-servico"></strong><span class="meu-quando" id="pedido-quando"></span></p>
-          <p class="pedido-nota">Vale depois que a barbearia confirmar no WhatsApp.</p>
+          <h2 class="pedido-selo" id="pedido-titulo">Horário pedido</h2>
+          <p class="pedido-servico" id="pedido-servico"></p>
+          <p class="pedido-nota"><span class="sr" id="pedido-quando"></span>Vale depois que a barbearia confirmar no WhatsApp.</p>
+          <p class="pedido-data" aria-hidden="true"><span id="pedido-mes"></span><strong id="pedido-dia"></strong><span id="pedido-hora"></span></p>
           <a class="botao-mudar" id="pedido-mudar" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer">Remarcar ou cancelar</a>
         </section>
 
         <!-- 1. serviço -->
         <div class="agenda-bloco agenda-bloco-servico" id="bloco-servico" data-etapa="servico">
-          <h2 class="agenda-titulo" tabindex="-1">Qual serviço?</h2>
-          <p class="ironia agenda-sal">Boné não é corte. Escolha um de verdade.</p>
+          <h2 class="sr agenda-titulo" tabindex="-1">Serviços</h2>
           <div class="agenda-filtros" id="agenda-filtros" role="group" aria-label="Tipo de serviço"></div>
           <div class="agenda-servicos" id="agenda-servicos"></div>
         </div>
@@ -119,11 +117,6 @@
           </form>
         </details>
 
-        <!-- o serviço escolhido fica no alto da reserva -->
-        <div class="agenda-escolhido" id="bloco-escolhido" data-etapa="horario confirmar">
-          <div class="escolhido-serv" id="escolhido-serv"></div>
-        </div>
-
         <!-- 2. dia e horário (continuam à vista na etapa 3) -->
         <div class="agenda-bloco agenda-bloco-dia" id="bloco-dia" data-etapa="horario confirmar">
           <h2 class="agenda-titulo" tabindex="-1">Qual dia?<span class="agenda-mes" id="agenda-mes"></span></h2>
@@ -134,9 +127,6 @@
           <h2 class="agenda-titulo">Qual horário?</h2>
           <div class="agenda-horas" id="agenda-horas"></div>
         </div>
-
-        <!-- Continuar: aparece quando a escolha da etapa já está feita (quem voltou para olhar segue sem tocar de novo) -->
-        <button class="botao botao-ouro agenda-seguir" id="agenda-seguir" type="button" hidden>Continuar</button>
 
         <!-- 3. como vai pagar: só vai escrito na mensagem; o site não cobra nada -->
         <div class="agenda-bloco agenda-bloco-pagar" id="bloco-pagar" data-etapa="confirmar">
@@ -153,15 +143,14 @@
         <div class="agenda-resumo" id="agenda-resumo" data-etapa="confirmar feito" aria-live="polite">
           <h2 class="agenda-titulo resumo-titulo" tabindex="-1">Confira o pedido</h2>
           <p class="ironia agenda-sal">Falta um toque. O resto é com a navalha.</p>
-          <dl class="resumo-linhas">
-            <div><dt><svg class="ic" aria-hidden="true"><use href="#i-tesoura"/></svg>Serviço</dt><dd id="res-servico">Escolha o serviço</dd><button class="res-trocar" type="button" data-ir="servico">Trocar<span class="sr"> o serviço</span></button></div>
-            <div><dt><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Dia</dt><dd id="res-dia">Escolha o dia</dd><button class="res-trocar" type="button" data-ir="horario">Trocar<span class="sr"> o dia</span></button></div>
-            <div><dt><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg>Horário</dt><dd id="res-hora">Escolha o horário</dd><button class="res-trocar" type="button" data-ir="horario">Trocar<span class="sr"> o horário</span></button></div>
-            <div class="resumo-valor" id="resumo-valor" hidden><dt>Valor</dt><dd id="res-valor"></dd></div>
-          </dl>
           <!-- regra da casa, pedida pelo Tiago: aparece antes de o cliente marcar -->
           <p class="agenda-tolerancia"><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg><span><strong>Tolerância de atraso de 5 minutos.</strong> Passado esse tempo, o horário é cancelado e liberado para o próximo cliente.</span></p>
-          <a class="botao botao-ouro agenda-enviar" id="agenda-enviar" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" aria-disabled="true"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg><span id="agenda-enviar-txt">Escolha o serviço</span></a>
+          <dl class="resumo-linhas">
+            <div class="resumo-servico"><dt id="res-servico">Escolha o serviço</dt><dd id="res-valor"></dd></div>
+            <div><dt>Dia</dt><dd id="res-dia">Escolha o dia</dd></div>
+            <div><dt>Horário</dt><dd id="res-hora">Escolha o horário</dd></div>
+            <div id="resumo-pagamento"><dt>Pagamento</dt><dd id="res-pagamento"></dd></div>
+          </dl>
           <form class="agenda-form" id="agenda-form" novalidate hidden>
             <label class="campo"><span>Seu nome</span><input id="ag-nome" name="nome" type="text" autocomplete="name" minlength="2" maxlength="60" required></label>
             <label class="campo"><span>WhatsApp com DDD</span><input id="ag-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(51) 99999-9999" maxlength="20" required></label>
@@ -194,13 +183,16 @@
           </div>
         </div>
 
+        <!-- o botão fica sempre à mão, no pé da tela, e diz o que ainda falta escolher -->
+        <div class="agenda-barra" id="agenda-barra" data-etapa="horario confirmar">
+          <a class="botao botao-ouro agenda-enviar" id="agenda-enviar" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer" aria-disabled="true"><svg class="ic" aria-hidden="true"><use href="#i-wpp"/></svg><span id="agenda-enviar-txt">Escolha o serviço</span></a>
+        </div>
       </div>
 
       <p class="agendar-conversa" id="agendar-conversa" hidden><svg class="ic" aria-hidden="true"><use href="#i-conversa"/></svg><span>Prefere só conversar? <a class="link-ouro" href="https://wa.me/5551994659011" data-agendar data-conversa target="_blank" rel="noopener noreferrer">Chame no WhatsApp<span class="sr"> (abre o WhatsApp)</span></a></span></p>
 
       <ul class="agendar-casa" aria-label="A barbearia">
         <li><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg><span>Segunda a sábado, das 9h às 20h<br>Domingo, das 9h às 12h</span></li>
-        <li><svg class="ic" aria-hidden="true"><use href="#i-pino"/></svg><span>Av. Nestor Jardim Filho, 402<br>Medianeira, Eldorado do Sul <a class="link-ouro" href="https://www.google.com/maps/dir/?api=1&amp;destination=Barbearia+Rodrigues+The+Barber,+Av.+Nestor+Jardim+Filho,+402,+Eldorado+do+Sul+-+RS" target="_blank" rel="noopener noreferrer">Como chegar<span class="sr"> (abre o Google Maps)</span></a></span></li>
       </ul>
     </section>
   </main>

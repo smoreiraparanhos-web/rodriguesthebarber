@@ -1,8 +1,7 @@
-// Agenda da barbearia, na página /agendar: uma etapa de cada vez, para o cliente olhar uma coisa
-// só por vez: 1. serviço, 2. dia e horário, 3. confirmar (resumo e nome); depois, o comprovante.
-// Cada escolha já leva à etapa seguinte; o botão voltar do celular volta uma etapa (cada etapa
-// entra no histórico do navegador). Os serviços e preços são lidos da tabela de preços do
-// index.html: um único lugar para manter. Serviço sem preço fixo não mostra valor nenhum.
+// Agenda da barbearia, na página /agendar. Duas telas: a lista de serviços e a "Fazer reserva", onde
+// cada escolha faz aparecer a próxima logo embaixo (dia, hora, pagamento e resumo). O botão fica no
+// pé da tela e diz o que falta. O X e o voltar do celular levam de volta à lista. Os serviços e
+// preços são lidos da tabela da página Serviços: um único lugar para manter.
 //
 // Dois modos:
 //  - WHATSAPP (padrão, ou se o banco não responder): não pede dados pessoais nem reserva nada;
@@ -12,7 +11,8 @@
 //    horário está mesmo livre é o banco (supabase/agenda.sql), nunca este arquivo.
 //
 // O que a agenda já resolve sozinha, para o cliente não esbarrar em nada:
-//  - o dia já vem marcado: o primeiro dia aberto (hoje, se ainda dá tempo);
+//  - as horas só aparecem depois do dia, e dia sem hora livre diz o porquê;
+//  - se outra pessoa pede o horário antes, ou o serviço novo não cabe nele, a tela avisa;
 //  - feriados, folgas e dias que já fecharam aparecem riscados;
 //  - os horários seguem o funcionamento do dia (domingo só de manhã) e, hoje,
 //    só aparecem a partir de 30 minutos depois de agora, para dar tempo de chegar;
@@ -20,7 +20,7 @@
 //  - vindo da tabela de preços (agendar?servico=...), o serviço já vem marcado e a agenda abre
 //    direto no dia e horário;
 //  - o botão de enviar diz o que falta e, tocado antes da hora, leva até o que falta;
-//  - quem já agendou encontra o último serviço marcado no topo, e o nome e o WhatsApp já preenchidos;
+//  - quem já agendou encontra o último serviço destacado, e o nome e o WhatsApp já preenchidos;
 //  - reservou: um toque e o horário já está ocupado no site; o Tiago recebe o aviso sozinho no
 //    celular e a tela vira um comprovante;
 //  - não vai poder ir: no começo da agenda (e no comprovante) aparece o horário marcado neste
@@ -36,7 +36,6 @@ import { proximosDias, feriado } from './horario.js?v=44';
 import { agendaOnline, bancoLigado, carregarPedidos, carregarAgenda, criarReserva, meusHorarios, desmarcar, remarcar, acharHorario, registrarPedido, novoPedido } from './reserva.js?v=66';
 import { arquivoCalendario } from './calendario.js?v=49';
 
-const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const DIAS_NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const QUANTOS_DIAS = 14;
@@ -109,7 +108,7 @@ function servicosDaTabela(fonte) {
     servicos: [...g.querySelectorAll('a[data-servico]')].map((a) => ({ servico: a.dataset.servico, preco: precoDoLink(a) })),
   }));
   const ritual = fonte.querySelector('#precos .ritual[data-servico]');
-  if (ritual) grupos.push({ grupo: 'Completo', servicos: [{ servico: ritual.dataset.servico, preco: precoDoLink(ritual) }] });
+  if (ritual) grupos.push({ grupo: 'Completo', servicos: [{ servico: ritual.dataset.servico, preco: precoDoLink(ritual), descricao: ritual.querySelector('.ritual-desc')?.textContent.trim() }] });
   return grupos.filter((g) => g.servicos.length);
 }
 
@@ -133,25 +132,30 @@ const FOTOS = {
 const ICONE_GRUPO = { Cortes: 'tesoura', 'Barba e alinhamento': 'navalha', 'Pigmentação': 'pigmento', 'Luzes e cor': 'luz', Completo: 'cadeira' };
 function fotoServico(servico, grupo) {
   const foto = FOTOS[servico];
-  const caixa = criar('span', foto ? 'linha-foto' : 'linha-foto sem-foto');
+  const caixa = criar('span', 'linha-foto');
+  const semFoto = () => {
+    caixa.classList.add('sem-foto');
+    caixa.replaceChildren(icone(servico === 'Freestyle e desenho' ? 'navalha' : ICONE_GRUPO[grupo] || 'tesoura'));
+  };
   if (foto) {
     const img = document.createElement('img');
     Object.assign(img, { alt: '', width: 480, height: 600, loading: 'lazy', decoding: 'async' });
+    img.addEventListener('error', semFoto); // foto que não chegou não deixa um quadro quebrado
     img.src = `img/${foto}.webp`;
     caixa.append(img);
   } else {
-    caixa.append(icone(servico === 'Freestyle e desenho' ? 'navalha' : ICONE_GRUPO[grupo] || 'tesoura'));
+    semFoto();
   }
   return caixa;
 }
 
-function linhaServico({ servico, preco }, grupo) {
+function linhaServico({ servico, preco, descricao }, grupo) {
   const b = criar('button', 'linha-servico');
   b.type = 'button';
   b.dataset.servico = servico;
   b.setAttribute('aria-pressed', 'false');
   const nome = criar('span', 'linha-nome', nomeCurto(servico));
-  if (detalhe(servico)) nome.append(criar('small', '', detalhe(servico)));
+  if (detalhe(servico) || descricao) nome.append(criar('small', '', detalhe(servico) || descricao));
   b.append(fotoServico(servico, grupo), nome, criar('span', 'linha-preco', preco), criar('span', 'linha-reservar', 'Reservar'));
   b.setAttribute('aria-label', preco ? `${servico}, ${preco}` : servico);
   return b;
@@ -169,7 +173,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   const mes = $('agenda-mes');
   const enviar = $('agenda-enviar');
   const enviarTxt = $('agenda-enviar-txt');
-  const escolhido = $('bloco-escolhido');
+  const blocoHora = $('bloco-hora');
   const res = { servico: $('res-servico'), dia: $('res-dia'), hora: $('res-hora'), valor: $('res-valor') };
 
   const estado = { servico: '', dia: null, hora: null, pagamento: '' };
@@ -204,22 +208,23 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     filtros.append(b);
     return b;
   });
+  // a galeria fica na página inicial
+  const galeria = criar('a', 'agenda-filtro', 'Galeria');
+  galeria.href = './#trabalhos';
+  filtros.append(galeria);
   function abrirGrupo(i) {
     paineis.forEach((p, j) => { p.classList.toggle('ativo', i === j); p.inert = i !== j; p.setAttribute('aria-hidden', String(i !== j)); });
     abas.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
   }
 
-  // quem volta encontra o último serviço já marcado
+  // quem volta encontra o último serviço destacado
   const ultimo = lerUltimo();
   if (precos.has(ultimo)) {
-    const aviso = criar('p', 'agenda-ultimo');
-    aviso.append(icone('relogio'), document.createTextNode('Seu último serviço já vem marcado. Toque em Continuar ou escolha outro.'));
-    filtros.before(aviso);
     estado.servico = ultimo;
   }
   abrirGrupo(precos.has(ultimo) ? grupoDe.get(ultimo) : 0);
 
-  // ---------- 2. dia: os próximos 14, com o primeiro dia aberto já marcado ----------
+  // ---------- 2. dia: os próximos 14 ----------
   const dias = proximosDias(QUANTOS_DIAS);
   const botoesDia = dias.map((d) => {
     const [, m, dd] = d.data.split('-').map(Number);
@@ -229,12 +234,15 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     const nomeDia = d.hoje ? 'hoje' : d.amanha ? 'amanhã' : `${DIAS_NOME[d.semana]}, ${dd} de ${MESES[m - 1]}`;
     const fechadoPor = feriado(d.data) ? 'feriado' : 'fechado';
     b.setAttribute('aria-label', d.horas ? nomeDia : `${nomeDia}, ${fechadoPor}`);
-    b.append(criar('span', 'dia-sem', d.hoje ? 'hoje' : DIAS_CURTOS[d.semana]), criar('span', 'dia-num', String(dd)));
+    b.append(criar('span', 'dia-sem', d.hoje ? 'hoje' : DIAS_NOME[d.semana]), criar('span', 'dia-num', String(dd)));
     if (!d.horas) b.append(criar('span', 'dia-fechado', fechadoPor));
     b.disabled = !d.horas;
     caixaDias.append(b);
     return b;
   });
+
+  // a faixa pode passar de um mês para o outro: "Dezembro e janeiro"
+  mes.textContent = [...new Set(dias.map((d) => MESES[Number(d.data.slice(5, 7)) - 1]))].join(' e ');
 
   // ---------- 3. horário: grade fixa de 30 em 30 minutos, por turno ----------
   const botoesHora = [];
@@ -292,12 +300,10 @@ export async function iniciarAgenda({ fonte = document } = {}) {
       t.querySelector('.turno-conta').textContent = `${n} ${n === 1 ? 'horário' : 'horários'}`;
     }
     if (!manterHora || !livres.has(estado.hora)) estado.hora = null;
-    const [, m] = d.data.split('-').map(Number);
-    mes.textContent = MESES[m - 1];
     // avisos que explicam por que o dia tem menos horários
     const avisos = [];
     if (online.carregando && d.horas) avisos.push('Buscando os horários livres…');
-    if (online.ativo && d.horas && !livres.size) avisos.push(estado.servico && duracao() > INTERVALO ? 'Neste dia não cabe mais esse serviço. Escolha outro dia.' : 'Este dia já está lotado. Escolha outro.');
+    if (!online.carregando && d.horas && !livres.size) avisos.push(estado.servico && duracao() > INTERVALO ? 'Neste dia não cabe mais esse serviço. Escolha outro dia.' : 'Este dia já está lotado. Escolha outro.');
     if (d.hoje && livres.size) avisos.push(`Hoje, a partir das ${horaTexto(Math.min(...livres))}.`);
     if (d.semana === 0) avisos.push('Domingo a casa abre só de manhã.');
     avisoHora.replaceChildren();
@@ -311,7 +317,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     const aviso = criar('p', 'agenda-aviso');
     aviso.append(icone('relogio'), document.createTextNode(nomeFeriado
       ? `Hoje é feriado (${nomeFeriado}) e a casa está fechada.`
-      : dias[0].horas ? 'Hoje não há mais horário. Já marcamos o próximo dia aberto.' : 'Hoje a casa já fechou. Já marcamos o próximo dia aberto.'));
+      : dias[0].horas ? 'Hoje não há mais horário.' : 'Hoje a casa já fechou.'));
     caixaDias.after(aviso);
     if (dias[0].horas) botoesDia[0].disabled = true;
   }
@@ -340,8 +346,10 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     // valor só para serviço com preço fixo; serviço sem preço não mostra valor
     const preco = precos.get(estado.servico) || '';
     res.valor.textContent = preco;
-    $('resumo-valor').hidden = !preco;
-    for (const [chave, dd] of Object.entries(res)) dd.classList.toggle('vazio', chave !== 'valor' && /^Escolha/.test(dd.textContent));
+    res.valor.hidden = !preco;
+    $('res-pagamento').textContent = estado.pagamento || 'Decido lá';
+    $('resumo-pagamento').hidden = pagar.hidden;
+    blocoHora.hidden = !estado.dia;
 
     const faltando = falta();
     enviarTxt.textContent = { servico: 'Escolha o serviço', dia: 'Escolha o dia', hora: 'Escolha o horário', '': 'Agendar pelo WhatsApp' }[faltando];
@@ -350,15 +358,8 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     reservarTxt.textContent = { servico: 'Escolha o serviço', dia: 'Escolha o dia', hora: 'Escolha o horário', '': meus.remarcando ? 'Remarcar para este horário' : 'Confirmar agendamento' }[faltando];
     reservarBtn.setAttribute('aria-disabled', String(!!faltando));
     reservarBtn.classList.toggle('pronto', !faltando);
-    atualizarSeguir();
     // o serviço da vez, no alto da reserva
-    if (escolhido.dataset.servico !== estado.servico) {
-      escolhido.dataset.servico = estado.servico;
-      const nome = criar('p', 'escolhido-nome', nomeCurto(estado.servico));
-      if (detalhe(estado.servico)) nome.append(criar('small', '', detalhe(estado.servico)));
-      $('escolhido-serv').replaceChildren(...(estado.servico
-        ? [fotoServico(estado.servico, grupos[grupoDe.get(estado.servico)]?.grupo), nome, criar('span', 'linha-preco', preco)] : []));
-    }
+    $('topo-servico').textContent = [nomeCurto(estado.servico), detalhe(estado.servico), preco.replace(' ', '\u00a0')].filter(Boolean).join(' · ');
     enviar.href = linkAgendamento({
       servico: estado.servico,
       preco,
@@ -370,14 +371,11 @@ export async function iniciarAgenda({ fonte = document } = {}) {
 
   // ---------- uma etapa de cada vez ----------
   // Cada bloco diz em data-etapa a(s) etapa(s) em que aparece; os outros saem da tela (classe
-  // "fora"). Horário e confirmar são a mesma tela: ao escolher o horário, o pagamento e o resumo
-  // aparecem embaixo do dia e da hora, que continuam à vista para trocar. Por isso as duas ocupam
+  // "fora"). Horário e confirmar são a mesma tela ("Fazer reserva"): escolhida a hora, o pagamento e o
+  // resumo aparecem embaixo do dia e da hora, que continuam à vista para trocar. Por isso as duas ocupam
   // um lugar só no histórico do navegador: o voltar do celular leva de volta aos serviços.
-  const ETAPAS = ['servico', 'horario', 'confirmar'];
   const ANTERIOR = { horario: 'servico', confirmar: 'servico' };
   const MESMA_TELA = ['horario', 'confirmar'];
-  const botoesPasso = [...agenda.querySelectorAll('.agenda-passo')];
-  const seguir = $('agenda-seguir');
   const voltar = $('agenda-voltar');
   const historico = window.history;
   let passo = '';
@@ -403,15 +401,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
       const aqui = el.dataset.etapa.split(' ').includes(p) || (el.id === 'agenda-meus' && meus.remarcando && p === 'horario');
       el.classList.toggle('fora', !aqui);
     }
-    const atual = ETAPAS.indexOf(p);
-    for (const b of botoesPasso) {
-      const i = ETAPAS.indexOf(b.dataset.ir);
-      b.classList.toggle('feito', p === 'feito' || i < atual);
-      if (i === atual) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-      b.disabled = p === 'feito' || i === atual || !podeIr(b.dataset.ir);
-    }
     voltar.hidden = !ANTERIOR[p] || !!meus.remarcando;
-    atualizarSeguir();
     if (mudou && noHistorico !== 'nada' && historico?.pushState) {
       if (noHistorico === 'empilhar') { historico.pushState({ agendaPasso: p }, ''); empilhados++; }
       else historico.replaceState({ agendaPasso: p }, '');
@@ -434,20 +424,9 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     }
   }
 
-  // Continuar: para quem voltou só para olhar, ou já tinha o último serviço marcado
-  function atualizarSeguir() {
-    if (!passo) return;
-    seguir.hidden = !((passo === 'servico' && estado.servico && !meus.remarcando) || (passo === 'horario' && !falta()));
-  }
-  seguir.addEventListener('click', () => mostrarPasso(passo === 'servico' && falta() ? 'horario' : 'confirmar'));
   voltar.addEventListener('click', () => {
     if (empilhados > 0 && historico.state?.agendaPasso === passo) historico.back();
     else mostrarPasso(ANTERIOR[passo], { noHistorico: 'trocar' });
-  });
-  // a barra de etapas e os "Trocar" do resumo levam direto à etapa
-  agenda.addEventListener('click', (e) => {
-    const b = e.target.closest('.agenda-passo, .res-trocar');
-    if (b && !b.disabled) mostrarPasso(b.dataset.ir);
   });
   // voltar do celular (ou do navegador): volta uma etapa
   // quem leva a tela até a etapa é mostrarPasso; sem isto o navegador a devolve a um ponto antigo
@@ -470,11 +449,11 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     mostrarPasso(p, { noHistorico: 'nada' });
   });
 
-  // leva o cliente até o próximo bloco, só se ele estiver fora da tela (no celular)
+  // leva o cliente até o próximo bloco, só se o começo dele estiver fora da tela (no celular)
   function irPara(id) {
     const bloco = $(id);
     const r = bloco.getBoundingClientRect();
-    if (r.top < 70 || r.bottom > innerHeight) bloco.scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' });
+    if (r.top < 70 || r.top > innerHeight - 260) bloco.scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' });
   }
   function destacar(id) {
     const bloco = $(id);
@@ -482,6 +461,10 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     void bloco.offsetWidth;
     bloco.classList.add('chamar');
   }
+
+  // o horário escolhido deixou de valer: diz por quê, no alto da tela, até o cliente escolher outro
+  const perdeu = $('agenda-perdeu');
+  function avisarPerda(texto) { perdeu.textContent = texto; perdeu.hidden = !texto; }
 
   // como vai pagar: só um aviso para a barbearia, nada é cobrado pelo site
   const pagar = $('bloco-pagar');
@@ -497,10 +480,13 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     const s = e.target.closest('.linha-servico');
     if (s) {
       estado.servico = s.dataset.servico;
-      // online, cada serviço tem sua duração: os horários livres mudam junto
-      if (online.ativo && estado.dia) escolherDia(estado.dia);
+      // cada serviço tem sua duração: os horários livres mudam junto, e o de antes pode não caber
+      const tinha = estado.hora;
+      if (estado.dia) escolherDia(estado.dia);
       novaTentativa();
+      avisarPerda(tinha !== null && estado.hora === null ? 'Esse serviço não cabe no horário de antes. Escolha outro.' : '');
       atualizar();
+      atualizarPedidos();
       // com dia e horário já escolhidos (veio do "Trocar"), volta direto para confirmar
       mostrarPasso(falta() ? 'horario' : 'confirmar');
       return;
@@ -508,7 +494,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     const d = e.target.closest('.dia-opcao');
     if (d && !d.disabled) { escolherDia(dias.find((x) => x.data === d.dataset.data)); novaTentativa(); atualizar(); if (falta() && passo === 'confirmar') mostrarPasso('horario', { focar: false }); irPara('bloco-hora'); return; }
     const h = e.target.closest('.hora-opcao');
-    if (h && !h.disabled) { estado.hora = Number(h.dataset.min); novaTentativa(); atualizar(); if (!falta()) mostrarPasso('confirmar'); }
+    if (h && !h.disabled) { estado.hora = Number(h.dataset.min); avisarPerda(''); novaTentativa(); atualizar(); atualizarPedidos(); if (!falta()) mostrarPasso('confirmar'); }
   });
 
   // a página pode ficar aberta horas (aba esquecida no celular, app do Instagram): antes de mandar
@@ -522,15 +508,16 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     if (!agora.horas) { botoesDia[0].disabled = true; botoesDia[0].append(criar('span', 'dia-fechado', 'fechado')); }
     if (estado.dia === dias[0]) {
       const tinha = estado.hora;
-      escolherDia(agora.horas ? dias[0] : dias.find((d) => d.horas) || dias[0]);
+      escolherDia(dias[0]);
+      if (!agora.horas) estado.dia = null;
       atualizar();
-      if (tinha !== null && estado.hora === null) return 'passou';
+      if (tinha !== null && estado.hora === null) { avisarPerda('O horário que você escolheu já passou. Escolha outro.'); return 'passou'; }
     }
     return '';
   }
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
-    if (conferirRelogio() === 'passou') irParaFalta('hora');
+    if (conferirRelogio() === 'passou') irParaFalta(falta());
     else atualizarPedidos();
   });
   // modo WhatsApp com banco: esconde o que outro visitante acabou de pedir. Não trava nada enquanto
@@ -542,14 +529,14 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     const tinha = estado.hora;
     escolherDia(estado.dia);
     atualizar();
-    if (tinha !== null && estado.hora === null) irParaFalta('hora');
+    if (tinha !== null && estado.hora === null) { avisarPerda('Esse horário acabou de ser pedido por outra pessoa. Escolha outro.'); irParaFalta('hora'); }
   }
 
   enviar.addEventListener('click', (e) => {
     const relogio = conferirRelogio();
     if (relogio) {
       e.preventDefault();
-      if (relogio === 'passou') irParaFalta('hora');
+      if (relogio === 'passou') irParaFalta(falta());
       return;
     }
     const faltando = falta();
@@ -580,7 +567,10 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     if (caixa.hidden) return;
     const quandoPedido = { servico: p.servico, dia: diaNaMensagem(d), horario: horaTexto(p.min) };
     $('pedido-servico').textContent = nomeCurto(p.servico);
-    $('pedido-quando').textContent = `${quandoPedido.dia} às ${quandoPedido.horario}`;
+    $('pedido-quando').textContent = `${quandoPedido.dia} às ${quandoPedido.horario}. `;
+    $('pedido-mes').textContent = MESES[Number(p.data.slice(5, 7)) - 1].slice(0, 3);
+    $('pedido-dia').textContent = String(Number(p.data.slice(8)));
+    $('pedido-hora').textContent = quandoPedido.horario;
     $('pedido-mudar').href = linkMudarPedido(quandoPedido);
   }
 
@@ -618,7 +608,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     if (estado.dia) escolherDia(estado.dia);
     atualizar();
     if (mensagem) {
-      // logo abaixo da barra das etapas, para ser lido em qualquer etapa
+      // logo abaixo do título, para ser lido em qualquer tela
       const aviso = criar('p', 'agenda-erro agenda-erro-topo', mensagem);
       aviso.setAttribute('role', 'alert');
       agenda.querySelector('.agenda-topo').after(aviso);
@@ -933,10 +923,8 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   if (veioComServico) {
     estado.servico = servicoDaUrl;
     abrirGrupo(grupoDe.get(servicoDaUrl));
-    agenda.querySelector('.agenda-ultimo')?.remove();
   }
 
-  if (primeiroDia) escolherDia(primeiroDia, { manterHora: false });
   agenda.hidden = false;
   $('agendar-direto')?.setAttribute('hidden', '');
   atualizar();
@@ -989,11 +977,6 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   // agendar#achar: chega com o "Achar meu horário" aberto
   if (window.location.hash === '#achar') achar.open = true;
   if (estado.dia) escolherDia(estado.dia);
-  // se o dia marcado ficou sem horário (lotado), marca o próximo que tem
-  if (!horasDoDia(estado.dia).size) {
-    const outro = dias.find((d) => horasDoDia(d).size);
-    if (outro) escolherDia(outro, { manterHora: false });
-  }
   atualizar();
   mostrarPasso(passo, { noHistorico: 'nada', focar: false });
 }

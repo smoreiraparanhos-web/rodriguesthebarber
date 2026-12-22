@@ -230,6 +230,8 @@ test('enquanto a agenda do banco carrega: nenhum horário, nenhuma saída pelo W
   const espera = new Promise((r) => { soltar = r; });
   ligarBanco(async () => { await espera; return { ok: true, status: 200, json: async () => ({ ocupados: [], duracoes: {}, expediente: {} }) }; });
   const doc = await abrirPagina({ esperar: false });
+  await new Promise((r) => setTimeout(r, 30));
+  clicar(document.querySelector('.dia-opcao[data-data="2026-12-15"]'));
   assert.equal(horasNaTela().length, 0, 'nenhum horário antes de saber o que está livre');
   assert.ok($('agenda-enviar').hidden, 'sem o botão do WhatsApp enquanto carrega');
   assert.match($('ag-texto').textContent, /marcado na hora/);
