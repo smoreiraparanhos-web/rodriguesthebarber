@@ -114,25 +114,33 @@ function servicosDaTabela(fonte) {
 }
 
 // cartão do serviço: foto (ou ícone), nome com detalhe, preço e o convite para reservar
-// Foto da galeria só onde a legenda dela diz que é aquele serviço (veja index.html). Os outros
-// ficam com o ícone do grupo até o Tiago mandar a foto certa. Nenhuma foto de criança aqui.
+// Fotos inteiras da galeria, todas em 4:5. Sem foto (ou com foto só de menor de idade), o cartão
+// leva o ícone do grupo sobre a estampa de ferramentas.
 const FOTOS = {
-  'Corte degradê (na 0 ou na 1)': 'degrade-depois',
-  'Low, mid ou high fade': 'corte-11',
-  'Skin fade navalhado': 'corte-14',
-  'Barba aparada': 'corte-09',
-  Platinado: 'platinado-depois',
+  'Corte degradê (na 0 ou na 1)': 'degrade-depois-480',
+  'Low, mid ou high fade': 'corte-11-480',
+  'Skin fade navalhado': 'corte-14-480',
+  'Corte do jaca': 'corte-12-480',
+  'Executivo ou pente corrido': 'corte-13-480',
+  'Contorno desenhado (pezinho)': 'corte-12-480',
+  'Barba aparada': 'barba-depois-480',
+  'Barba feita na navalha': 'corte-09-480',
+  Sobrancelha: 'degrade-depois-480',
+  'Luzes (cabelo até 5 cm)': 'video-corte',
+  'Luzes (cabelo até 10 cm)': 'corte-08-480',
+  Platinado: 'platinado-depois-480',
 };
 const ICONE_GRUPO = { Cortes: 'tesoura', 'Barba e alinhamento': 'navalha', 'Pigmentação': 'pigmento', 'Luzes e cor': 'luz', Completo: 'cadeira' };
 function fotoServico(servico, grupo) {
-  const caixa = criar('span', 'linha-foto');
-  if (FOTOS[servico]) {
+  const foto = FOTOS[servico];
+  const caixa = criar('span', foto ? 'linha-foto' : 'linha-foto sem-foto');
+  if (foto) {
     const img = document.createElement('img');
     Object.assign(img, { alt: '', width: 480, height: 600, loading: 'lazy', decoding: 'async' });
-    img.src = `img/${FOTOS[servico]}-480.webp`;
+    img.src = `img/${foto}.webp`;
     caixa.append(img);
   } else {
-    caixa.append(icone(ICONE_GRUPO[grupo] || 'tesoura'));
+    caixa.append(icone(servico === 'Freestyle e desenho' ? 'navalha' : ICONE_GRUPO[grupo] || 'tesoura'));
   }
   return caixa;
 }

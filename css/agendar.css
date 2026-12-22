@@ -164,26 +164,30 @@
 .agenda-painel { display: none; gap: .7rem; }
 .agenda-painel.ativo { display: grid; }
 @media (prefers-reduced-motion: no-preference) { .agenda-painel.ativo { animation: etapa-entra .25s var(--sair); } }
-/* cartão do serviço: foto, nome, preço e Reservar. O cartão inteiro é o botão. */
+/* cartão do serviço: a foto inteira em cima (4:5, o formato da galeria), nome, preço e Reservar.
+   O cartão inteiro é o botão. */
+.agenda-painel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .linha-servico {
   display: grid;
-  grid-template: "foto nome nome" 1fr "foto preco reservar" auto / 84px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: .5rem 1rem;
-  padding: .7rem;
+  grid-template-rows: auto 1fr auto auto;
+  gap: .55rem;
+  padding: 0 0 .7rem;
+  overflow: hidden;
   border: 1px solid rgba(201, 162, 74, .26);
   border-radius: var(--raio);
   background: rgba(0, 0, 0, .34);
   color: var(--branco);
   text-align: left;
 }
-.linha-foto { grid-area: foto; display: grid; place-items: center; width: 84px; height: 96px; overflow: hidden; border-radius: 2px; background: linear-gradient(160deg, #3a2a14, #17110a); color: var(--ouro-claro); }
-.linha-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; }
-.linha-foto .ic { width: 2.4rem; height: 2.4rem; }
-.linha-nome { grid-area: nome; align-self: end; font-weight: 600; font-size: 1.12rem; line-height: 1.25; }
+.linha-servico > :not(.linha-foto) { margin-inline: .7rem; }
+.linha-foto { display: grid; place-items: center; aspect-ratio: 4 / 5; overflow: hidden; background: #17110a; color: var(--ouro-claro); }
+.linha-foto img { width: 100%; height: 100%; object-fit: cover; }
+.linha-foto.sem-foto { background: linear-gradient(rgba(10, 10, 9, .72), rgba(10, 10, 9, .72)), url("../img/ferramentas-fundo-600.webp") center / cover; }
+.linha-foto .ic { width: 34%; height: auto; aspect-ratio: 1; }
+.linha-nome { font-weight: 600; font-size: 1.08rem; line-height: 1.25; }
 .linha-nome small, .escolhido-nome small { display: block; color: var(--cinza); font-size: .88rem; font-weight: 500; }
-.linha-preco { grid-area: preco; font-family: var(--display); font-weight: 700; font-size: 1.2rem; color: var(--ouro-claro); white-space: nowrap; }
-.linha-reservar { grid-area: reservar; display: grid; place-items: center; min-height: 42px; padding: 0 1.1rem; border: 1px solid var(--ouro); border-radius: var(--raio); color: var(--ouro-claro); font-weight: 600; }
+.linha-preco { font-family: var(--display); font-weight: 700; font-size: 1.25rem; color: var(--ouro-claro); white-space: nowrap; }
+.linha-reservar { grid-row: 4; display: grid; place-items: center; min-height: 42px; padding: 0 1.1rem; border: 1px solid var(--ouro); border-radius: var(--raio); color: var(--ouro-claro); font-weight: 600; }
 .linha-servico[aria-pressed="true"] { border-color: var(--ouro); background: linear-gradient(90deg, rgba(201, 162, 74, .18), rgba(201, 162, 74, .04)); }
 .linha-servico[aria-pressed="true"] .linha-reservar { border-color: transparent; background: var(--folha); color: var(--preto); }
 .agenda-ultimo { display: flex; align-items: center; gap: .45rem; margin: -.3rem 0 .7rem; color: var(--cinza); font-size: .85rem; }
@@ -259,11 +263,31 @@
 .agenda-tolerancia strong { color: var(--ouro-claro); }
 .agenda-tolerancia .ic { flex: none; margin-top: .1rem; color: var(--ouro-claro); }
 
+/* cartão que sobra sozinho na linha: ocupa a largura toda, com a foto do mesmo tamanho ao lado do texto */
+@media (max-width: 620px) {
+  .linha-servico:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template: "foto nome" 1fr "foto preco" auto "foto reservar" auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: .7rem; padding: 0; }
+  .linha-servico:last-child:nth-child(odd) .linha-foto { grid-area: foto; }
+  .linha-servico:last-child:nth-child(odd) .linha-nome { grid-area: nome; align-self: end; }
+  .linha-servico:last-child:nth-child(odd) .linha-preco { grid-area: preco; }
+  .linha-servico:last-child:nth-child(odd) .linha-reservar { grid-area: reservar; margin-bottom: .7rem; }
+  .linha-servico:last-child:nth-child(odd) > :not(.linha-foto) { margin-left: 0; }
+}
+@media (min-width: 621px) {
+  .agenda-painel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .agenda-painel:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .linha-servico:only-child { grid-column: 1 / -1; grid-template: "foto nome" 1fr "foto preco" auto "foto reservar" auto / minmax(0, 1fr) minmax(0, 2fr); column-gap: .7rem; padding: 0; }
+  .linha-servico:only-child .linha-foto { grid-area: foto; }
+  .linha-servico:only-child .linha-nome { grid-area: nome; align-self: end; }
+  .linha-servico:only-child .linha-preco { grid-area: preco; }
+  .linha-servico:only-child .linha-reservar { grid-area: reservar; margin-bottom: .7rem; }
+  .linha-servico:only-child > :not(.linha-foto) { margin-left: 0; }
+}
+
 /* o serviço da vez, no alto da reserva */
 .agenda-escolhido { padding: clamp(1.2rem, 3vw, 1.8rem) clamp(1.2rem, 3vw, 1.8rem) 0; }
 .escolhido-serv { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: .6rem; border: 1px solid var(--linha); border-radius: var(--raio); background: rgba(0, 0, 0, .34); }
-.escolhido-serv .linha-foto { grid-area: auto; width: 64px; height: 68px; }
-.escolhido-serv .linha-preco { grid-area: auto; padding-right: .4rem; }
+.escolhido-serv .linha-foto { width: 64px; border-radius: 2px; }
+.escolhido-serv .linha-preco { padding-right: .4rem; }
 .escolhido-nome { margin: 0; font-weight: 600; font-size: 1.12rem; line-height: 1.25; color: var(--branco); }
 
 /* como vai pagar */

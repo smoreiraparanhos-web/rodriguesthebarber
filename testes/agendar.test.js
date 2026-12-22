@@ -5,6 +5,7 @@
 
 import { test, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 import { SUPABASE } from '../js/config.js?v=50';
@@ -68,6 +69,10 @@ test('monta a agenda com os serviços e preços da página Serviços, sem repeti
   assert.ok(!$('agendar-conversa').hidden, 'o link para só conversar aparece');
   const servicos = [...document.querySelectorAll('.linha-servico')].map((b) => b.dataset.servico);
   assert.deepEqual(servicos, servicosDoSite);
+  // toda foto de serviço existe na pasta; o nome tem de bater com o da tabela para ela aparecer
+  const fotos = [...document.querySelectorAll('.linha-servico img')].map((i) => i.getAttribute('src'));
+  assert.equal(fotos.length, 12);
+  for (const f of fotos) assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), f);
   // o HTML da página não traz nenhum serviço nem preço escrito à mão
   assert.doesNotMatch(PAGINA, /data-servico|R\$/);
 });
