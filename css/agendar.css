@@ -178,7 +178,7 @@
   text-align: left;
 }
 .linha-foto { grid-area: foto; display: grid; place-items: center; width: 84px; height: 96px; overflow: hidden; border-radius: 2px; background: linear-gradient(160deg, #3a2a14, #17110a); color: var(--ouro-claro); }
-.linha-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; }
+.linha-foto img { width: 100%; height: 100%; object-fit: cover; }
 .linha-foto .ic { width: 2.4rem; height: 2.4rem; }
 .linha-nome { grid-area: nome; align-self: end; font-weight: 600; font-size: 1.12rem; line-height: 1.25; }
 .linha-nome small, .escolhido-nome small { display: block; color: var(--cinza); font-size: .88rem; font-weight: 500; }

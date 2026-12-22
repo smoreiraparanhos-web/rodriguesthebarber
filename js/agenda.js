@@ -114,22 +114,32 @@ function servicosDaTabela(fonte) {
 }
 
 // cartão do serviço: foto (ou ícone), nome com detalhe, preço e o convite para reservar
-// Foto da galeria só onde a legenda dela diz que é aquele serviço (veja index.html). Os outros
-// ficam com o ícone do grupo até o Tiago mandar a foto certa. Nenhuma foto de criança aqui.
+// Recortes das fotos da galeria (img/servico-*.webp, 252x288), perto do que cada serviço mostra.
+// Pigmentação fica com o ícone até existir foto. As fotos de menores mostram só o cabelo, sem o rosto.
 const FOTOS = {
-  'Corte degradê (na 0 ou na 1)': 'degrade-depois',
-  'Low, mid ou high fade': 'corte-11',
-  'Skin fade navalhado': 'corte-14',
-  'Barba aparada': 'corte-09',
-  Platinado: 'platinado-depois',
+  'Corte degradê (na 0 ou na 1)': 'degrade',
+  'Low, mid ou high fade': 'fade',
+  'Skin fade navalhado': 'navalhado',
+  'Corte do jaca': 'jaca',
+  'Executivo ou pente corrido': 'executivo',
+  'Corte infantil': 'infantil',
+  'Contorno desenhado (pezinho)': 'contorno',
+  'Barba aparada': 'barba',
+  'Barba feita na navalha': 'barba-navalha',
+  Sobrancelha: 'sobrancelha',
+  'Luzes (cabelo até 5 cm)': 'luzes-curto',
+  'Luzes (cabelo até 10 cm)': 'luzes',
+  Platinado: 'platinado',
+  'Freestyle e desenho': 'freestyle',
+  'Ritual Rodrigues': 'ritual',
 };
 const ICONE_GRUPO = { Cortes: 'tesoura', 'Barba e alinhamento': 'navalha', 'Pigmentação': 'pigmento', 'Luzes e cor': 'luz', Completo: 'cadeira' };
 function fotoServico(servico, grupo) {
   const caixa = criar('span', 'linha-foto');
   if (FOTOS[servico]) {
     const img = document.createElement('img');
-    Object.assign(img, { alt: '', width: 480, height: 600, loading: 'lazy', decoding: 'async' });
-    img.src = `img/${FOTOS[servico]}-480.webp`;
+    Object.assign(img, { alt: '', width: 252, height: 288, loading: 'lazy', decoding: 'async' });
+    img.src = `img/servico-${FOTOS[servico]}.webp`;
     caixa.append(img);
   } else {
     caixa.append(icone(ICONE_GRUPO[grupo] || 'tesoura'));
