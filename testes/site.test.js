@@ -345,7 +345,8 @@ test('uma etapa de cada vez: serviço, dia e horário, confirmar; Voltar e Troca
   clicar(hora('14:00'));
   assert.equal(agenda.dataset.passo, 'confirmar');
   assert.ok(estaNaTela($('agenda-resumo')) && estaNaTela($('agenda-form')));
-  assert.ok(!estaNaTela($('bloco-hora')));
+  // o dia e a hora continuam à vista, com o resumo embaixo: dá para trocar sem voltar
+  assert.ok(estaNaTela($('bloco-dia')) && estaNaTela($('bloco-hora')));
   assert.equal($('res-servico').textContent, 'Corte do jaca');
   // Trocar o horário volta para a etapa 2 com o que já foi escolhido
   clicar(document.querySelector('.res-trocar[data-ir="horario"]'));

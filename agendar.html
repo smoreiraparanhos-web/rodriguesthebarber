@@ -30,11 +30,11 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/alfa-slab-one-latin.woff2" crossorigin>
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
   <link rel="stylesheet" href="css/style.css?v=89">
-  <link rel="stylesheet" href="css/agendar.css?v=48">
+  <link rel="stylesheet" href="css/agendar.css?v=49">
   <!-- a página Serviços traz a tabela de preços que monta a agenda: começa a baixar junto com o CSS -->
   <link rel="preload" as="fetch" href="servicos" crossorigin="anonymous">
-  <link rel="modulepreload" href="js/agenda.js?v=71">
-  <script type="module" src="js/agendar.js?v=71"></script>
+  <link rel="modulepreload" href="js/agenda.js?v=72">
+  <script type="module" src="js/agendar.js?v=72"></script>
 </head>
 <body class="pagina-agendar">
   <a class="skip" href="#conteudo">Pular para o agendamento</a>
@@ -44,6 +44,9 @@
     <symbol id="i-wpp" viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 10.5c0 2.5 2 4.5 4.5 4.5l1-1.4-1.6-.9-.7.7c-.8-.3-1.3-.8-1.6-1.6l.7-.7-.9-1.6z"/></symbol>
     <symbol id="i-conversa" viewBox="0 0 24 24"><path d="M4 18.5 5.4 15A7.5 7.5 0 1 1 9 18.3z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></symbol>
     <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-estrela" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+    <symbol id="i-pix" viewBox="0 0 24 24"><path d="M12 2.500 21.500 12 12 21.500 2.500 12z"/><path d="m7 8 5 4.500L17 8M7 16l5-4.500 5 4.500"/></symbol>
+    <symbol id="i-dinheiro" viewBox="0 0 24 24"><path d="M2.500 6.500h19v11h-19z"/><circle cx="12" cy="12" r="2.600"/><path d="M6 10v4M18 10v4"/></symbol>
     <symbol id="i-pino" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></symbol>
   </svg>
 
@@ -57,10 +60,11 @@
 
   <main id="conteudo">
     <section class="agendar" id="agendar" aria-labelledby="ag-titulo">
-      <header class="cabeca">
-        <p class="etapa"><svg class="ic etapa-ic" aria-hidden="true"><use href="#i-calendario"/></svg>Agendamento</p>
+      <header class="cabeca casa">
+        <img class="casa-foto" src="img/barbearia-fundo-960.webp" srcset="img/barbearia-fundo-960.webp 960w, img/barbearia-fundo.webp 1600w" sizes="(max-width: 760px) 100vw, 44rem" width="960" height="540" alt="" fetchpriority="high">
+        <p class="casa-linha"><a class="casa-nota" href="./#avaliacoes"><svg class="ic" aria-hidden="true"><use href="#i-estrela"/></svg><strong>5,0</strong> em 73 avaliações</a><span class="casa-aberto" id="faixa-status"></span></p>
         <h1 id="ag-titulo" class="titulo">Marque seu <em>horário</em></h1>
-        <p class="cabeca-texto" id="ag-texto" data-online="Três passos e pronto: o horário fica marcado na hora e o Tiago recebe o aviso. Sem cadastro e sem senha.">Escolha o serviço, o dia e o horário. A mensagem sai pronta no WhatsApp e a barbearia confirma na conversa, sem cadastro e sem senha.</p>
+        <p class="cabeca-texto" id="ag-texto" data-online="Escolha e pronto: o horário fica marcado na hora e o Tiago recebe o aviso. Sem cadastro e sem senha.">Escolha o serviço, o dia e o horário. O pedido sai pronto no WhatsApp e a barbearia confirma na conversa.</p>
       </header>
 
       <!-- Sem JavaScript, ou se a agenda não carregar, fica este botão: a conversa abre no WhatsApp.
@@ -87,6 +91,14 @@
           <ul class="meus-lista" id="meus-lista"></ul>
         </section>
 
+        <!-- Modo WhatsApp: o último horário que este aparelho pediu (preenchido por js/agenda.js) -->
+        <section class="agenda-pedido" id="agenda-pedido" data-etapa="servico" aria-labelledby="pedido-titulo" hidden>
+          <h2 class="meus-titulo" id="pedido-titulo">Horário que você pediu</h2>
+          <p class="meu-linha"><strong id="pedido-servico"></strong><span class="meu-quando" id="pedido-quando"></span></p>
+          <p class="pedido-nota">Vale depois que a barbearia confirmar no WhatsApp.</p>
+          <a class="botao-mudar" id="pedido-mudar" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer">Remarcar ou cancelar</a>
+        </section>
+
         <!-- 1. serviço -->
         <div class="agenda-bloco agenda-bloco-servico" id="bloco-servico" data-etapa="servico">
           <h2 class="agenda-titulo" tabindex="-1">Qual serviço?</h2>
@@ -107,19 +119,35 @@
           </form>
         </details>
 
-        <!-- 2. dia e horário -->
-        <div class="agenda-bloco agenda-bloco-dia" id="bloco-dia" data-etapa="horario">
+        <!-- o serviço escolhido fica no alto da reserva -->
+        <div class="agenda-escolhido" id="bloco-escolhido" data-etapa="horario confirmar">
+          <div class="escolhido-serv" id="escolhido-serv"></div>
+        </div>
+
+        <!-- 2. dia e horário (continuam à vista na etapa 3) -->
+        <div class="agenda-bloco agenda-bloco-dia" id="bloco-dia" data-etapa="horario confirmar">
           <h2 class="agenda-titulo" tabindex="-1">Qual dia?<span class="agenda-mes" id="agenda-mes"></span></h2>
           <p class="ironia agenda-sal">Semana que vem vira mês que vem.</p>
           <div class="agenda-dias" id="agenda-dias" role="group" aria-label="Dia"></div>
         </div>
-        <div class="agenda-bloco agenda-bloco-hora" id="bloco-hora" data-etapa="horario">
+        <div class="agenda-bloco agenda-bloco-hora" id="bloco-hora" data-etapa="horario confirmar">
           <h2 class="agenda-titulo">Qual horário?</h2>
           <div class="agenda-horas" id="agenda-horas"></div>
         </div>
 
         <!-- Continuar: aparece quando a escolha da etapa já está feita (quem voltou para olhar segue sem tocar de novo) -->
         <button class="botao botao-ouro agenda-seguir" id="agenda-seguir" type="button" hidden>Continuar</button>
+
+        <!-- 3. como vai pagar: só vai escrito na mensagem; o site não cobra nada -->
+        <div class="agenda-bloco agenda-bloco-pagar" id="bloco-pagar" data-etapa="confirmar">
+          <h2 class="agenda-titulo" tabindex="-1">Como vai pagar?</h2>
+          <div class="pagar-opcoes" role="group" aria-label="Forma de pagamento">
+            <button class="pagar-opcao" type="button" data-pagamento="Pix" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-pix"/></svg>Pix</button>
+            <button class="pagar-opcao" type="button" data-pagamento="Dinheiro" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-dinheiro"/></svg>Dinheiro</button>
+            <button class="pagar-opcao" type="button" data-pagamento="" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-conversa"/></svg>Decido lá</button>
+          </div>
+          <p class="pagar-nota">Você paga na barbearia.</p>
+        </div>
 
         <!-- 3. confirmar e, depois, o comprovante -->
         <div class="agenda-resumo" id="agenda-resumo" data-etapa="confirmar feito" aria-live="polite">

@@ -6,7 +6,7 @@
 // que ele ainda não viu, e o aviso chega sozinho no celular (função avisar-tiago).
 
 import * as api from './api.js?v=50';
-import { feriado } from '../js/horario.js?v=42';
+import { feriado } from '../js/horario.js?v=44';
 import { ligarAvisos } from './avisos.js?v=50';
 
 const $ = (id) => document.getElementById(id);

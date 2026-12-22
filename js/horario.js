@@ -142,6 +142,13 @@ export function proximosDias(quantidade = 7) {
   });
 }
 
+// Só a faixa "Aberto agora" / "Fechado" (página Agendar): ao abrir e ao voltar para a aba
+export function mostrarStatus(faixa) {
+  if (!faixa) return;
+  atualizar({ faixa });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') atualizar({ faixa }); });
+}
+
 export function iniciarHorario() {
   const $ = (id) => document.getElementById(id);
   const el = {

@@ -86,6 +86,13 @@ test('escolha completa: a mensagem sai pronta no WhatsApp com serviço, valor, d
   assert.match(texto, /Dia: amanhã, terça, 15\/12/);
   assert.match(texto, /Horário: 14h/);
   assert.equal($('agenda-enviar').getAttribute('aria-disabled'), 'false');
+  // o pagamento só entra na mensagem quando o cliente diz qual é
+  const comPagamento = () => new URL($('agenda-enviar').href).searchParams.get('text');
+  assert.doesNotMatch(texto, /Pagamento/);
+  clicar(document.querySelector('.pagar-opcao[data-pagamento="Pix"]'));
+  assert.match(comPagamento(), /💳 Pagamento: Pix/);
+  clicar(document.querySelector('.pagar-opcao[data-pagamento=""]'));
+  assert.doesNotMatch(comPagamento(), /Pagamento/);
 });
 
 test('página esquecida aberta: horário de hoje que já passou não vai para o WhatsApp', async () => {
@@ -196,6 +203,22 @@ function ligarBanco(responderAgenda) {
   };
 }
 const horasNaTela = () => [...document.querySelectorAll('.hora-opcao')].filter((b) => !b.hidden);
+
+test('o horário pedido pelo WhatsApp fica à vista neste aparelho, sem dizer que está confirmado', async () => {
+  await abrirPagina();
+  assert.ok($('agenda-pedido').hidden, 'sem pedido, nada aparece');
+  // escolher e enviar mostra o pedido
+  clicar(document.querySelector('.linha-servico[data-servico="Skin fade navalhado"]'));
+  clicar(document.querySelector('.dia-opcao[data-data="2026-12-15"]'));
+  clicar([...document.querySelectorAll('.hora-opcao')].find((b) => b.dataset.min === String(14 * 60)));
+  clicar($('agenda-enviar'));
+  assert.ok(!$('agenda-pedido').hidden);
+  assert.equal($('pedido-servico').textContent, 'Skin fade navalhado');
+  assert.match($('pedido-quando').textContent, /15\/12 às 14h/);
+  assert.match($('agenda-pedido').textContent, /Vale depois que a barbearia confirmar/);
+  assert.match(new URL($('pedido-mudar').href).searchParams.get('text'), /remarcar ou cancelar[\s\S]*Skin fade/);
+  assert.deepEqual(JSON.parse(localStorage.getItem('rodrigues-pedido-whatsapp')).data, '2026-12-15');
+});
 
 test('enquanto a agenda do banco carrega: nenhum horário, nenhuma saída pelo WhatsApp, texto certo', async () => {
   let soltar;
