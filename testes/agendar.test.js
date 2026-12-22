@@ -71,7 +71,7 @@ test('monta a agenda com os serviços e preços da página Serviços, sem repeti
   assert.deepEqual(servicos, servicosDoSite);
   // toda foto de serviço existe na pasta; o nome tem de bater com o da tabela para ela aparecer
   const fotos = [...document.querySelectorAll('.linha-servico img')].map((i) => i.getAttribute('src'));
-  assert.equal(fotos.length, 15);
+  assert.equal(fotos.length, 12);
   for (const f of fotos) assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), f);
   // o HTML da página não traz nenhum serviço nem preço escrito à mão
   assert.doesNotMatch(PAGINA, /data-servico|R\$/);

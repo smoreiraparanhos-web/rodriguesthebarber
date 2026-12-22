@@ -114,35 +114,33 @@ function servicosDaTabela(fonte) {
 }
 
 // cartão do serviço: foto (ou ícone), nome com detalhe, preço e o convite para reservar
-// Recortes das fotos da galeria (img/servico-*.webp, 252x288), perto do que cada serviço mostra.
-// Pigmentação fica com o ícone até existir foto. As fotos de menores mostram só o cabelo, sem o rosto.
+// Fotos inteiras da galeria, todas em 4:5. Sem foto (ou com foto só de menor de idade), o cartão
+// leva o ícone do grupo sobre a estampa de ferramentas.
 const FOTOS = {
-  'Corte degradê (na 0 ou na 1)': 'degrade',
-  'Low, mid ou high fade': 'fade',
-  'Skin fade navalhado': 'navalhado',
-  'Corte do jaca': 'jaca',
-  'Executivo ou pente corrido': 'executivo',
-  'Corte infantil': 'infantil',
-  'Contorno desenhado (pezinho)': 'contorno',
-  'Barba aparada': 'barba',
-  'Barba feita na navalha': 'barba-navalha',
-  Sobrancelha: 'sobrancelha',
-  'Luzes (cabelo até 5 cm)': 'luzes-curto',
-  'Luzes (cabelo até 10 cm)': 'luzes',
-  Platinado: 'platinado',
-  'Freestyle e desenho': 'freestyle',
-  'Ritual Rodrigues': 'ritual',
+  'Corte degradê (na 0 ou na 1)': 'degrade-depois-480',
+  'Low, mid ou high fade': 'corte-11-480',
+  'Skin fade navalhado': 'corte-14-480',
+  'Corte do jaca': 'corte-12-480',
+  'Executivo ou pente corrido': 'corte-13-480',
+  'Contorno desenhado (pezinho)': 'corte-12-480',
+  'Barba aparada': 'barba-depois-480',
+  'Barba feita na navalha': 'corte-09-480',
+  Sobrancelha: 'degrade-depois-480',
+  'Luzes (cabelo até 5 cm)': 'video-corte',
+  'Luzes (cabelo até 10 cm)': 'corte-08-480',
+  Platinado: 'platinado-depois-480',
 };
 const ICONE_GRUPO = { Cortes: 'tesoura', 'Barba e alinhamento': 'navalha', 'Pigmentação': 'pigmento', 'Luzes e cor': 'luz', Completo: 'cadeira' };
 function fotoServico(servico, grupo) {
-  const caixa = criar('span', 'linha-foto');
-  if (FOTOS[servico]) {
+  const foto = FOTOS[servico];
+  const caixa = criar('span', foto ? 'linha-foto' : 'linha-foto sem-foto');
+  if (foto) {
     const img = document.createElement('img');
-    Object.assign(img, { alt: '', width: 252, height: 288, loading: 'lazy', decoding: 'async' });
-    img.src = `img/servico-${FOTOS[servico]}.webp`;
+    Object.assign(img, { alt: '', width: 480, height: 600, loading: 'lazy', decoding: 'async' });
+    img.src = `img/${foto}.webp`;
     caixa.append(img);
   } else {
-    caixa.append(icone(ICONE_GRUPO[grupo] || 'tesoura'));
+    caixa.append(icone(servico === 'Freestyle e desenho' ? 'navalha' : ICONE_GRUPO[grupo] || 'tesoura'));
   }
   return caixa;
 }
