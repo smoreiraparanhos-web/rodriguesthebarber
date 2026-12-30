@@ -19,7 +19,10 @@ export function horaDeBrasilia(data, min) {
   return new Date(Date.UTC(a, m - 1, d, 3, 0) + min * 60000);
 }
 
+// Sem codigo é um pedido pelo WhatsApp, que ainda depende da barbearia: o lembrete diz isso.
 export function arquivoCalendario({ codigo, servico, data, min, duracao, agora = new Date() }) {
+  const confirmado = codigo != null;
+  const mudar = `Para remarcar ou cancelar, fale com ${confirmado ? 'o Tiago' : 'a barbearia'} no WhatsApp ${TELEFONE}.`;
   const inicio = horaDeBrasilia(data, min);
   const fim = new Date(inicio.getTime() + duracao * 60000);
   return [
@@ -29,17 +32,17 @@ export function arquivoCalendario({ codigo, servico, data, min, duracao, agora =
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:pedido-${Number(codigo)}-${data}@rodriguesthebarber.com.br`,
+    `UID:pedido-${confirmado ? Number(codigo) : `whatsapp-${min}`}-${data}@rodriguesthebarber.com.br`,
     `DTSTAMP:${utc(agora)}`,
     `DTSTART:${utc(inicio)}`,
     `DTEND:${utc(fim)}`,
-    `SUMMARY:${escapar(`Barbearia: ${servico}`)}`,
+    `SUMMARY:${escapar(`Barbearia: ${servico}${confirmado ? '' : ' (a confirmar)'}`)}`,
     `LOCATION:${escapar(ENDERECO)}`,
-    `DESCRIPTION:${escapar(`Pedido nº ${Number(codigo)}. Para remarcar ou cancelar, fale com o Tiago no WhatsApp ${TELEFONE}.`)}`,
+    `DESCRIPTION:${escapar(`${confirmado ? `Pedido nº ${Number(codigo)}.` : 'Vale depois que a barbearia confirmar no WhatsApp.'} ${mudar}`)}`,
     'BEGIN:VALARM',
     'TRIGGER:-PT1H',
     'ACTION:DISPLAY',
-    `DESCRIPTION:${escapar('Seu horário na barbearia é daqui a 1 hora')}`,
+    `DESCRIPTION:${escapar(`Seu horário na barbearia é daqui a 1 hora${confirmado ? '' : ', se já foi confirmado no WhatsApp'}`)}`,
     'END:VALARM',
     'END:VEVENT',
     'END:VCALENDAR',

@@ -31,3 +31,11 @@ test('um código estranho não entra no arquivo como texto', () => {
   const ics = arquivoCalendario({ codigo: '12\nX-EVIL:1', servico: 'Corte', data: '2026-12-15', min: 600, duracao: 30 });
   assert.ok(!ics.includes('X-EVIL'));
 });
+
+test('pedido pelo WhatsApp, sem número: o lembrete avisa que falta a barbearia confirmar', () => {
+  const ics = arquivoCalendario({ servico: 'Corte', data: '2026-12-15', min: 14 * 60, duracao: 30 });
+  assert.match(ics, /SUMMARY:Barbearia: Corte \(a confirmar\)/);
+  assert.match(ics, /Vale depois que a barbearia confirmar no WhatsApp/);
+  assert.match(ics, /UID:pedido-whatsapp-840-2026-12-15@/);
+  assert.doesNotMatch(ics, /NaN|undefined/);
+});
