@@ -22,9 +22,10 @@ let buscas; // endereços que a página pediu
 let responderSite; // () => { status, texto } | Error
 let carregamento = 0;
 
-async function abrirPagina({ esperar = true } = {}) {
-  const dom = new JSDOM(PAGINA, { url: ENDERECO, pretendToBeVisual: true });
+async function abrirPagina({ esperar = true, busca = '', antes = () => {} } = {}) {
+  const dom = new JSDOM(PAGINA, { url: ENDERECO + busca, pretendToBeVisual: true });
   const w = dom.window;
+  antes(w);
   w.HTMLElement.prototype.scrollIntoView = () => {};
   w.matchMedia = () => ({ matches: true });
   Object.assign(globalThis, {
@@ -79,14 +80,14 @@ test('monta a agenda com os serviços e preços da página Serviços, sem repeti
 
 test('escolha completa: a mensagem sai pronta no WhatsApp com serviço, valor, dia e horário', async () => {
   await abrirPagina();
-  clicar(document.querySelector('.linha-servico[data-servico="Skin fade navalhado"]'));
+  clicar(document.querySelector('.linha-servico[data-servico="Degradê navalhado"]'));
   clicar(document.querySelector('.dia-opcao[data-data="2026-12-15"]'));
   clicar([...document.querySelectorAll('.hora-opcao')].find((b) => b.dataset.min === String(14 * 60)));
   const link = new URL($('agenda-enviar').href);
   assert.equal(link.origin + link.pathname, 'https://api.whatsapp.com/send');
   assert.equal(link.searchParams.get('phone'), '5551994659011');
   const texto = link.searchParams.get('text');
-  assert.match(texto, /Serviço: Skin fade navalhado/);
+  assert.match(texto, /Serviço: Degradê navalhado/);
   assert.match(texto, /Valor: R\$ 40/);
   assert.match(texto, /Dia: amanhã, terça, 15\/12/);
   assert.match(texto, /Horário: 14h/);
@@ -102,7 +103,7 @@ test('escolha completa: a mensagem sai pronta no WhatsApp com serviço, valor, d
 
 test('página esquecida aberta: horário de hoje que já passou não vai para o WhatsApp', async () => {
   await abrirPagina();
-  clicar(document.querySelector('.linha-servico[data-servico="Skin fade navalhado"]'));
+  clicar(document.querySelector('.linha-servico[data-servico="Degradê navalhado"]'));
   clicar(document.querySelector('.dia-opcao[data-data="2026-12-14"]'));
   clicar([...document.querySelectorAll('.hora-opcao')].find((b) => b.dataset.min === String(11 * 60)));
   assert.equal($('agenda-enviar').getAttribute('aria-disabled'), 'false');
@@ -117,7 +118,7 @@ test('página esquecida aberta: horário de hoje que já passou não vai para o 
 
 test('página aberta de um dia para o outro: recarrega antes de mandar', async () => {
   await abrirPagina();
-  clicar(document.querySelector('.linha-servico[data-servico="Skin fade navalhado"]'));
+  clicar(document.querySelector('.linha-servico[data-servico="Degradê navalhado"]'));
   clicar(document.querySelector('.dia-opcao[data-data="2026-12-15"]'));
   clicar([...document.querySelectorAll('.hora-opcao')].find((b) => b.dataset.min === String(14 * 60)));
   let recarregou = false;
@@ -126,7 +127,7 @@ test('página aberta de um dia para o outro: recarrega antes de mandar', async (
   const ev = new window.MouseEvent('click', { bubbles: true, cancelable: true });
   $('agenda-enviar').dispatchEvent(ev);
   assert.ok(ev.defaultPrevented && recarregou);
-  assert.equal(localStorage.getItem('rtb-ultimo-servico') ?? 'Skin fade navalhado', 'Skin fade navalhado');
+  assert.equal(localStorage.getItem('rtb-ultimo-servico') ?? 'Degradê navalhado', 'Degradê navalhado');
 });
 
 test('ícones da agenda chegam da página Serviços, sem repetir os que a página já tem', async () => {
@@ -213,15 +214,15 @@ test('o horário pedido pelo WhatsApp fica à vista neste aparelho, sem dizer qu
   await abrirPagina();
   assert.ok($('agenda-pedido').hidden, 'sem pedido, nada aparece');
   // escolher e enviar mostra o pedido
-  clicar(document.querySelector('.linha-servico[data-servico="Skin fade navalhado"]'));
+  clicar(document.querySelector('.linha-servico[data-servico="Degradê navalhado"]'));
   clicar(document.querySelector('.dia-opcao[data-data="2026-12-15"]'));
   clicar([...document.querySelectorAll('.hora-opcao')].find((b) => b.dataset.min === String(14 * 60)));
   clicar($('agenda-enviar'));
   assert.ok(!$('agenda-pedido').hidden);
-  assert.equal($('pedido-servico').textContent, 'Skin fade navalhado');
+  assert.equal($('pedido-servico').textContent, 'Degradê navalhado');
   assert.match($('pedido-quando').textContent, /15\/12 às 14h/);
   assert.match($('agenda-pedido').textContent, /Vale depois que a barbearia confirmar/);
-  assert.match(new URL($('pedido-mudar').href).searchParams.get('text'), /remarcar ou cancelar[\s\S]*Skin fade/);
+  assert.match(new URL($('pedido-mudar').href).searchParams.get('text'), /remarcar ou cancelar[\s\S]*Degradê navalhado/);
   assert.deepEqual(JSON.parse(localStorage.getItem('rodrigues-pedido-whatsapp')).data, '2026-12-15');
 });
 
@@ -256,7 +257,7 @@ test('se a agenda do banco falhar ao carregar, volta tudo para o WhatsApp', asyn
 test('escolheu o serviço: o primeiro dia com vaga já vem marcado e os horários aparecem', async () => {
   await abrirPagina();
   assert.equal(document.querySelectorAll('.dia-opcao[aria-pressed="true"]').length, 0, 'sem serviço, nenhum dia marcado');
-  clicar(document.querySelector('.linha-servico[data-servico="Skin fade navalhado"]'));
+  clicar(document.querySelector('.linha-servico[data-servico="Degradê navalhado"]'));
   assert.equal(document.querySelector('.dia-opcao[aria-pressed="true"]').dataset.data, '2026-12-14');
   assert.ok(!$('bloco-hora').hidden);
   assert.equal($('agenda-enviar-txt').textContent, 'Escolha o horário');
@@ -269,13 +270,13 @@ test('hoje sem tempo para o serviço: a agenda sugere o dia seguinte, e não tro
   clicar(document.querySelector('.linha-servico[data-servico="Platinado"]'));
   assert.equal(document.querySelector('.dia-opcao[aria-pressed="true"]').dataset.data, '2026-12-15');
   clicar(document.querySelector('.dia-opcao[data-data="2026-12-17"]'));
-  clicar(document.querySelector('.linha-servico[data-servico="Skin fade navalhado"]'));
+  clicar(document.querySelector('.linha-servico[data-servico="Degradê navalhado"]'));
   assert.equal(document.querySelector('.dia-opcao[aria-pressed="true"]').dataset.data, '2026-12-17');
 });
 
 test('depois de pedir no WhatsApp: aparece o lembrete, que some se a escolha mudar', async () => {
   await abrirPagina();
-  clicar(document.querySelector('.linha-servico[data-servico="Skin fade navalhado"]'));
+  clicar(document.querySelector('.linha-servico[data-servico="Degradê navalhado"]'));
   clicar(document.querySelector('.dia-opcao[data-data="2026-12-15"]'));
   const hora = (h) => [...document.querySelectorAll('.hora-opcao')].find((b) => b.dataset.min === String(h * 60));
   clicar(hora(14));
@@ -290,9 +291,25 @@ test('depois de pedir no WhatsApp: aparece o lembrete, que some se a escolha mud
 
 test('horário a menos de 1 hora: sem lembrete, porque o alarme já teria passado', async () => {
   await abrirPagina(); // 10h
-  clicar(document.querySelector('.linha-servico[data-servico="Skin fade navalhado"]'));
+  clicar(document.querySelector('.linha-servico[data-servico="Degradê navalhado"]'));
   clicar([...document.querySelectorAll('.hora-opcao')].find((b) => b.dataset.min === String(10 * 60 + 30)));
   clicar($('agenda-enviar'));
   assert.ok($('agenda-lembrete').hidden);
   assert.ok($('pedido-lembrete').hidden);
+});
+
+test('nome antigo guardado no celular: o horário pedido continua à vista, com o nome novo', async () => {
+  await abrirPagina({ antes: (w) => {
+    w.localStorage.setItem('rodrigues-ultimo-servico', 'Skin fade navalhado');
+    w.localStorage.setItem('rodrigues-pedido-whatsapp', JSON.stringify({ servico: 'Skin fade navalhado', data: '2026-12-15', min: 840, fimMin: 870 }));
+  } });
+  assert.ok(!$('agenda-pedido').hidden);
+  assert.equal($('pedido-servico').textContent, 'Degradê navalhado');
+  assert.equal(document.querySelector('.linha-servico[aria-pressed="true"]').dataset.servico, 'Degradê navalhado');
+});
+
+test('link antigo com o nome de antes abre o serviço certo', async () => {
+  await abrirPagina({ busca: '?servico=Freestyle%20e%20desenho' });
+  assert.equal($('agenda').dataset.passo, 'horario');
+  assert.equal($('topo-servico').textContent, 'Desenho no cabelo · freestyle');
 });

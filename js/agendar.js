@@ -9,7 +9,7 @@
 
 import { prepararLinksAgendamento } from './whatsapp.js?v=65';
 import { mostrarStatus } from './horario.js?v=44';
-import { iniciarAgenda } from './agenda.js?v=75';
+import { iniciarAgenda } from './agenda.js?v=76';
 
 async function buscarSite(endereco) {
   const resposta = await fetch(endereco, { credentials: 'same-origin' });
