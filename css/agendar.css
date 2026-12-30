@@ -274,14 +274,17 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 .agenda-meus, .agenda-pedido { display: grid; gap: .7rem; margin: .6rem var(--gutter) .8rem; padding: 1rem; border-radius: 18px; background: #1d1a15; scroll-margin-top: 20px; }
 .agenda-meus[hidden], .agenda-pedido[hidden] { display: none; }
 .meus-titulo { margin: 0; color: var(--ouro); font: 700 .8rem/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
-.agenda-pedido { grid-template: "selo data" auto "servico data" auto "nota data" 1fr "mudar mudar" auto / minmax(0, 1fr) auto; gap: .45rem 1rem; }
+.agenda-pedido { grid-template: "selo data" auto "servico data" auto "nota data" 1fr "lembrar lembrar" auto "mudar mudar" auto / minmax(0, 1fr) auto; gap: .45rem 1rem; }
 .pedido-selo { grid-area: selo; justify-self: start; margin: 0; padding: .35rem .8rem; border-radius: 99px; background: var(--folha); color: var(--preto); font: 700 .85rem/1.2 var(--sans); }
 .pedido-servico { grid-area: servico; margin: 0; color: var(--branco); font-weight: 700; font-size: 1.12rem; line-height: 1.3; }
 .pedido-nota { grid-area: nota; margin: 0; color: var(--cinza); font-size: .92rem; line-height: 1.4; }
 .pedido-data { grid-area: data; display: grid; justify-items: center; align-content: center; gap: .1rem; margin: 0; padding-left: 1.1rem; border-left: 1px solid var(--linha); color: var(--texto); }
 .pedido-data strong { font-size: 1.7rem; line-height: 1.1; color: var(--creme); }
 .pedido-data span:first-child { text-transform: capitalize; }
-.agenda-pedido .botao-mudar { grid-area: mudar; display: grid; place-items: center; margin-top: .4rem; text-decoration: none; }
+.botao-lembrete { display: flex; align-items: center; justify-content: center; gap: .55rem; text-decoration: none; }
+.botao-lembrete[hidden] { display: none; }
+.agenda-pedido .botao-lembrete { grid-area: lembrar; margin-top: .4rem; }
+.agenda-pedido #pedido-mudar { grid-area: mudar; display: grid; place-items: center; margin-top: .4rem; text-decoration: none; }
 .meus-lista { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
 .meu { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.2rem; }
 .meu + .meu { padding-top: .7rem; border-top: 1px dashed var(--linha); }

@@ -34,7 +34,7 @@
 import { linkAgendamento, linkMudarPedido, linkRemarcar, linkReservaFeita, precoDoLink } from './whatsapp.js?v=65';
 import { proximosDias, feriado } from './horario.js?v=44';
 import { agendaOnline, bancoLigado, carregarPedidos, carregarAgenda, criarReserva, meusHorarios, desmarcar, remarcar, acharHorario, registrarPedido, novoPedido } from './reserva.js?v=66';
-import { arquivoCalendario } from './calendario.js?v=49';
+import { arquivoCalendario, horaDeBrasilia } from './calendario.js?v=50';
 
 const DIAS_NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -311,6 +311,16 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     avisoHora.hidden = !avisos.length;
   }
 
+  // Modo WhatsApp: o primeiro dia com vaga já vem escolhido, e os horários aparecem sem mais um toque.
+  // Vale até o cliente tocar em um dia; antes disso, se o dia lotar ou o serviço não couber, passa ao próximo.
+  let diaDoCliente = false;
+  function sugerirDia() {
+    if (agendaOnline() || diaDoCliente || !estado.servico) return;
+    if (estado.dia && horasDoDia(estado.dia).size) return;
+    const livre = dias.find((d) => horasDoDia(d).size);
+    if (livre) escolherDia(livre);
+  }
+
   // se hoje já não dá, um aviso explica por que o dia vem riscado
   if (!dias[0].horas || !horasDoDia(dias[0]).size) {
     const nomeFeriado = feriado(dias[0].data);
@@ -483,6 +493,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
       // cada serviço tem sua duração: os horários livres mudam junto, e o de antes pode não caber
       const tinha = estado.hora;
       if (estado.dia) escolherDia(estado.dia);
+      sugerirDia();
       novaTentativa();
       avisarPerda(tinha !== null && estado.hora === null ? 'Esse serviço não cabe no horário de antes. Escolha outro.' : '');
       atualizar();
@@ -492,7 +503,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
       return;
     }
     const d = e.target.closest('.dia-opcao');
-    if (d && !d.disabled) { escolherDia(dias.find((x) => x.data === d.dataset.data)); novaTentativa(); atualizar(); if (falta() && passo === 'confirmar') mostrarPasso('horario', { focar: false }); irPara('bloco-hora'); return; }
+    if (d && !d.disabled) { diaDoCliente = true; escolherDia(dias.find((x) => x.data === d.dataset.data)); novaTentativa(); atualizar(); if (falta() && passo === 'confirmar') mostrarPasso('horario', { focar: false }); irPara('bloco-hora'); return; }
     const h = e.target.closest('.hora-opcao');
     if (h && !h.disabled) { estado.hora = Number(h.dataset.min); avisarPerda(''); novaTentativa(); atualizar(); atualizarPedidos(); if (!falta()) mostrarPasso('confirmar'); }
   });
@@ -528,6 +539,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     if (!estado.dia) return;
     const tinha = estado.hora;
     escolherDia(estado.dia);
+    if (tinha === null) sugerirDia();
     atualizar();
     if (tinha !== null && estado.hora === null) { avisarPerda('Esse horário acabou de ser pedido por outra pessoa. Escolha outro.'); irParaFalta('hora'); }
   }
@@ -552,9 +564,11 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     registrarPedido({ pedido: anotados.get(chave), servico: estado.servico, data: estado.dia.data, min: estado.hora, minutos: duracao() });
     guardarPedidoWhats({ servico: estado.servico, data: estado.dia.data, min: estado.hora, fimMin: estado.hora + duracao() });
     mostrarPedidoWhats();
+    $('agenda-lembrete').hidden = $('pedido-lembrete').hidden;
     $('agenda-nota').textContent = 'Já enviou no WhatsApp? A barbearia confirma por lá. Se a conversa não abriu, toque de novo.';
   });
   const anotados = new Map();
+  let linkLembrete = '';
 
   // modo WhatsApp: o horário que este aparelho pediu fica à vista no começo, até passar.
   // O site não sabe se a barbearia confirmou, então só diz que foi pedido.
@@ -572,6 +586,15 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     $('pedido-dia').textContent = String(Number(p.data.slice(8)));
     $('pedido-hora').textContent = quandoPedido.horario;
     $('pedido-mudar').href = linkMudarPedido(quandoPedido);
+    // lembrete na agenda do celular, só se ainda falta mais de 1 hora (o alarme toca 1 hora antes)
+    const daTempo = horaDeBrasilia(p.data, p.min) - Date.now() > 3600000;
+    $('pedido-lembrete').hidden = !daTempo;
+    if (linkLembrete) URL.revokeObjectURL(linkLembrete);
+    linkLembrete = daTempo ? URL.createObjectURL(new Blob([arquivoCalendario({ servico: nomeCurto(p.servico), data: p.data, min: p.min, duracao: p.fimMin - p.min })], { type: 'text/calendar;charset=utf-8' })) : '';
+    for (const id of ['pedido-lembrete', 'agenda-lembrete']) {
+      if (linkLembrete) $(id).href = linkLembrete;
+      else $(id).removeAttribute('href');
+    }
   }
 
 
@@ -582,7 +605,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   const erro = $('agenda-erro');
   const feito = $('agenda-feito');
   let tentativa = null; // uma por escolha: tocar de novo depois de uma falha de rede não duplica a reserva
-  function novaTentativa() { tentativa = null; mostrarErro(''); }
+  function novaTentativa() { tentativa = null; mostrarErro(''); $('agenda-lembrete').hidden = true; } // mudou a escolha: o lembrete era do pedido anterior
   function mostrarErro(texto) { erro.textContent = texto; erro.hidden = !texto; }
 
   function irParaFalta(faltando) {
@@ -923,6 +946,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   if (veioComServico) {
     estado.servico = servicoDaUrl;
     abrirGrupo(grupoDe.get(servicoDaUrl));
+    sugerirDia();
   }
 
   agenda.hidden = false;

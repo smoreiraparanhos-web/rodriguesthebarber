@@ -252,3 +252,47 @@ test('se a agenda do banco falhar ao carregar, volta tudo para o WhatsApp', asyn
   assert.match($('ag-texto').textContent, /WhatsApp/);
   assert.ok(horasNaTela().length > 0, 'os horários voltam para pedir pelo WhatsApp');
 });
+
+test('escolheu o serviço: o primeiro dia com vaga já vem marcado e os horários aparecem', async () => {
+  await abrirPagina();
+  assert.equal(document.querySelectorAll('.dia-opcao[aria-pressed="true"]').length, 0, 'sem serviço, nenhum dia marcado');
+  clicar(document.querySelector('.linha-servico[data-servico="Skin fade navalhado"]'));
+  assert.equal(document.querySelector('.dia-opcao[aria-pressed="true"]').dataset.data, '2026-12-14');
+  assert.ok(!$('bloco-hora').hidden);
+  assert.equal($('agenda-enviar-txt').textContent, 'Escolha o horário');
+  assert.equal($('agenda-enviar').getAttribute('aria-disabled'), 'true', 'o horário continua sendo escolha do cliente');
+});
+
+test('hoje sem tempo para o serviço: a agenda sugere o dia seguinte, e não troca o dia que o cliente tocou', async () => {
+  mock.timers.setTime(Date.parse('2026-12-14T21:30:00Z')); // 18h30: platinado (2 h) não cabe mais hoje
+  await abrirPagina();
+  clicar(document.querySelector('.linha-servico[data-servico="Platinado"]'));
+  assert.equal(document.querySelector('.dia-opcao[aria-pressed="true"]').dataset.data, '2026-12-15');
+  clicar(document.querySelector('.dia-opcao[data-data="2026-12-17"]'));
+  clicar(document.querySelector('.linha-servico[data-servico="Skin fade navalhado"]'));
+  assert.equal(document.querySelector('.dia-opcao[aria-pressed="true"]').dataset.data, '2026-12-17');
+});
+
+test('depois de pedir no WhatsApp: aparece o lembrete, que some se a escolha mudar', async () => {
+  await abrirPagina();
+  clicar(document.querySelector('.linha-servico[data-servico="Skin fade navalhado"]'));
+  clicar(document.querySelector('.dia-opcao[data-data="2026-12-15"]'));
+  const hora = (h) => [...document.querySelectorAll('.hora-opcao')].find((b) => b.dataset.min === String(h * 60));
+  clicar(hora(14));
+  assert.ok($('agenda-lembrete').hidden, 'antes de pedir, nada de lembrete');
+  clicar($('agenda-enviar'));
+  assert.ok(!$('agenda-lembrete').hidden);
+  assert.ok(!$('pedido-lembrete').hidden);
+  assert.match($('agenda-lembrete').href, /^blob:/);
+  clicar(hora(15));
+  assert.ok($('agenda-lembrete').hidden, 'o lembrete era do horário anterior');
+});
+
+test('horário a menos de 1 hora: sem lembrete, porque o alarme já teria passado', async () => {
+  await abrirPagina(); // 10h
+  clicar(document.querySelector('.linha-servico[data-servico="Skin fade navalhado"]'));
+  clicar([...document.querySelectorAll('.hora-opcao')].find((b) => b.dataset.min === String(10 * 60 + 30)));
+  clicar($('agenda-enviar'));
+  assert.ok($('agenda-lembrete').hidden);
+  assert.ok($('pedido-lembrete').hidden);
+});

@@ -30,11 +30,11 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/alfa-slab-one-latin.woff2" crossorigin>
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
   <link rel="stylesheet" href="css/style.css?v=89">
-  <link rel="stylesheet" href="css/agendar.css?v=51">
+  <link rel="stylesheet" href="css/agendar.css?v=52">
   <!-- a página Serviços traz a tabela de preços que monta a agenda: começa a baixar junto com o CSS -->
   <link rel="preload" as="fetch" href="servicos" crossorigin="anonymous">
-  <link rel="modulepreload" href="js/agenda.js?v=74">
-  <script type="module" src="js/agendar.js?v=74"></script>
+  <link rel="modulepreload" href="js/agenda.js?v=75">
+  <script type="module" src="js/agendar.js?v=75"></script>
 </head>
 <body class="pagina-agendar">
   <a class="skip" href="#conteudo">Pular para o agendamento</a>
@@ -95,6 +95,7 @@
           <p class="pedido-servico" id="pedido-servico"></p>
           <p class="pedido-nota"><span class="sr" id="pedido-quando"></span>Vale depois que a barbearia confirmar no WhatsApp.</p>
           <p class="pedido-data" aria-hidden="true"><span id="pedido-mes"></span><strong id="pedido-dia"></strong><span id="pedido-hora"></span></p>
+          <a class="botao-mudar botao-lembrete" id="pedido-lembrete" download="horario-rodrigues-thebarber.ics" hidden><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Lembrar 1 hora antes</a>
           <a class="botao-mudar" id="pedido-mudar" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer">Remarcar ou cancelar</a>
         </section>
 
@@ -160,6 +161,8 @@
             <button class="botao botao-ouro agenda-enviar" id="agenda-reservar" type="submit" aria-disabled="true"><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg><span id="agenda-reservar-txt">Escolha o serviço</span></button>
           </form>
           <p class="agenda-nota" id="agenda-nota">A barbearia confirma o horário na conversa.</p>
+          <!-- aparece depois do toque em Agendar pelo WhatsApp: salva o horário na agenda do celular -->
+          <a class="botao-mudar botao-lembrete" id="agenda-lembrete" download="horario-rodrigues-thebarber.ics" hidden><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Lembrar 1 hora antes</a>
           <p class="agenda-nota" id="agenda-nota-online" hidden>O horário fica marcado na hora. Seu nome e WhatsApp servem só para a barbearia falar com você sobre ele. <a class="link-ouro" href="privacidade.html#agenda">Privacidade</a></p>
           <!-- Comprovante: o horário já está marcado e saiu do site, e o Tiago recebe o aviso sozinho -->
           <div class="agenda-feito" id="agenda-feito" tabindex="-1" hidden>
