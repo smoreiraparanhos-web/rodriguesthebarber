@@ -32,7 +32,7 @@
 //    o horário de volta com o WhatsApp e o número do pedido.
 
 import { linkAgendamento, linkMudarPedido, linkRemarcar, linkReservaFeita, precoDoLink } from './whatsapp.js?v=65';
-import { proximosDias, feriado } from './horario.js?v=44';
+import { proximosDias, feriado } from './horario.js?v=45';
 import { agendaOnline, bancoLigado, carregarPedidos, carregarAgenda, criarReserva, meusHorarios, desmarcar, remarcar, acharHorario, registrarPedido, novoPedido } from './reserva.js?v=66';
 import { arquivoCalendario, horaDeBrasilia } from './calendario.js?v=50';
 

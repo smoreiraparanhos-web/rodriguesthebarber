@@ -4,7 +4,7 @@
 
 import { prepararLinksAgendamento } from './whatsapp.js?v=65';
 import { iniciarMenu } from './menu.js?v=2';
-import { iniciarHorario } from './horario.js?v=44';
+import { iniciarHorario } from './horario.js?v=45';
 import { iniciarGaleria } from './galeria.js?v=45';
 import { iniciarMapa } from './mapa.js?v=42';
 import { iniciarEfeitos } from './efeitos.js?v=44';

@@ -25,7 +25,7 @@ const FERIADOS_FIXOS = {
 // Exceções escolhidas pelo Tiago, no formato 'AAAA-MM-DD':
 // DIAS_FECHADOS para folgas ou um fechamento fora da lista acima;
 // FERIADOS_ABERTOS para abrir num feriado específico, ex.: ['2027-04-21'].
-const DIAS_FECHADOS = [];
+const DIAS_FECHADOS = ['2026-12-31'];
 const FERIADOS_ABERTOS = [];
 
 const DIAS_NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];

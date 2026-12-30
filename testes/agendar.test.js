@@ -313,3 +313,13 @@ test('link antigo com o nome de antes abre o serviço certo', async () => {
   assert.equal($('agenda').dataset.passo, 'horario');
   assert.equal($('topo-servico').textContent, 'Desenho no cabelo · freestyle');
 });
+
+test('31/12/2026: a casa não abre, e o dia aparece fechado na agenda', async () => {
+  mock.timers.setTime(Date.parse('2026-12-30T13:30:00Z')); // quarta, 10h30
+  await abrirPagina();
+  const dia = (d) => document.querySelector(`.dia-opcao[data-data="${d}"]`);
+  assert.ok(dia('2026-12-31').disabled);
+  assert.match(dia('2026-12-31').getAttribute('aria-label'), /fechado/);
+  assert.ok(dia('2027-01-01').disabled);
+  assert.ok(!dia('2027-01-02').disabled, 'sábado, 2 de janeiro, volta ao normal');
+});
