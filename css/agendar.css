@@ -63,29 +63,50 @@
 .agenda-mes::first-letter { text-transform: uppercase; }
 
 /* abas: uma fileira que desliza, com a linha dourada embaixo da aba da vez */
-.agenda-filtros { position: sticky; top: 0; z-index: 2; display: flex; gap: 1.5rem; margin: 0 calc(-1 * var(--gutter)) 1.1rem; padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--linha); background: var(--preto); }
+.agenda-filtros { position: sticky; top: 0; z-index: 2; display: flex; gap: .5rem; margin: 0 calc(-1 * var(--gutter)) .6rem; padding: .7rem var(--gutter); overflow-x: auto; scrollbar-width: none; background: var(--preto); }
 .agenda-filtros::-webkit-scrollbar { display: none; }
-.agenda-filtro { display: grid; place-items: center; flex: none; min-height: 52px; padding: 0 .1rem; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--cinza); font: 600 1.02rem/1 var(--sans); text-decoration: none; white-space: nowrap; cursor: pointer; }
-.agenda-filtro[aria-pressed="true"] { border-bottom-color: var(--ouro); color: var(--creme); }
-.agenda-filtro:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: -3px; }
-.agenda-painel { display: none; gap: .8rem; }
+.agenda-filtro { display: inline-flex; align-items: center; gap: .45rem; flex: none; min-height: 44px; padding: 0 1rem; border: 0; border-radius: 99px; background: #1d1a15; color: var(--texto); font: 600 .95rem/1 var(--sans); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.agenda-filtro .ic { width: 1.1rem; height: 1.1rem; color: var(--ouro-claro); }
+.agenda-filtro[aria-pressed="true"] { background: var(--folha); color: var(--preto); }
+.agenda-filtro[aria-pressed="true"] .ic { color: inherit; }
+.agenda-filtro:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 2px; }
+/* uma lista só, com fio entre as linhas, como em aplicativo */
+.agenda-painel { display: none; overflow: hidden; border-radius: 20px; background: #171511; }
 .agenda-painel.ativo { display: grid; }
 @media (prefers-reduced-motion: no-preference) { .agenda-painel.ativo { animation: etapa-entra .25s var(--sair); } }
 
 /* serviço: a foto inteira (4:5, o formato da galeria) de um lado; nome, preço e Reservar do outro.
    O cartão inteiro é o botão. */
-.linha-servico { display: grid; grid-template: "foto nome nome" 1fr "foto preco reservar" auto / 112px minmax(0, 1fr) auto; gap: .5rem .9rem; width: 100%; padding: .7rem; border: 1px solid transparent; border-radius: 18px; background: #171511; color: var(--branco); text-align: left; cursor: pointer; }
-.linha-foto { grid-area: foto; display: grid; place-items: center; align-self: center; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 12px; background: #17110a; color: var(--ouro-claro); }
+.linha-servico { position: relative; display: grid; grid-template-columns: 76px minmax(0, 1fr) auto 34px; align-items: center; gap: .9rem; width: 100%; padding: .7rem .8rem; border: 0; background: transparent; color: var(--branco); text-align: left; cursor: pointer; }
+.linha-servico + .linha-servico::before { content: ""; position: absolute; top: 0; left: calc(76px + 1.7rem); right: 0; height: 1px; background: var(--linha); }
+.linha-foto { display: grid; place-items: center; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 14px; background: #17110a; color: var(--ouro-claro); }
 .linha-foto img { width: 100%; height: 100%; object-fit: cover; }
 .linha-foto.sem-foto { background: linear-gradient(rgba(10, 10, 9, .72), rgba(10, 10, 9, .72)), url("../img/ferramentas-fundo-600.webp") center / cover; }
 .linha-foto .ic { width: 34%; height: auto; aspect-ratio: 1; }
-.linha-nome { grid-area: nome; align-self: center; font-weight: 700; font-size: 1.12rem; line-height: 1.25; }
-.linha-nome small { display: block; margin-top: .25rem; color: var(--cinza); font-size: .9rem; font-weight: 400; line-height: 1.4; }
-.linha-preco { grid-area: preco; align-self: center; font-weight: 800; font-size: 1.2rem; color: var(--ouro-claro); white-space: nowrap; }
-.linha-reservar { grid-area: reservar; display: grid; place-items: center; min-height: 44px; padding: 0 1.05rem; border-radius: 12px; background: #2b2720; color: var(--creme); font-weight: 600; }
-.linha-servico[aria-pressed="true"] { border-color: var(--ouro); }
-.linha-servico[aria-pressed="true"] .linha-reservar { background: var(--folha); color: var(--preto); }
-.linha-servico:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 2px; }
+.linha-nome { font-weight: 700; font-size: 1.05rem; line-height: 1.25; }
+.linha-nome small { display: block; margin-top: .2rem; color: var(--cinza); font-size: .87rem; font-weight: 400; line-height: 1.4; }
+.linha-selo { display: block; width: fit-content; margin-top: .4rem; padding: .25rem .6rem; border-radius: 99px; background: rgba(201, 162, 74, .16); color: var(--ouro-claro); font-size: .76rem; font-weight: 600; line-height: 1.2; }
+.linha-selo::first-letter { text-transform: uppercase; }
+.linha-preco { font-weight: 800; font-size: 1.08rem; color: var(--ouro-claro); white-space: nowrap; }
+.linha-seta { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #2b2720; color: var(--creme); }
+.linha-seta .ic { width: 1rem; height: 1rem; }
+.linha-servico[aria-pressed="true"] { background: rgba(201, 162, 74, .1); }
+.linha-servico[aria-pressed="true"] .linha-seta { background: var(--folha); color: var(--preto); }
+/* texto comprido (Ritual) ou celular estreito: o preço desce para baixo do nome */
+.linha-servico.com-texto { grid-template: "foto nome seta" auto "foto preco seta" auto / 76px minmax(0, 1fr) 34px; row-gap: .5rem; }
+.linha-servico.com-texto .linha-foto { grid-area: foto; }
+.linha-servico.com-texto .linha-nome { grid-area: nome; }
+.linha-servico.com-texto .linha-preco { grid-area: preco; }
+.linha-servico.com-texto .linha-seta { grid-area: seta; }
+@media (max-width: 359px) {
+  .linha-servico { grid-template: "foto nome seta" 1fr "foto preco seta" 1fr / 76px minmax(0, 1fr) 34px; row-gap: .3rem; }
+  .linha-foto { grid-area: foto; }
+  .linha-nome { grid-area: nome; align-self: end; }
+  .linha-preco { grid-area: preco; align-self: start; }
+  .linha-seta { grid-area: seta; }
+}
+@media (min-width: 761px) { .agenda-filtros { flex-wrap: wrap; } }
+.linha-servico:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: -3px; border-radius: 20px; }
 
 /* dias: faixa que desliza para o lado */
 .agenda-dias {
@@ -357,5 +378,4 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
   .pagina-agendar .agendar { padding-top: 2rem; }
   .pagina-agendar:has(.agenda[data-passo]:not([data-passo="servico"], [hidden])) .agendar { padding-top: 0; }
   .casa-foto { aspect-ratio: 16 / 8; border-radius: 22px 22px 0 0; }
-  .linha-servico { grid-template-columns: 132px minmax(0, 1fr) auto; }
 }

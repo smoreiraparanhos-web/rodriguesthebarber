@@ -55,7 +55,7 @@ const TURNOS = [
 
 // o último serviço enviado fica só no aparelho de quem agendou (veja privacidade.html#ultimo-servico)
 const CHAVE = 'rodrigues-ultimo-servico';
-const lerUltimo = () => { try { return localStorage.getItem(CHAVE) || ''; } catch { return ''; } };
+const lerUltimo = () => { try { return nomeAtual(localStorage.getItem(CHAVE) || ''); } catch { return ''; } };
 const guardarUltimo = (servico) => { try { localStorage.setItem(CHAVE, servico); } catch { /* sem armazenamento: segue sem o atalho */ } };
 // quem já reservou não digita nome e WhatsApp de novo (também só no aparelho, veja privacidade.html#ultimo-servico)
 const CHAVE_CONTATO = 'rodrigues-contato';
@@ -76,11 +76,24 @@ const CHAVE_WHATS = 'rodrigues-pedido-whatsapp';
 const lerPedidoWhats = () => {
   try {
     const p = JSON.parse(localStorage.getItem(CHAVE_WHATS));
-    return p && typeof p.servico === 'string' && /^\d{4}-\d\d-\d\d$/.test(p.data) && Number.isInteger(p.min) && Number.isInteger(p.fimMin) ? p : null;
+    return p && typeof p.servico === 'string' && /^\d{4}-\d\d-\d\d$/.test(p.data) && Number.isInteger(p.min) && Number.isInteger(p.fimMin) ? { ...p, servico: nomeAtual(p.servico) } : null;
   } catch { return null; }
 };
 const guardarPedidoWhats = (p) => { try { localStorage.setItem(CHAVE_WHATS, JSON.stringify(p)); } catch { /* segue sem lembrar */ } };
 const telefoneTexto = (t) => `(${t.slice(0, 2)}) ${t.slice(2, -4)}-${t.slice(-4)}`;
+
+// Serviços que mudaram de nome (30/12/2026): links antigos e o que ficou guardado no celular do
+// cliente (último serviço e horário pedido) continuam valendo.
+const NOMES_ANTIGOS = {
+  'Corte degradê (na 0 ou na 1)': 'Degradê na máquina (0 ou 1)',
+  'Low, mid ou high fade': 'Degradê baixo, médio ou alto',
+  'Skin fade navalhado': 'Degradê navalhado',
+  'Executivo ou pente corrido': 'Corte social (executivo ou pente corrido)',
+  'Contorno desenhado (pezinho)': 'Pezinho (contorno)',
+  'Barba feita na navalha': 'Barba na navalha',
+  'Freestyle e desenho': 'Desenho no cabelo (freestyle)',
+};
+const nomeAtual = (servico) => NOMES_ANTIGOS[servico] || servico;
 
 const criar = (tag, classe, texto = '') => Object.assign(document.createElement(tag), { className: classe, textContent: texto });
 const icone = (nome) => {
@@ -94,18 +107,23 @@ const icone = (nome) => {
 };
 const semMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const horaTexto = (min) => `${Math.floor(min / 60)}h${min % 60 ? String(min % 60).padStart(2, '0') : ''}`;
-// "Corte degradê (na 0 ou na 1)" vira nome "Corte degradê" e detalhe "na 0 ou na 1"
+// "Degradê na máquina (0 ou 1)" vira nome "Degradê na máquina" e detalhe "0 ou 1"
 const nomeCurto = (servico) => servico.replace(/\s*\(.*\)\s*$/, '');
 const detalhe = (servico) => (servico.match(/\(([^)]*)\)\s*$/) || [])[1] || '';
-const nomeFiltro = (grupo) => ({ 'Barba e alinhamento': 'Barba', 'Luzes e cor': 'Luzes', Completo: 'Ritual' }[grupo] || grupo);
+const nomeFiltro = (grupo) => ({ 'Luzes e cor': 'Luzes', Completo: 'Ritual' }[grupo] || grupo);
 
 // serviços da tabela, por grupo: [{ grupo, servicos: [{ servico, preco }] }]
 // fonte: o documento que tem a tabela de preços (#precos). Na página inicial é ela mesma;
 // a página de agendamento (agendar.html) passa o index.html que acabou de buscar.
+// o destaque que a tabela já dá ao serviço ("o mais pedido"); o detalhe entre parênteses não é destaque
+function seloDoLink(a) {
+  if (!a.classList.contains('favorito') || detalhe(a.dataset.servico)) return '';
+  return a.querySelector('.servico-nome small')?.textContent.trim() || '';
+}
 function servicosDaTabela(fonte) {
   const grupos = [...fonte.querySelectorAll('#precos .grupo')].map((g) => ({
     grupo: g.querySelector('h3').textContent.trim(),
-    servicos: [...g.querySelectorAll('a[data-servico]')].map((a) => ({ servico: a.dataset.servico, preco: precoDoLink(a) })),
+    servicos: [...g.querySelectorAll('a[data-servico]')].map((a) => ({ servico: a.dataset.servico, preco: precoDoLink(a), selo: seloDoLink(a) })),
   }));
   const ritual = fonte.querySelector('#precos .ritual[data-servico]');
   if (ritual) grupos.push({ grupo: 'Completo', servicos: [{ servico: ritual.dataset.servico, preco: precoDoLink(ritual), descricao: ritual.querySelector('.ritual-desc')?.textContent.trim() }] });
@@ -116,26 +134,26 @@ function servicosDaTabela(fonte) {
 // Fotos inteiras da galeria, todas em 4:5. Sem foto (ou com foto só de menor de idade), o cartão
 // leva o ícone do grupo sobre a estampa de ferramentas.
 const FOTOS = {
-  'Corte degradê (na 0 ou na 1)': 'degrade-depois-480',
-  'Low, mid ou high fade': 'corte-11-480',
-  'Skin fade navalhado': 'corte-14-480',
+  'Degradê na máquina (0 ou 1)': 'degrade-depois-480',
+  'Degradê baixo, médio ou alto': 'corte-11-480',
+  'Degradê navalhado': 'corte-14-480',
   'Corte do jaca': 'corte-12-480',
-  'Executivo ou pente corrido': 'corte-13-480',
-  'Contorno desenhado (pezinho)': 'corte-12-480',
+  'Corte social (executivo ou pente corrido)': 'corte-13-480',
+  'Pezinho (contorno)': 'corte-12-480',
   'Barba aparada': 'barba-depois-480',
-  'Barba feita na navalha': 'corte-09-480',
+  'Barba na navalha': 'corte-09-480',
   Sobrancelha: 'degrade-depois-480',
   'Luzes (cabelo até 5 cm)': 'video-corte',
   'Luzes (cabelo até 10 cm)': 'corte-08-480',
   Platinado: 'platinado-depois-480',
 };
-const ICONE_GRUPO = { Cortes: 'tesoura', 'Barba e alinhamento': 'navalha', 'Pigmentação': 'pigmento', 'Luzes e cor': 'luz', Completo: 'cadeira' };
+const ICONE_GRUPO = { Cortes: 'tesoura', 'Barba e sobrancelha': 'navalha', 'Pigmentação': 'pigmento', 'Luzes e cor': 'luz', Completo: 'cadeira' };
 function fotoServico(servico, grupo) {
   const foto = FOTOS[servico];
   const caixa = criar('span', 'linha-foto');
   const semFoto = () => {
     caixa.classList.add('sem-foto');
-    caixa.replaceChildren(icone(servico === 'Freestyle e desenho' ? 'navalha' : ICONE_GRUPO[grupo] || 'tesoura'));
+    caixa.replaceChildren(icone(servico === 'Desenho no cabelo (freestyle)' ? 'navalha' : ICONE_GRUPO[grupo] || 'tesoura'));
   };
   if (foto) {
     const img = document.createElement('img');
@@ -149,14 +167,17 @@ function fotoServico(servico, grupo) {
   return caixa;
 }
 
-function linhaServico({ servico, preco, descricao }, grupo) {
-  const b = criar('button', 'linha-servico');
+function linhaServico({ servico, preco, descricao, selo }, grupo) {
+  const b = criar('button', descricao ? 'linha-servico com-texto' : 'linha-servico');
   b.type = 'button';
   b.dataset.servico = servico;
   b.setAttribute('aria-pressed', 'false');
   const nome = criar('span', 'linha-nome', nomeCurto(servico));
   if (detalhe(servico) || descricao) nome.append(criar('small', '', detalhe(servico) || descricao));
-  b.append(fotoServico(servico, grupo), nome, criar('span', 'linha-preco', preco), criar('span', 'linha-reservar', 'Reservar'));
+  if (selo) nome.append(criar('span', 'linha-selo', selo));
+  const seta = criar('span', 'linha-seta');
+  seta.append(icone('seta'));
+  b.append(fotoServico(servico, grupo), nome, criar('span', 'linha-preco', preco), seta);
   b.setAttribute('aria-label', preco ? `${servico}, ${preco}` : servico);
   return b;
 }
@@ -201,7 +222,8 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     return painel;
   });
   const abas = grupos.map(({ grupo }, i) => {
-    const b = criar('button', 'agenda-filtro', nomeFiltro(grupo));
+    const b = criar('button', 'agenda-filtro');
+    b.append(icone(ICONE_GRUPO[grupo] || 'tesoura'), nomeFiltro(grupo));
     b.type = 'button';
     b.setAttribute('aria-controls', paineis[i].id);
     b.addEventListener('click', () => abrirGrupo(i));
@@ -209,10 +231,13 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     return b;
   });
   // a galeria fica na página inicial
-  const galeria = criar('a', 'agenda-filtro', 'Galeria');
+  const galeria = criar('a', 'agenda-filtro');
+  galeria.append(icone('foto'), 'Galeria');
   galeria.href = './#trabalhos';
   filtros.append(galeria);
   function abrirGrupo(i) {
+    // a aba escolhida vem para o meio da faixa, sem mexer na rolagem da página
+    filtros.scrollLeft = abas[i].offsetLeft - (filtros.clientWidth - abas[i].offsetWidth) / 2;
     paineis.forEach((p, j) => { p.classList.toggle('ativo', i === j); p.inert = i !== j; p.setAttribute('aria-hidden', String(i !== j)); });
     abas.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
   }
@@ -941,7 +966,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   });
 
   // ---------- serviço escolhido na página inicial: agendar?servico=Nome ----------
-  const servicoDaUrl = new URLSearchParams(window.location.search).get('servico');
+  const servicoDaUrl = nomeAtual(new URLSearchParams(window.location.search).get('servico') || '');
   const veioComServico = !!servicoDaUrl && precos.has(servicoDaUrl);
   if (veioComServico) {
     estado.servico = servicoDaUrl;

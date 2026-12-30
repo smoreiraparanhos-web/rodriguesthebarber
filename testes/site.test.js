@@ -149,7 +149,7 @@ test('online: some o botão do WhatsApp, aparece o formulário e só horários l
 });
 
 test('serviço mais longo só aparece onde cabe inteiro', async () => {
-  const longo = 'Skin fade navalhado';
+  const longo = 'Degradê navalhado';
   responder = (f) => f === 'agenda_publica' && { status: 200, json: {
     ocupados: [{ inicio: `${HOJE}T12:00:00`, fim: `${HOJE}T12:30:00` }], duracoes: { [longo]: 90 }, expediente: {},
   } };
@@ -413,10 +413,10 @@ test('o botão voltar do celular volta uma etapa, não sai da página', async ()
 test('sem "valor a combinar": serviço sem preço fixo não mostra linha de valor', async () => {
   abrirPagina();
   await iniciarAgenda();
-  clicar(servico('Freestyle e desenho'));
+  clicar(servico('Desenho no cabelo (freestyle)'));
   assert.ok($('res-valor').hidden);
   assert.doesNotMatch($('agenda').textContent, /a combinar/i);
-  assert.equal(servico('Freestyle e desenho').getAttribute('aria-label'), 'Freestyle e desenho');
+  assert.equal(servico('Desenho no cabelo (freestyle)').getAttribute('aria-label'), 'Desenho no cabelo (freestyle)');
   clicar(servico('Platinado'));
   assert.ok(!$('res-valor').hidden);
   assert.match($('res-valor').textContent, /^R\$ \d/);
@@ -583,7 +583,7 @@ test('sem banco, o "Achar meu horário" nem aparece', async () => {
 
 test('tabela de preços sem "a combinar": o Freestyle aparece sem preço', () => {
   assert.doesNotMatch(SERVICOS, /a combinar/i);
-  const freestyle = SITE.querySelector('.servico[data-servico="Freestyle e desenho"]');
+  const freestyle = SITE.querySelector('.servico[data-servico="Desenho no cabelo (freestyle)"]');
   assert.ok(freestyle);
   assert.equal(freestyle.querySelector('.servico-preco'), null);
 });
