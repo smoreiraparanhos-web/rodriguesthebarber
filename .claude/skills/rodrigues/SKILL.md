@@ -38,6 +38,7 @@ direto, e explique o porquê das decisões técnicas.
 
 - Preto, dourado e vermelho; listras de poste de barbeiro; texturas.
 - Títulos em Alfa Slab One, texto em Roboto Slab, frases irônicas `.ironia` em Kaushan Script com bigode.
+- Exceção: `agendar.html` segue o visual do cartão de fidelidade (Rye, Yesteryear, creme no que está escolhido e a barbearia em 3D), a pedido do Samuel em 01/01/2027.
 - Ironia em pontos certos, não em toda frase. Tom para homens adultos.
 - Sem texto sobre foto, sem espaços vazios grandes, sem caixas quadradas com cara de convite,
   sem botão "reservar" repetido em todo lugar. Desktop e celular com o mesmo conteúdo.

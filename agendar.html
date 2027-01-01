@@ -27,14 +27,17 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" as="font" type="font/woff2" href="fonts/roboto-slab-latin.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="fonts/alfa-slab-one-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/rye-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/yesteryear-latin.woff2" crossorigin>
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
   <link rel="stylesheet" href="css/style.css?v=89">
-  <link rel="stylesheet" href="css/agendar.css?v=53">
+  <link rel="stylesheet" href="css/agendar.css?v=54">
   <!-- a página Serviços traz a tabela de preços que monta a agenda: começa a baixar junto com o CSS -->
   <link rel="preload" as="fetch" href="servicos" crossorigin="anonymous">
   <link rel="modulepreload" href="js/agenda.js?v=77">
   <script type="module" src="js/agendar.js?v=77"></script>
+  <!-- a barbearia em 3D: enfeite, baixa por último e só se o celular aguentar -->
+  <script type="module" src="js/cena-agenda.js?v=1"></script>
 </head>
 <body class="pagina-agendar">
   <a class="skip" href="#conteudo">Pular para o agendamento</a>
@@ -57,13 +60,14 @@
   <main id="conteudo">
     <section class="agendar" id="agendar" aria-labelledby="ag-titulo">
       <header class="casa">
-        <div class="casa-capa">
+        <div class="casa-capa" id="casa-capa">
+          <h1 id="ag-titulo" class="casa-nome">Rodrigues TheBarber</h1>
           <img class="casa-foto" src="img/barbearia-fundo-960.webp" srcset="img/barbearia-fundo-960.webp 960w, img/barbearia-fundo.webp 1600w" sizes="(max-width: 760px) 100vw, 44rem" width="960" height="540" alt="" fetchpriority="high">
+          <div class="palco" id="palco" aria-hidden="true"><canvas id="palco-3d"></canvas></div>
           <a class="casa-voltar" href="./"><svg class="ic" aria-hidden="true"><use href="#i-voltar"/></svg><span class="sr">Ver o site</span></a>
         </div>
         <div class="casa-info">
           <p class="casa-linha"><a class="casa-nota" href="./#avaliacoes"><svg class="ic" aria-hidden="true"><use href="#i-estrela"/></svg><strong>5,0</strong> 73 avaliações</a><span class="casa-aberto" id="faixa-status"></span></p>
-          <h1 id="ag-titulo" class="casa-nome">Rodrigues TheBarber</h1>
           <p class="casa-endereco"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Barbearia+Rodrigues+The+Barber,+Av.+Nestor+Jardim+Filho,+402,+Eldorado+do+Sul+-+RS" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"><use href="#i-pino"/></svg>Av. Nestor Jardim Filho, 402, Eldorado do Sul<span class="sr"> (abre o Google Maps)</span></a></p>
           <p class="casa-texto" id="ag-texto" data-online="Escolha e pronto: o horário fica marcado na hora e o Tiago recebe o aviso. Sem cadastro e sem senha.">Escolha o serviço e reserve. A barbearia confirma no WhatsApp.</p>
         </div>
@@ -112,8 +116,8 @@
           <summary>Já marcou? Achar meu horário</summary>
           <form class="achar-form" id="achar-form" novalidate>
             <p class="achar-ajuda">Use o WhatsApp com que você marcou e o número do pedido, que aparece na confirmação.</p>
-            <label class="campo"><span>WhatsApp com DDD</span><input id="achar-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(51) 99999-9999" maxlength="20" required></label>
-            <label class="campo"><span>Número do pedido</span><input id="achar-codigo" name="codigo" type="text" inputmode="numeric" autocomplete="off" placeholder="Ex.: 427" maxlength="4" required></label>
+            <label class="campo"><span>WhatsApp com DDD</span><input id="achar-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" required></label>
+            <label class="campo"><span>Número do pedido</span><input id="achar-codigo" name="codigo" type="text" inputmode="numeric" autocomplete="off" maxlength="4" required></label>
             <p class="agenda-erro" id="achar-erro" role="alert" hidden></p>
             <button class="botao-mudar achar-botao" id="achar-botao" type="submit">Achar meu horário</button>
             <a class="achar-tiago link-ouro" href="https://wa.me/5551994659011">Não tem o número? Fale com o Tiago</a>
@@ -146,17 +150,19 @@
         <div class="agenda-resumo" id="agenda-resumo" data-etapa="confirmar feito" aria-live="polite">
           <h2 class="agenda-titulo resumo-titulo" tabindex="-1">Confira o pedido</h2>
           <p class="ironia agenda-sal">Falta um toque. O resto é com a navalha.</p>
+          <!-- o dia e a hora em letras de letreiro; com o 3D ligado, a barbearia entra aqui com o cliente na cadeira -->
+          <div class="palco-resumo" id="palco-resumo" aria-hidden="true"><p class="marquise"><span id="marquise"></span></p></div>
           <!-- regra da casa, pedida pelo Tiago: aparece antes de o cliente marcar -->
           <p class="agenda-tolerancia"><svg class="ic" aria-hidden="true"><use href="#i-relogio"/></svg><span><strong>Tolerância de atraso de 5 minutos.</strong> Passado esse tempo, o horário é cancelado e liberado para o próximo cliente.</span></p>
           <dl class="resumo-linhas">
             <div class="resumo-servico"><dt id="res-servico">Escolha o serviço</dt><dd id="res-valor"></dd></div>
-            <div><dt>Dia</dt><dd id="res-dia">Escolha o dia</dd></div>
-            <div><dt>Horário</dt><dd id="res-hora">Escolha o horário</dd></div>
+            <div class="sr"><dt>Dia</dt><dd id="res-dia">Escolha o dia</dd></div>
+            <div class="sr"><dt>Horário</dt><dd id="res-hora">Escolha o horário</dd></div>
             <div id="resumo-pagamento"><dt>Pagamento</dt><dd id="res-pagamento"></dd></div>
           </dl>
           <form class="agenda-form" id="agenda-form" novalidate hidden>
             <label class="campo"><span>Seu nome</span><input id="ag-nome" name="nome" type="text" autocomplete="name" minlength="2" maxlength="60" required></label>
-            <label class="campo"><span>WhatsApp com DDD</span><input id="ag-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(51) 99999-9999" maxlength="20" required></label>
+            <label class="campo"><span>WhatsApp com DDD</span><input id="ag-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" required></label>
             <!-- campo-isca: invisível para pessoas; robôs costumam preencher todos os campos -->
             <label class="isca" aria-hidden="true">Site<input name="site" type="text" tabindex="-1" autocomplete="off"></label>
             <p class="agenda-erro" id="agenda-erro" role="alert" hidden></p>
