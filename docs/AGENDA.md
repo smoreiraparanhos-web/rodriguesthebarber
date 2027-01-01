@@ -50,6 +50,7 @@ Tiago no painel ──(4) login + consultas──▶ Supabase: só entra quem es
 | `js/reserva.js` | Os dois pedidos que o site faz ao banco. |
 | `js/agenda.js` | A tela de agendamento, nos dois modos. |
 | `agendar.html`, `js/agendar.js`, `css/agendar.css` | A página só de agendamento (`/agendar`), o link do QR code. |
+| `js/cena-agenda.js`, `js/barbearia-3d.js` | A barbearia em 3D do agendamento, a mesma do cartão de fidelidade. Enfeite: a agenda não depende dela. Código legível em `tools/barbearia-3d/`. |
 | `painel/` | Painel do Tiago: reservas novas, o "Agora" com ocupar em um toque, a semana, o dia com horários livres, "Não veio", folgas e tempo de cada serviço. `sw.js` e `manifest.webmanifest` fazem o aviso no celular e a instalação na tela de início. |
 | `js/calendario.js` | O arquivo "Salvar no calendário do celular" do comprovante do cliente. |
 | `.github/workflows/manter-agenda.yml` | Consulta diária que impede o Supabase grátis de pausar. |
