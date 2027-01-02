@@ -222,8 +222,39 @@ test('o horário pedido pelo WhatsApp fica à vista neste aparelho, sem dizer qu
   assert.equal($('pedido-servico').textContent, 'Degradê navalhado');
   assert.match($('pedido-quando').textContent, /15\/12 às 14h/);
   assert.match($('agenda-pedido').textContent, /Vale depois que a barbearia confirmar/);
-  assert.match(new URL($('pedido-mudar').href).searchParams.get('text'), /remarcar ou cancelar[\s\S]*Degradê navalhado/);
   assert.deepEqual(JSON.parse(localStorage.getItem('rodrigues-pedido-whatsapp')).data, '2026-12-15');
+});
+
+test('remarcar e cancelar o pedido do WhatsApp: a mensagem diz o que sai e o horário volta para o site', async () => {
+  await abrirPagina();
+  const escolher = (data, min) => {
+    clicar(document.querySelector(`.dia-opcao[data-data="${data}"]`));
+    clicar([...document.querySelectorAll('.hora-opcao')].find((b) => b.dataset.min === String(min)));
+  };
+  const mensagem = (id) => new URL($(id).href).searchParams.get('text');
+  clicar(document.querySelector('.linha-servico[data-servico="Degradê navalhado"]'));
+  escolher('2026-12-15', 14 * 60);
+  assert.doesNotMatch(mensagem('agenda-enviar'), /No lugar de/);
+  clicar($('agenda-enviar'));
+  // remarcar: o serviço já vem escolhido, e a mensagem diz qual horário sai
+  clicar($('pedido-mudar'));
+  assert.equal($('agenda').dataset.passo, 'horario');
+  escolher('2026-12-16', 10 * 60);
+  assert.match(mensagem('agenda-enviar'), /preciso remarcar[\s\S]*Degradê navalhado[\s\S]*10h[\s\S]*No lugar de: .*15\/12 às 14h/);
+  clicar($('agenda-enviar'));
+  assert.match($('pedido-quando').textContent, /16\/12 às 10h/);
+  // cancelar pergunta antes; manter não muda nada
+  clicar($('pedido-cancelar'));
+  assert.ok(!$('pedido-certeza').hidden);
+  clicar($('pedido-manter'));
+  assert.ok($('pedido-certeza').hidden);
+  assert.ok(localStorage.getItem('rodrigues-pedido-whatsapp'));
+  clicar($('pedido-cancelar'));
+  assert.match(mensagem('pedido-sim'), /preciso cancelar[\s\S]*16\/12[\s\S]*10h/);
+  clicar($('pedido-sim'));
+  await new Promise((r) => setTimeout(r, 10));
+  assert.ok($('agenda-pedido').hidden);
+  assert.equal(localStorage.getItem('rodrigues-pedido-whatsapp'), null);
 });
 
 test('enquanto a agenda do banco carrega: nenhum horário, nenhuma saída pelo WhatsApp, texto certo', async () => {

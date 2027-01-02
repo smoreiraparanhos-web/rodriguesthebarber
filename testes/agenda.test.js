@@ -426,6 +426,33 @@ test('pedido pelo site segura o horário para os outros, e o mesmo aparelho pode
   await falha(pedir(joao, '2027-03-01 10:00'), /Dia fora da agenda/);
 });
 
+test('pedido do site: cancelar devolve o horário, voltar atrás segura de novo e trote não some com a agenda', async () => {
+  await db.exec('delete from public.pedidos_site');
+  const pedir = (aparelho, inicio, { pedido = randomUUID(), minutos = 30 } = {}) =>
+    como('anon', null, 'select public.pedir_horario($1, $2, $3, $4::timestamp, $5)', [aparelho, pedido, 'Corte', inicio, minutos]);
+  const cancelar = (aparelho) => como('anon', null, 'select public.cancelar_pedido($1)', [aparelho]);
+  const vistos = () => como('anon', null, 'select public.horarios_pedidos(null) as h').then((x) => x.rows[0].h.map((o) => o.inicio));
+  const joao = randomUUID();
+  const duas = randomUUID();
+  await pedir(joao, '2026-12-17 14:00', { pedido: duas });
+  await pedir(joao, '2026-12-17 16:00');
+  await pedir(joao, '2026-12-17 14:00', { pedido: duas });
+  assert.deepEqual(await vistos(), ['2026-12-17T14:00:00'], 'voltou para as 14h: é ela que fica segurada');
+  // outro aparelho, ou nenhum, não cancela o pedido do João
+  await cancelar(randomUUID());
+  await cancelar(null);
+  assert.equal((await vistos()).length, 1);
+  await cancelar(joao);
+  assert.deepEqual(await vistos(), []);
+  // trote: um pedido não segura mais de 2 h, e depois de 20 numa hora o site para de esconder horários
+  await pedir(randomUUID(), '2026-12-18 09:00', { minutos: 600 });
+  const { rows } = await db.query("select minutos from public.pedidos_site where inicio = '2026-12-18 09:00'");
+  assert.equal(rows[0].minutos, 120);
+  for (let i = 0; i < 40; i += 1) await pedir(randomUUID(), `2026-12-${19 + (i % 5)} ${10 + (i % 8)}:00`);
+  assert.equal((await db.query('select count(*)::int as n from public.pedidos_site')).rows[0].n, 20);
+  await db.exec('delete from public.pedidos_site');
+});
+
 test('pedido pelo site: fica no histórico do Tiago, sem ocupar horário e sem dado pessoal', async () => {
   const registrar = (pedido, servico, inicio) =>
     como('anon', null, 'select public.registrar_pedido($1, $2, $3::timestamp)', [pedido, servico, inicio]);

@@ -351,7 +351,10 @@ button.agenda-enviar { font-family: inherit; cursor: pointer; }
 .botao-lembrete { display: flex; align-items: center; justify-content: center; gap: .55rem; text-decoration: none; }
 .botao-lembrete[hidden] { display: none; }
 .agenda-pedido .botao-lembrete { grid-area: lembrar; margin-top: .4rem; }
-.agenda-pedido #pedido-mudar { grid-area: mudar; display: grid; place-items: center; margin-top: .4rem; text-decoration: none; }
+.pedido-acoes { grid-area: mudar; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .4rem; }
+.pedido-acoes[hidden] { display: none; }
+.pedido-acoes .botao-mudar { display: grid; place-items: center; text-align: center; text-decoration: none; }
+.pedido-pergunta { grid-column: 1 / -1; margin: 0; color: var(--ouro-claro); font-size: .95rem; line-height: 1.4; }
 .meus-lista { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
 .meu { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.2rem; }
 .meu + .meu { padding-top: .7rem; border-top: 1px dashed var(--linha); }

@@ -21,13 +21,6 @@ export const agendaOnline = () => bancoLigado() && SUPABASE.reservar === true;
 // ainda não tem essa função, cai no registrar_pedido antigo e só anota.
 export function registrarPedido({ pedido, servico, data, min, minutos = 30 }) {
   if (!bancoLigado()) return;
-  const post = (funcao, corpo) => fetch(`${SUPABASE.url}/rest/v1/rpc/${funcao}`, {
-    method: 'POST',
-    headers: { apikey: SUPABASE.chave, 'Content-Type': 'application/json' },
-    body: JSON.stringify(corpo),
-    keepalive: true,
-    cache: 'no-store',
-  });
   const base = { p_pedido: pedido, p_servico: servico, p_inicio: inicioTexto(data, min) };
   try {
     post('pedir_horario', { p_aparelho: aparelho(), ...base, p_minutos: minutos })
@@ -35,6 +28,21 @@ export function registrarPedido({ pedido, servico, data, min, minutos = 30 }) {
       .catch(() => {});
   } catch { /* sem rede ou navegador antigo: o WhatsApp abre do mesmo jeito */ }
 }
+
+// O cliente cancelou: o horário que este aparelho pediu volta a aparecer para os outros.
+// Como no pedido, não espera resposta: a conversa do WhatsApp abre de qualquer jeito.
+export function cancelarPedido() {
+  if (!bancoLigado()) return;
+  try { post('cancelar_pedido', { p_aparelho: aparelho() }).catch(() => {}); } catch { /* idem */ }
+}
+
+const post = (funcao, corpo) => fetch(`${SUPABASE.url}/rest/v1/rpc/${funcao}`, {
+  method: 'POST',
+  headers: { apikey: SUPABASE.chave, 'Content-Type': 'application/json' },
+  body: JSON.stringify(corpo),
+  keepalive: true,
+  cache: 'no-store',
+});
 
 // Número sorteado deste navegador: deixa o cliente trocar o próprio pedido sem esconder o horário dele
 // de si mesmo. Não identifica ninguém. Sem armazenamento (aba anônima), vale só para esta visita.

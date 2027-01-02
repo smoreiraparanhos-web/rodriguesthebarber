@@ -7,9 +7,9 @@
 // Se a página Serviços não chegar (sem rede, erro no servidor), a página fica como veio do servidor:
 // o botão grande "Agendar pelo WhatsApp", que funciona até sem JavaScript.
 
-import { prepararLinksAgendamento } from './whatsapp.js?v=65';
+import { prepararLinksAgendamento } from './whatsapp.js?v=66';
 import { mostrarStatus } from './horario.js?v=45';
-import { iniciarAgenda } from './agenda.js?v=77';
+import { iniciarAgenda } from './agenda.js?v=78';
 
 async function buscarSite(endereco) {
   const resposta = await fetch(endereco, { credentials: 'same-origin' });
