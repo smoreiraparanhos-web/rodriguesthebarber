@@ -31,11 +31,11 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/yesteryear-latin.woff2" crossorigin>
   <!-- ?v=: aumente o número sempre que mudar o CSS ou o JS, para o navegador baixar a versão nova -->
   <link rel="stylesheet" href="css/style.css?v=89">
-  <link rel="stylesheet" href="css/agendar.css?v=54">
+  <link rel="stylesheet" href="css/agendar.css?v=55">
   <!-- a página Serviços traz a tabela de preços que monta a agenda: começa a baixar junto com o CSS -->
   <link rel="preload" as="fetch" href="servicos" crossorigin="anonymous">
-  <link rel="modulepreload" href="js/agenda.js?v=77">
-  <script type="module" src="js/agendar.js?v=77"></script>
+  <link rel="modulepreload" href="js/agenda.js?v=78">
+  <script type="module" src="js/agendar.js?v=78"></script>
   <!-- a barbearia em 3D: enfeite, baixa por último e só se o celular aguentar -->
   <script type="module" src="js/cena-agenda.js?v=1"></script>
 </head>
@@ -102,7 +102,15 @@
           <p class="pedido-nota"><span class="sr" id="pedido-quando"></span>Vale depois que a barbearia confirmar no WhatsApp.</p>
           <p class="pedido-data" aria-hidden="true"><span id="pedido-mes"></span><strong id="pedido-dia"></strong><span id="pedido-hora"></span></p>
           <a class="botao-mudar botao-lembrete" id="pedido-lembrete" download="horario-rodrigues-thebarber.ics" hidden><svg class="ic" aria-hidden="true"><use href="#i-calendario"/></svg>Lembrar 1 hora antes</a>
-          <a class="botao-mudar" id="pedido-mudar" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer">Remarcar ou cancelar</a>
+          <div class="pedido-acoes" id="pedido-acoes">
+            <button class="botao-mudar" id="pedido-mudar" type="button">Remarcar</button>
+            <button class="botao-mudar" id="pedido-cancelar" type="button">Cancelar</button>
+          </div>
+          <div class="pedido-acoes" id="pedido-certeza" role="group" aria-labelledby="pedido-pergunta" hidden>
+            <p class="pedido-pergunta" id="pedido-pergunta">Cancelar este horário? A barbearia fica sabendo pelo WhatsApp.</p>
+            <button class="botao-mudar" id="pedido-manter" type="button">Manter</button>
+            <a class="botao-mudar perigo" id="pedido-sim" href="https://wa.me/5551994659011" target="_blank" rel="noopener noreferrer">Sim, cancelar</a>
+          </div>
         </section>
 
         <!-- 1. serviço -->

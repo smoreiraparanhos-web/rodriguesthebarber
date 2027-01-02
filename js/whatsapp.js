@@ -9,6 +9,7 @@
 export const NUMERO_WHATSAPP = '5551994659011';
 
 const ABERTURA = 'Olá! 👋 Vim pelo site e quero agendar um horário.';
+const ABERTURA_TROCA = 'Olá! 👋 Pedi um horário pelo site e preciso remarcar.';
 const PERGUNTA = 'Quais horários estão livres?';
 const PERGUNTA_HORA = 'Esse horário está livre?';
 const LIMITE = 80;
@@ -31,10 +32,11 @@ export function precoDoLink(link) {
 //   📅 Dia: sábado, 5/12
 //   🕐 Horário: 14h30
 //   💳 Pagamento: Pix (só se o cliente disser)
+//   🔁 No lugar de: sexta-feira, 4/12 às 10h (só quando está remarcando)
 //
 //   Esse horário está livre?
 // Cada linha só entra se tiver valor; sem nenhuma, a mensagem fica em uma linha só.
-export function mensagemAgendamento({ servico = '', preco = '', dia = '', horario = '', pagamento = '' } = {}) {
+export function mensagemAgendamento({ servico = '', preco = '', dia = '', horario = '', pagamento = '', noLugarDe = '' } = {}) {
   const nome = limpar(servico);
   const valor = limpar(preco);
   const detalhes = [
@@ -43,9 +45,10 @@ export function mensagemAgendamento({ servico = '', preco = '', dia = '', horari
     limpar(dia) && `📅 Dia: ${limpar(dia)}`,
     limpar(horario) && `🕐 Horário: ${limpar(horario)}`,
     limpar(horario) && limpar(pagamento) && `💳 Pagamento: ${limpar(pagamento)}`,
+    limpar(noLugarDe) && `🔁 No lugar de: ${limpar(noLugarDe)}`,
   ].filter(Boolean);
   return detalhes.length
-    ? `${ABERTURA}\n\n${detalhes.join('\n')}\n\n${limpar(horario) ? PERGUNTA_HORA : PERGUNTA}`
+    ? `${limpar(noLugarDe) ? ABERTURA_TROCA : ABERTURA}\n\n${detalhes.join('\n')}\n\n${limpar(horario) ? PERGUNTA_HORA : PERGUNTA}`
     : `${ABERTURA} ${PERGUNTA}`;
 }
 
@@ -76,7 +79,7 @@ function linkComPedido(abertura, { codigo, servico = '', dia = '', horario = '',
   return `https://api.whatsapp.com/send?phone=${NUMERO_WHATSAPP}&text=${encodeURIComponent(texto)}`;
 }
 
-export const linkMudarPedido = (dados) => linkComPedido('Olá! 👋 Pedi um horário pelo site e preciso remarcar ou cancelar.', dados);
+export const linkCancelarPedido = (dados) => linkComPedido('Olá! 👋 Pedi um horário pelo site e preciso cancelar.', dados);
 
 export const linkRemarcar = (dados) => linkComPedido('Olá! 👋 Marquei pelo site e preciso remarcar ou cancelar.', dados);
 

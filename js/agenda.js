@@ -31,9 +31,9 @@
 //  - trocou de celular ou de navegador: "Já marcou? Achar meu horário", embaixo dos serviços, traz
 //    o horário de volta com o WhatsApp e o número do pedido.
 
-import { linkAgendamento, linkMudarPedido, linkRemarcar, linkReservaFeita, precoDoLink } from './whatsapp.js?v=65';
+import { linkAgendamento, linkCancelarPedido, linkRemarcar, linkReservaFeita, precoDoLink } from './whatsapp.js?v=66';
 import { proximosDias, feriado } from './horario.js?v=45';
-import { agendaOnline, bancoLigado, carregarPedidos, carregarAgenda, criarReserva, meusHorarios, desmarcar, remarcar, acharHorario, registrarPedido, novoPedido } from './reserva.js?v=66';
+import { agendaOnline, bancoLigado, carregarPedidos, carregarAgenda, criarReserva, meusHorarios, desmarcar, remarcar, acharHorario, registrarPedido, cancelarPedido, novoPedido } from './reserva.js?v=67';
 import { arquivoCalendario, horaDeBrasilia } from './calendario.js?v=50';
 
 const DIAS_NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -205,6 +205,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
   // confirmar (pedido à espera do "Sim, desmarcar"), desmarcados (avisos da visita), erro
   const meus = { lista: [], remarcando: null, confirmar: null, ocupado: null, desmarcados: [], erro: null, atual: null };
   const duracao = () => (online.ativo ? online.duracoes[estado.servico] : DURACAO_SITE[estado.servico]) || INTERVALO;
+  let trocando = ''; // remarcando no modo WhatsApp: o dia e a hora que vão sair, para a mensagem
   // modo WhatsApp: horários já pedidos por outros visitantes (e bloqueios do Tiago), por dia
   const jaPedidos = { ocupados: {} };
 
@@ -401,6 +402,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
       dia: estado.dia ? diaNaMensagem(estado.dia) : '',
       horario: estado.hora != null ? horaTexto(estado.hora) : '',
       pagamento: estado.pagamento,
+      noLugarDe: trocando,
     });
   }
 
@@ -588,6 +590,7 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     if (!anotados.has(chave)) anotados.set(chave, novoPedido());
     registrarPedido({ pedido: anotados.get(chave), servico: estado.servico, data: estado.dia.data, min: estado.hora, minutos: duracao() });
     guardarPedidoWhats({ servico: estado.servico, data: estado.dia.data, min: estado.hora, fimMin: estado.hora + duracao() });
+    trocando = '';
     mostrarPedidoWhats();
     $('agenda-lembrete').hidden = $('pedido-lembrete').hidden;
     $('agenda-nota').textContent = 'Já enviou no WhatsApp? A barbearia confirma por lá. Se a conversa não abriu, toque de novo.';
@@ -610,7 +613,8 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     $('pedido-mes').textContent = MESES[Number(p.data.slice(5, 7)) - 1].slice(0, 3);
     $('pedido-dia').textContent = String(Number(p.data.slice(8)));
     $('pedido-hora').textContent = quandoPedido.horario;
-    $('pedido-mudar').href = linkMudarPedido(quandoPedido);
+    $('pedido-sim').href = linkCancelarPedido(quandoPedido);
+    perguntarCancelar(false);
     // lembrete na agenda do celular, só se ainda falta mais de 1 hora (o alarme toca 1 hora antes)
     const daTempo = horaDeBrasilia(p.data, p.min) - Date.now() > 3600000;
     $('pedido-lembrete').hidden = !daTempo;
@@ -622,6 +626,33 @@ export async function iniciarAgenda({ fonte = document } = {}) {
     }
   }
 
+
+  // Remarcar: escolhe o dia e a hora novos aqui mesmo. A mensagem diz qual horário sai, e o banco
+  // solta o antigo no envio (pedir_horario).
+  $('pedido-mudar').addEventListener('click', () => {
+    const p = lerPedidoWhats();
+    const linha = p && [...agenda.querySelectorAll('.linha-servico')].find((l) => l.dataset.servico === p.servico);
+    if (!linha) return;
+    trocando = `${$('pedido-quando').textContent.trim().replace(/\.$/, '')}`;
+    estado.hora = null;
+    linha.click();
+  });
+
+  // Cancelar: pergunta antes. No sim, o WhatsApp abre avisando a barbearia e o horário volta para o site.
+  function perguntarCancelar(sim) {
+    $('pedido-acoes').hidden = sim;
+    $('pedido-certeza').hidden = !sim;
+  }
+  $('pedido-cancelar').addEventListener('click', () => { perguntarCancelar(true); $('pedido-manter').focus(); });
+  $('pedido-manter').addEventListener('click', () => { perguntarCancelar(false); $('pedido-cancelar').focus(); });
+  $('pedido-sim').addEventListener('click', () => {
+    cancelarPedido();
+    try { localStorage.removeItem(CHAVE_WHATS); } catch { /* segue sem lembrar */ }
+    trocando = '';
+    anotados.clear();
+    // só some depois do toque terminar: esconder o link antes pode impedir o WhatsApp de abrir
+    setTimeout(() => { mostrarPedidoWhats(); atualizar(); document.querySelector('#bloco-servico .agenda-titulo').focus({ preventScroll: true }); }, 0);
+  });
 
   // ---------- reserva online ----------
   const form = $('agenda-form');

@@ -2,7 +2,7 @@
 // Cada módulo cuida de uma parte e não faz nada na página que não tem essa parte.
 // O agendamento fica só em /agendar (agendar.html, js/agendar.js).
 
-import { prepararLinksAgendamento } from './whatsapp.js?v=65';
+import { prepararLinksAgendamento } from './whatsapp.js?v=66';
 import { iniciarMenu } from './menu.js?v=2';
 import { iniciarHorario } from './horario.js?v=45';
 import { iniciarGaleria } from './galeria.js?v=45';

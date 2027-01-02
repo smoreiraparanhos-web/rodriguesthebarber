@@ -75,7 +75,7 @@ returns void
 language plpgsql volatile security definer set search_path = public as $$
 declare
   v_servico text := trim(coalesce(p_servico, ''));
-  v_minutos int := least(greatest(coalesce(p_minutos, 30), 15), 240);
+  v_minutos int := least(greatest(coalesce(p_minutos, 30), 15), 120); -- o serviço mais longo leva 2 h
 begin
   if p_aparelho is null or p_pedido is null or length(v_servico) not between 1 and 80 then
     raise exception 'Pedido incompleto.';
@@ -84,17 +84,28 @@ begin
      or p_inicio > public.agora_local() + interval '30 days' then
     raise exception 'Dia fora da agenda.';
   end if;
-  if (select count(*) from pedidos_site where criado_em > now() - interval '1 hour') >= 60 then
-    return;
-  end if;
   -- o mesmo aparelho mudou de ideia: o horário que ele tinha pedido volta para o site
   update pedidos_site set liberado = true
     where aparelho = p_aparelho and pedido <> p_pedido and not liberado and inicio > public.agora_local();
+  -- freio contra trote: passou do limite, o site para de esconder horários e o cliente segue para o
+  -- WhatsApp como sempre. Assim ninguém consegue sumir com a agenda inteira.
+  if (select count(*) from pedidos_site where criado_em > now() - interval '1 hour') >= 20
+     or (select count(*) from pedidos_site where criado_em > now() - interval '1 day') >= 80 then
+    return;
+  end if;
   insert into pedidos_site (pedido, servico, inicio, aparelho, minutos)
     values (p_pedido, v_servico, p_inicio, p_aparelho, v_minutos)
-    on conflict (pedido) do nothing;
+    -- voltou para um horário que já tinha pedido: ele volta a ficar segurado
+    on conflict (pedido) do update set liberado = false where pedidos_site.aparelho = excluded.aparelho;
   delete from pedidos_site where criado_em < now() - interval '6 months';
 end $$;
+
+-- O cliente cancelou pelo site: o horário que este aparelho pediu volta para os outros visitantes.
+create or replace function public.cancelar_pedido(p_aparelho uuid) returns void
+language sql volatile security definer set search_path = public as $$
+  update pedidos_site set liberado = true
+    where p_aparelho is not null and aparelho = p_aparelho and not liberado and inicio > public.agora_local()
+$$;
 
 -- Horários que o site esconde: só início e fim, dos pedidos que ainda vão acontecer.
 -- O próprio aparelho continua vendo o horário que pediu.
@@ -112,3 +123,5 @@ revoke all on function public.pedir_horario(uuid, uuid, text, timestamp, int) fr
 grant execute on function public.pedir_horario(uuid, uuid, text, timestamp, int) to anon, authenticated;
 revoke all on function public.horarios_pedidos(uuid) from public, anon, authenticated;
 grant execute on function public.horarios_pedidos(uuid) to anon, authenticated;
+revoke all on function public.cancelar_pedido(uuid) from public, anon, authenticated;
+grant execute on function public.cancelar_pedido(uuid) to anon, authenticated;
